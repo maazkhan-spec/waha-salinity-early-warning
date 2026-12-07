@@ -8,7 +8,7 @@
 | 2 | The threat | About 8,000 farms abandoned in Abu Dhabi from high salinity; date palm yield down about half under high salinity (EAD/FAO). The worker holding the hose never hears about it. | Impact |
 | 3 | What we protect | Liwa crescent farms + the aquifer. Who: owner, worker, aquifer. | Impact |
 | 4 | How it works | 5 steps: pin → watch → compare → tell → prove. The voice note playing in Urdu. | Novelty |
-| 5 | **Proof 1: backtest** | Chart: collapsed blocks drop below the alert line years before they fail. 87% of 122 collapses warned 3+ months early, median 33 months; 13% of healthy blocks ever alerted. | Proof |
+| 5 | **Proof 1: backtest** | Chart: collapsed blocks drop below the alert line years before they fail. 84% of 102 collapses warned 3+ months early, median 21 months; 10% of healthy blocks ever alerted. Spot-check: all 12 sampled collapses really lost their green. | Proof |
 | 6 | **Proof 2: real people** | Photos (no faces/names), comprehension results, EC readings, partner letter. | Proof + bonus |
 | 7 | What exists vs WAHA | Comparison table from PRIOR_ART.md. | Novelty |
 | 8 | Keeps running | Cost per farm ≈ 0; path to ADAFSA / municipality / cooperatives; open source; next 90 days. | Sustainability |

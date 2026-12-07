@@ -9,9 +9,9 @@
 **Backtest proof:** [proof.html](https://maazkhan-spec.github.io/waha-salinity-early-warning/proof.html) ·
 **Hear the alert in 7 languages:** [alert.html](https://maazkhan-spec.github.io/waha-salinity-early-warning/alert.html) ·
 **Pitch deck:** [pitch.html](https://maazkhan-spec.github.io/waha-salinity-early-warning/pitch.html) ([PDF](docs/deck.pdf)) ·
-**Demo video:** [video/demo.mp4](video/demo.mp4) (2:45, captions: [video/demo.srt](video/demo.srt))
+**Demo video:** [video/demo.mp4](video/demo.mp4) (2:49, captions: [video/demo.srt](video/demo.srt))
 
-[![A Liwa farm block that WAHA flagged in April 2023, 33 months before it collapsed](docs/img/hero.jpg)](https://maazkhan-spec.github.io/waha-salinity-early-warning/#b371)
+[![A Liwa farm block that WAHA flagged in April 2022, 48 months before it collapsed](docs/img/hero.jpg)](https://maazkhan-spec.github.io/waha-salinity-early-warning/#b413)
 
 ![Change map, the alert to owner and worker, and the visit-first list](docs/img/screens.jpg)
 
@@ -19,14 +19,14 @@
 
 | | |
 |---|---|
-| Farm blocks watched | **1,591** blocks, 9,362 ha of 2017–18 farmland, 40 quarterly Sentinel-2 mosaics |
-| Blocks that collapsed (fell below half their own green cover, for good) | **122** blocks, 489 ha |
-| Collapses warned **3+ months** ahead | **87%** (106 of 122) |
-| Collapses warned **6+ months** / **12+ months** ahead | **80%** / **71%** |
-| Median warning | **33 months** before collapse |
-| Healthy blocks that ever raised an alert | **13%** (all recovered later) |
-| Sudden losses (normal one quarter, gone the next) | 7 of 122; of the 115 gradual collapses WAHA warned **90%** 3+ months ahead |
-| Blocks on alert today | **338** — ranked on the live map's [visit-first list](https://maazkhan-spec.github.io/waha-salinity-early-warning/#visit) |
+| Farm blocks watched | **1,563** blocks, 8,779 ha of 2017–18 farmland, 40 quarterly Sentinel-2 mosaics |
+| Blocks that collapsed (fell below half their own green cover, for good) | **102** blocks, 200 ha |
+| Collapses warned **3+ months** ahead | **84%** (86 of 102) |
+| Collapses warned **6+ months** / **12+ months** ahead | **77%** / **70%** |
+| Median warning | **21 months** before collapse |
+| Healthy blocks that ever raised an alert | **10%** (97 of 980; all recovered later) |
+| Sudden losses (normal one quarter, gone the next) | 9 of 102; of the 93 gradual collapses WAHA warned **91%** 3+ months ahead (median 27 months) |
+| Blocks on alert today | **256** — ranked on the live map's [visit-first list](https://maazkhan-spec.github.io/waha-salinity-early-warning/#visit) |
 
 The rule was written into [`pipeline/config.py`](pipeline/config.py) before the test ran; at each date WAHA saw only the past. The [proof page](https://maazkhan-spec.github.io/waha-salinity-early-warning/proof.html) shows all 18 settings tested, the lead-time distribution and what became of every alerted block.
 

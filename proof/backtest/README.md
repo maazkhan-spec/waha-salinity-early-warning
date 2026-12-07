@@ -22,3 +22,15 @@ Alert when a block's adjusted vigour stays below **0.75** of its own same-season
 We checked the fix on one scene with both versions (tile 39QYF, 1 July 2018). Desert median NDVI was 0.072 in the original, 0.075 in the reprocessed scene read correctly, and 0.093 with the double offset.
 
 In v2, `pipeline/fetch.py` skips the offset for flagged scenes and keeps only the newest processing of each tile and date. All 40 mosaics were rebuilt. The alert rule and thresholds were not touched. v1 numbers stay in `v1/` so anyone can compare.
+
+| Headline | v1 (offset bug) | v2 (fixed) |
+|---|---|---|
+| Farm blocks | 1,591 | 1,563 |
+| Blocks collapsed | 122 | 102 |
+| Collapses warned 3+ months ahead | 86.9% | 84.3% |
+| Collapses warned 6+ months ahead | 80.3% | 76.5% |
+| Median warning | 33 months | 21 months |
+| Healthy blocks ever alerted | 13.3% | 9.9% |
+| Blocks on alert at the end | 338 | 256 |
+
+The spot-check (`audit.json`) was run on v2 only: all 12 sampled collapsed blocks lost green cover between 2018 and 2026 (median −59%), and the 6 sampled healthy blocks gained (median +22%).

@@ -18,6 +18,7 @@ Storyboard format:
 }
 """
 import asyncio
+import hashlib
 import json
 import os
 import re
@@ -182,7 +183,9 @@ def main(sb_path):
     p = work / "f_title.png"; card(sb["title"], brand, sb.get("title_sub")).save(p)
     frames.append((p, 3.2)); t += 3.2
     for i, seg in enumerate(sb["segments"]):
-        a = work / f"a_{i:02d}.mp3"
+        # narration is cached by its exact words and voice, so editing the text always re-records it
+        key = hashlib.sha1((sb["voice"] + "|" + seg.get("text", seg.get("audio", ""))).encode("utf-8")).hexdigest()[:10]
+        a = work / f"a_{i:02d}_{key}.mp3"
         if "audio" in seg:
             # a real recording (e.g. the worker's voice note), trimmed to `clip` seconds with a fade-out
             clip = seg.get("clip", 8)

@@ -29,13 +29,13 @@
    "wait": 9000
   },
   "dead": {
-   "url": "http://localhost:8412/index.html#b371",
+   "url": "http://localhost:8412/index.html#b413",
    "w": 1440,
    "h": 1300,
    "wait": 12000
   },
   "alertfarm": {
-   "url": "http://localhost:8412/index.html#b268",
+   "url": "http://localhost:8412/index.html#b34",
    "w": 1440,
    "h": 1700,
    "wait": 12000
@@ -78,7 +78,7 @@
   },
   {
    "shot": "home",
-   "text": "WAHA watches the whole Liwa crescent from space, for free. Every quarter since 2017, Sentinel-2 images measure each of one thousand five hundred and ninety-one farm blocks against its own past, corrected for haze and season."
+   "text": "WAHA watches the whole Liwa crescent from space, for free. Every quarter since 2017, Sentinel-2 images measure each of one thousand five hundred and sixty-three farm blocks against its own past, corrected for haze and season."
   },
   {
    "shot": "dead",
@@ -89,7 +89,7 @@
     988,
     1440
    ],
-   "text": "This block slipped below its own past in 2023. WAHA's rule would have raised an alert in April 2023. The farm collapsed in January 2026: thirty-three months of warning that nobody received."
+   "text": "This block began slipping in 2020. WAHA's rule would have raised an alert in April 2022. The farm collapsed in April 2026: four years of warning that nobody received."
   },
   {
    "shot": "alertfarm",
@@ -135,7 +135,7 @@
     850,
     1440
    ],
-   "text": "Does it work? We fixed the rule first, then replayed ten years of history. Of one hundred and twenty-two blocks that collapsed, WAHA warned eighty-seven percent at least three months ahead, with a median of thirty-three months. Only thirteen percent of healthy blocks ever raised an alert."
+   "text": "Does it work? We fixed the rule first, then replayed ten years of history. Of one hundred and two blocks that collapsed, WAHA warned eighty-four percent at least three months ahead, with a median of twenty-one months. Only one in ten healthy blocks ever raised an alert. And when we pulled a random sample of collapsed blocks, every single one had really lost its green."
   },
   {
    "image": "../proof/backtest/vigour_paths.png",
@@ -145,7 +145,7 @@
   {
    "image": "../proof/backtest/sensitivity.png",
    "contain": true,
-   "text": "We also tested seventeen other settings. The rule we committed to sits at the knee of the curve: most collapses caught, few false alarms."
+   "text": "We also tested seventeen other settings. The rule we committed to sits near the knee of the curve: most collapses caught, few false alarms."
   },
   {
    "shot": "visit",
@@ -156,7 +156,7 @@
     1808,
     1440
    ],
-   "text": "Today, three hundred and thirty-eight blocks are on alert. Extension officers get them as a ranked visit-first list, with directions."
+   "text": "Today, two hundred and fifty-six blocks are on alert. Extension officers get them as a ranked visit-first list, with directions."
   },
   {
    "shot": "field",

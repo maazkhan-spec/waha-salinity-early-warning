@@ -19,137 +19,145 @@ The damage is slow,
 and the people who irrigate every day hear about it last.
 
 6
-00:00:21,700 --> 00:00:25,912
+00:00:21,700 --> 00:00:25,919
 WAHA watches the whole Liwa crescent from space, for free.
 
 7
-00:00:25,912 --> 00:00:27,728
+00:00:25,919 --> 00:00:27,738
 Every quarter since 2017,
 
 8
-00:00:27,728 --> 00:00:35,571
-Sentinel-2 images measure each of one thousand five hundred and ninety-one farm blocks against its own past,
+00:00:27,738 --> 00:00:35,668
+Sentinel-2 images measure each of one thousand five hundred and sixty-three farm blocks against its own past,
 
 9
-00:00:35,571 --> 00:00:37,750
+00:00:35,668 --> 00:00:37,850
 corrected for haze and season.
 
 10
-00:00:37,750 --> 00:00:41,762
-This block slipped below its own past in 2023.
+00:00:37,850 --> 00:00:40,908
+This block began slipping in 2020.
 
 11
-00:00:41,762 --> 00:00:46,385
-WAHA's rule would have raised an alert in April 2023.
+00:00:40,908 --> 00:00:45,675
+WAHA's rule would have raised an alert in April 2022.
 
 12
-00:00:46,385 --> 00:00:54,060
-The farm collapsed in January 2026: thirty-three months of warning that nobody received.
+00:00:45,675 --> 00:00:52,600
+The farm collapsed in April 2026: four years of warning that nobody received.
 
 13
-00:00:54,060 --> 00:00:58,347
+00:00:52,600 --> 00:00:56,887
 WAHA closes that gap. When a block stays weak for two quarters,
 
 14
-00:00:58,347 --> 00:01:01,954
+00:00:56,887 --> 00:01:00,494
 the owner gets a WhatsApp card in Arabic and English,
 
 15
-00:01:01,954 --> 00:01:06,650
+00:01:00,494 --> 00:01:05,190
 and the worker gets a thirty-second voice note in their own language.
 
 16
-00:01:06,650 --> 00:01:16,100
+00:01:05,190 --> 00:01:14,640
 The Urdu voice note, as the worker hears it.
 
 17
-00:01:16,100 --> 00:01:23,263
+00:01:14,640 --> 00:01:21,803
 Urdu, Hindi, Malayalam, Bengali, Pashto, Arabic or English. Three safe actions:
 
 18
-00:01:23,263 --> 00:01:26,980
+00:01:21,803 --> 00:01:25,520
 check every dripper, look for white salt,
 
 19
-00:01:26,980 --> 00:01:29,700
+00:01:25,520 --> 00:01:28,240
 and send a photo to the owner.
 
 20
-00:01:29,700 --> 00:01:32,384
+00:01:28,240 --> 00:01:30,923
 Does it work? We fixed the rule first,
 
 21
-00:01:32,384 --> 00:01:34,856
+00:01:30,923 --> 00:01:33,394
 then replayed ten years of history.
 
 22
-00:01:34,856 --> 00:01:38,529
-Of one hundred and twenty-two blocks that collapsed,
+00:01:33,394 --> 00:01:36,572
+Of one hundred and two blocks that collapsed,
 
 23
-00:01:38,529 --> 00:01:42,838
-WAHA warned eighty-seven percent at least three months ahead,
+00:01:36,572 --> 00:01:40,808
+WAHA warned eighty-four percent at least three months ahead,
 
 24
-00:01:42,838 --> 00:01:45,451
-with a median of thirty-three months.
+00:01:40,808 --> 00:01:43,279
+with a median of twenty-one months.
 
 25
-00:01:45,451 --> 00:01:49,760
-Only thirteen percent of healthy blocks ever raised an alert.
+00:01:43,279 --> 00:01:46,951
+Only one in ten healthy blocks ever raised an alert.
 
 26
-00:01:49,760 --> 00:01:54,376
-Collapsing farms cross the alert line years before they fail.
+00:01:46,951 --> 00:01:50,834
+And when we pulled a random sample of collapsed blocks,
 
 27
-00:01:54,376 --> 00:01:58,235
-That is time to fix the drippers, change the water,
+00:01:50,834 --> 00:01:53,870
+every single one had really lost its green.
 
 28
-00:01:58,235 --> 00:02:00,430
-or call the extension office.
+00:01:53,870 --> 00:01:58,486
+Collapsing farms cross the alert line years before they fail.
 
 29
-00:02:00,430 --> 00:02:03,458
-We also tested seventeen other settings.
+00:01:58,486 --> 00:02:02,345
+That is time to fix the drippers, change the water,
 
 30
-00:02:03,458 --> 00:02:07,622
-The rule we committed to sits at the knee of the curve:
+00:02:02,345 --> 00:02:04,540
+or call the extension office.
 
 31
-00:02:07,622 --> 00:02:10,650
-most collapses caught, few false alarms.
+00:02:04,540 --> 00:02:07,544
+We also tested seventeen other settings.
 
 32
-00:02:10,650 --> 00:02:14,969
-Today, three hundred and thirty-eight blocks are on alert.
+00:02:07,544 --> 00:02:11,826
+The rule we committed to sits near the knee of the curve:
 
 33
-00:02:14,969 --> 00:02:20,480
-Extension officers get them as a ranked visit-first list, with directions.
+00:02:11,826 --> 00:02:14,830
+most collapses caught, few false alarms.
 
 34
-00:02:20,480 --> 00:02:22,618
-Next comes the ground truth.
+00:02:14,830 --> 00:02:18,953
+Today, two hundred and fifty-six blocks are on alert.
 
 35
-00:02:22,618 --> 00:02:27,964
-This week we visit flagged and healthy farms blind, measure soil salt,
+00:02:18,953 --> 00:02:24,710
+Extension officers get them as a ranked visit-first list, with directions.
 
 36
-00:02:27,964 --> 00:02:30,790
-and test the voice note with workers.
+00:02:24,710 --> 00:02:26,848
+Next comes the ground truth.
 
 37
-00:02:30,790 --> 00:02:34,294
-Free data, a laptop and a static website.
+00:02:26,848 --> 00:02:32,194
+This week we visit flagged and healthy farms blind, measure soil salt,
 
 38
-00:02:34,294 --> 00:02:39,335
-WAHA can watch every farm in Al Dhafra, for almost nothing,
+00:02:32,194 --> 00:02:35,020
+and test the voice note with workers.
 
 39
-00:02:39,335 --> 00:02:41,130
+00:02:35,020 --> 00:02:38,524
+Free data, a laptop and a static website.
+
+40
+00:02:38,524 --> 00:02:43,565
+WAHA can watch every farm in Al Dhafra, for almost nothing,
+
+41
+00:02:43,565 --> 00:02:45,360
 starting this season.

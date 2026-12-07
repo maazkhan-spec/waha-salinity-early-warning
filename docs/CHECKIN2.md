@@ -8,7 +8,7 @@ WAHA watches every farm block in the Liwa crescent with free Sentinel-2 satellit
 **First piece of work**
 - Working satellite pipeline over the whole Liwa crescent, 2017–2026, quarterly: https://github.com/maazkhan-spec/waha-salinity-early-warning/tree/main/pipeline
 - Live map of every farm block and its status: https://maazkhan-spec.github.io/waha-salinity-early-warning/
-- Backtest results and charts: https://maazkhan-spec.github.io/waha-salinity-early-warning/proof.html — 1,591 farm blocks, 40 quarterly mosaics 2017–2026, rule fixed in advance: of 122 blocks that collapsed, WAHA warned 87% at least 3 months ahead (median 33 months); 13% of healthy blocks ever alerted. 338 blocks on alert today, ranked in a visit-first list for extension officers.
+- Backtest results and charts: https://maazkhan-spec.github.io/waha-salinity-early-warning/proof.html — 1,563 farm blocks, 40 quarterly mosaics 2017–2026, rule fixed in advance: of 102 blocks that collapsed, WAHA warned 84% at least 3 months ahead (median 21 months); 10% of healthy blocks ever alerted. A random spot-check of 12 collapsed blocks confirms all 12 lost their green cover. 256 blocks on alert today, ranked in a visit-first list for extension officers.
 - Blind field check tool for soil EC on flagged vs healthy blocks: https://maazkhan-spec.github.io/waha-salinity-early-warning/field.html
 - Voice notes in 7 languages: https://maazkhan-spec.github.io/waha-salinity-early-warning/alert.html
 
