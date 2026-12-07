@@ -12,7 +12,7 @@ Novelty is 25 points, and the committee deducts when something already solves th
 
 ## WAHA's difference in one line
 
-The only zero-hardware early warning for **salt-driven decline of date palm farms**, **validated on Liwa's own abandoned farms**, that reaches **the worker by voice in his language**.
+The only zero-hardware early warning for **salt-driven decline of date palm farms**, **validated on Liwa's own abandoned farms**, that reaches **the worker by voice in their language**.
 
 ## Sources
 

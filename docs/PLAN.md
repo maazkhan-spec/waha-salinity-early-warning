@@ -35,7 +35,7 @@ All deadlines close 23:59 UAE time. We aim to submit by **noon** on each deadlin
 
 ## Check-in 2 draft (10 Dec)
 
-**Plan:** WAHA watches every registered Liwa farm from Sentinel-2 every 5 days, compares each block to its own past and to healthy neighbours, and sends an early decline alert to the owner (Arabic card) and the worker (voice note in his language). We prove it by backtesting on farms that were abandoned between 2017 and 2026 and by testing the messages with real owners and workers.
+**Plan:** WAHA watches every registered Liwa farm from Sentinel-2 every 5 days, compares each block to its own past and to healthy neighbours, and sends an early decline alert to the owner (Arabic card) and the worker (voice note in their language). We prove it by backtesting on farms that were abandoned between 2017 and 2026 and by testing the messages with real owners and workers.
 
 **First piece of work:** satellite time series for 20 real Liwa farms (10 abandoned, 10 healthy), with the chart showing the decline signal before abandonment. Link to repo folder `proof/backtest/`.
 
