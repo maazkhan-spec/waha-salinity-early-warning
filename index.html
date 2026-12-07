@@ -213,6 +213,9 @@ audio{width:100%;margin-top:6px}
     $("#yr").min = years[0]; $("#yr").max = years[years.length - 1]; setYear(years[years.length - 1]);
     blocks = L.geoJSON(gj, { style, onEachFeature: (f, l) => l.on("click", e => { L.DomEvent.stopPropagation(e); select(f); }) }).addTo(map);
     kpis(); legend(); visitList();
+    const q = new URLSearchParams(location.search), v = q.get("view"), c = (q.get("c") || "").split(",").map(Number);
+    if (v === "change" || v === "veg") toggle(v);
+    if (c.length === 3 && c.every(Number.isFinite)) map.setView([c[0], c[1]], c[2]);
     const m = location.hash.match(/^#b(\d+)$/);
     if (m) { const f = gj.features.find(x => x.properties.id === +m[1]); if (f) select(f); }
   }).catch(e => { $("#panel").innerHTML = `<p>Could not load data: ${Wh.esc(e.message)}</p>`; });

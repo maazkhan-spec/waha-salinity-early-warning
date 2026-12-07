@@ -13,6 +13,7 @@
   function pct(x) { return x == null ? "–" : Math.round(x * 100) + "%"; }
   function num(x) { return x == null ? "–" : Number(x).toLocaleString("en-GB"); }
   function mon(iso) { if (!iso) return "–"; const d = new Date(iso + "T12:00:00"); return d.toLocaleDateString("en-GB", { month: "short", year: "numeric" }); }
+  function monAr(iso) { if (!iso) return "–"; return new Date(iso + "T12:00:00").toLocaleDateString("ar-AE", { month: "long", year: "numeric" }); }
   function statusOf(p) { return p.active ? "alert" : p.status; }
 
   function shell() {
@@ -41,7 +42,8 @@
       const dots = row.v.map((v, i) => v == null ? "" : `<circle cx="${X(dates[i]).toFixed(1)}" cy="${Y(v).toFixed(1)}" r="2.6" fill="${v < 0.5 ? "var(--red)" : v < 0.75 ? "var(--amber)" : "var(--palm)"}"/>`).join("");
       const years = []; for (let y = new Date(t0).getFullYear() + 1; y <= new Date(t1).getFullYear(); y++) years.push(y);
       const yt = W < 520 ? years.filter(y => y % 2 === 0) : years;
-      const mk = (iso, col, lab, up) => iso ? `<line x1="${X(iso)}" x2="${X(iso)}" y1="${m.t}" y2="${H - m.b}" stroke="${col}" stroke-width="2" stroke-dasharray="4 3"/><text x="${X(iso) + 4}" y="${up ? m.t + 12 : m.t + 28}" style="fill:${col}">${lab}</text>` : "";
+      const mk = (iso, col, lab, up) => { if (!iso) return ""; const x = X(iso), right = x > W - m.r - 70;
+        return `<line x1="${x}" x2="${x}" y1="${m.t}" y2="${H - m.b}" stroke="${col}" stroke-width="2" stroke-dasharray="4 3"/><text x="${right ? x - 4 : x + 4}" y="${up ? m.t + 12 : m.t + 28}" text-anchor="${right ? "end" : "start"}" style="fill:${col}">${lab}</text>`; };
       el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Farm vigour 2017 to 2026">
         <rect x="${m.l}" y="${Y(0.5)}" width="${W - m.l - m.r}" height="${Y(0) - Y(0.5)}" fill="var(--red)" opacity=".07"/>
         ${[0, 0.5, 1].map(v => `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${m.l - 6}" y="${Y(v) + 4}" text-anchor="end">${Math.round(v * 100)}%</text>`).join("")}
@@ -69,10 +71,10 @@
       };
     }
     if (st === "collapsed") {
-      return { ar: `واحة · هذه الكتلة فقدت معظم غطائها الأخضر منذ ${mon(p.collapse)}.`, en: `WAHA · this block lost most of its green cover from ${mon(p.collapse)}.` };
+      return { ar: `واحة · هذه الكتلة فقدت معظم غطائها الأخضر منذ ${monAr(p.collapse)}.`, en: `WAHA · this block lost most of its green cover from ${mon(p.collapse)}.` };
     }
     return { ar: `🌴 واحة · مزرعتك سليمة. قوة النخيل ${vig} من مستواها في ٢٠١٧–٢٠١٨.`, en: `🌴 WAHA · your farm looks healthy. Palm vigour ${vig} of its 2017–18 level.` };
   }
 
-  window.WAHA = { STATUS, esc, json, pct, num, mon, statusOf, shell, chart, ownerCard, REPO };
+  window.WAHA = { STATUS, esc, json, pct, num, mon, monAr, statusOf, shell, chart, ownerCard, REPO };
 })();
