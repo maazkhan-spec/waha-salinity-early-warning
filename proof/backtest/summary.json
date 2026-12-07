@@ -1,26 +1,31 @@
 {
  "units": 1591,
- "collapsed": 5,
- "healthy": 1442,
- "declining": 144,
- "collapsed_alerted": 5,
- "early_3m": 0,
- "early_6m": 0,
- "early_12m": 0,
- "share_early_3m": 0.0,
- "share_early_6m": 0.0,
- "share_early_12m": 0.0,
- "median_lead_months": -3.0,
- "healthy_ever_alerted": 7,
- "healthy_alert_share": 0.005,
- "alerted": 87,
- "alerted_then_collapsed": 5,
- "precision": 0.057,
- "active_alerts_now": 53,
+ "collapsed": 31,
+ "healthy": 1233,
+ "declining": 327,
+ "collapsed_alerted": 31,
+ "early_3m": 17,
+ "early_6m": 11,
+ "early_12m": 4,
+ "share_early_3m": 0.548,
+ "share_early_6m": 0.355,
+ "share_early_12m": 0.129,
+ "median_lead_months": 3.0,
+ "healthy_ever_alerted": 42,
+ "healthy_alert_share": 0.034,
+ "alerted": 301,
+ "alerted_then_collapsed": 31,
+ "precision": 0.103,
+ "active_alerts_now": 165,
+ "collapsed_sudden": 5,
+ "collapsed_gradual": 26,
+ "gradual_early_3m": 17,
+ "share_gradual_early_3m": 0.654,
+ "median_lead_gradual": 3.0,
  "generated": "2026-12-07",
- "snapshots": 12,
+ "snapshots": 18,
  "first": "2017-01-15",
- "last": "2019-10-15",
+ "last": "2021-07-15",
  "aoi": [
   53.3,
   22.92,
@@ -34,189 +39,217 @@
   "healthy_level": 0.8
  },
  "area_ha": {
-  "kept_ha": 9304,
-  "lost_ha": 59,
+  "kept_ha": 9036,
+  "lost_ha": 327,
   "new_ha": 6293,
   "base_ha": 9362
  },
  "salt_signal": {
-  "collapsed_median": 0.0,
-  "healthy_median": -0.025
+  "collapsed_median": -0.012,
+  "healthy_median": -0.054
  },
  "sensitivity": [
   {
    "level": 0.6,
    "persist": 1,
-   "share_early_3m": 0.0,
-   "share_early_6m": 0.0,
-   "median_lead_months": 0.0,
-   "healthy_alert_share": 0.045,
-   "precision": 0.031
+   "share_early_3m": 0.548,
+   "share_early_6m": 0.548,
+   "median_lead_months": 6.0,
+   "healthy_alert_share": 0.158,
+   "precision": 0.079
   },
   {
    "level": 0.6,
    "persist": 2,
-   "share_early_3m": 0.0,
-   "share_early_6m": 0.0,
+   "share_early_3m": 0.355,
+   "share_early_6m": 0.226,
    "median_lead_months": -3.0,
-   "healthy_alert_share": 0.0,
+   "healthy_alert_share": 0.007,
+   "precision": 0.298
+  },
+  {
+   "level": 0.6,
+   "persist": 3,
+   "share_early_3m": 0.226,
+   "share_early_6m": 0.161,
+   "median_lead_months": -6.0,
+   "healthy_alert_share": 0.002,
+   "precision": 0.492
+  },
+  {
+   "level": 0.65,
+   "persist": 1,
+   "share_early_3m": 0.71,
+   "share_early_6m": 0.581,
+   "median_lead_months": 6.0,
+   "healthy_alert_share": 0.254,
+   "precision": 0.055
+  },
+  {
+   "level": 0.65,
+   "persist": 2,
+   "share_early_3m": 0.387,
+   "share_early_6m": 0.226,
+   "median_lead_months": 0.0,
+   "healthy_alert_share": 0.011,
+   "precision": 0.204
+  },
+  {
+   "level": 0.65,
+   "persist": 3,
+   "share_early_3m": 0.226,
+   "share_early_6m": 0.194,
+   "median_lead_months": -3.0,
+   "healthy_alert_share": 0.002,
+   "precision": 0.403
+  },
+  {
+   "level": 0.7,
+   "persist": 1,
+   "share_early_3m": 0.71,
+   "share_early_6m": 0.613,
+   "median_lead_months": 6.0,
+   "healthy_alert_share": 0.353,
+   "precision": 0.042
+  },
+  {
+   "level": 0.7,
+   "persist": 2,
+   "share_early_3m": 0.516,
+   "share_early_6m": 0.323,
+   "median_lead_months": 3.0,
+   "healthy_alert_share": 0.023,
    "precision": 0.143
   },
   {
-   "level": 0.6,
+   "level": 0.7,
    "persist": 3,
-   "share_early_3m": 0.0,
-   "share_early_6m": 0.0,
-   "median_lead_months": -6.0,
-   "healthy_alert_share": 0.0,
-   "precision": 0.278
-  },
-  {
-   "level": 0.65,
-   "persist": 1,
-   "share_early_3m": 0.2,
-   "share_early_6m": 0.0,
-   "median_lead_months": 0.0,
-   "healthy_alert_share": 0.109,
-   "precision": 0.018
-  },
-  {
-   "level": 0.65,
-   "persist": 2,
-   "share_early_3m": 0.0,
-   "share_early_6m": 0.0,
+   "share_early_3m": 0.29,
+   "share_early_6m": 0.258,
    "median_lead_months": -3.0,
-   "healthy_alert_share": 0.0,
-   "precision": 0.109
-  },
-  {
-   "level": 0.65,
-   "persist": 3,
-   "share_early_3m": 0.0,
-   "share_early_6m": 0.0,
-   "median_lead_months": -6.0,
-   "healthy_alert_share": 0.0,
-   "precision": 0.208
-  },
-  {
-   "level": 0.7,
-   "persist": 1,
-   "share_early_3m": 0.2,
-   "share_early_6m": 0.0,
-   "median_lead_months": 0.0,
-   "healthy_alert_share": 0.189,
-   "precision": 0.012
-  },
-  {
-   "level": 0.7,
-   "persist": 2,
-   "share_early_3m": 0.0,
-   "share_early_6m": 0.0,
-   "median_lead_months": -3.0,
-   "healthy_alert_share": 0.003,
-   "precision": 0.075
-  },
-  {
-   "level": 0.7,
-   "persist": 3,
-   "share_early_3m": 0.0,
-   "share_early_6m": 0.0,
-   "median_lead_months": -6.0,
-   "healthy_alert_share": 0.0,
-   "precision": 0.152
+   "healthy_alert_share": 0.009,
+   "precision": 0.267
   },
   {
    "level": 0.75,
    "persist": 1,
-   "share_early_3m": 0.2,
-   "share_early_6m": 0.0,
-   "median_lead_months": 0.0,
-   "healthy_alert_share": 0.303,
-   "precision": 0.009
+   "share_early_3m": 0.774,
+   "share_early_6m": 0.645,
+   "median_lead_months": 9.0,
+   "healthy_alert_share": 0.505,
+   "precision": 0.032
   },
   {
    "level": 0.75,
    "persist": 2,
-   "share_early_3m": 0.0,
-   "share_early_6m": 0.0,
-   "median_lead_months": -3.0,
-   "healthy_alert_share": 0.005,
-   "precision": 0.057
+   "share_early_3m": 0.548,
+   "share_early_6m": 0.355,
+   "median_lead_months": 3.0,
+   "healthy_alert_share": 0.034,
+   "precision": 0.103
   },
   {
    "level": 0.75,
    "persist": 3,
-   "share_early_3m": 0.0,
-   "share_early_6m": 0.0,
-   "median_lead_months": -6.0,
-   "healthy_alert_share": 0.0,
-   "precision": 0.114
+   "share_early_3m": 0.355,
+   "share_early_6m": 0.323,
+   "median_lead_months": 0.0,
+   "healthy_alert_share": 0.015,
+   "precision": 0.191
   },
   {
    "level": 0.8,
    "persist": 1,
-   "share_early_3m": 0.2,
-   "share_early_6m": 0.0,
-   "median_lead_months": 0.0,
-   "healthy_alert_share": 0.482,
-   "precision": 0.006
-  },
-  {
-   "level": 0.8,
-   "persist": 2,
-   "share_early_3m": 0.0,
-   "share_early_6m": 0.0,
-   "median_lead_months": -3.0,
-   "healthy_alert_share": 0.013,
-   "precision": 0.037
-  },
-  {
-   "level": 0.8,
-   "persist": 3,
-   "share_early_3m": 0.0,
-   "share_early_6m": 0.0,
-   "median_lead_months": -6.0,
-   "healthy_alert_share": 0.0,
-   "precision": 0.068
-  },
-  {
-   "level": 0.85,
-   "persist": 1,
-   "share_early_3m": 0.2,
-   "share_early_6m": 0.0,
-   "median_lead_months": 0.0,
-   "healthy_alert_share": 0.715,
-   "precision": 0.004
-  },
-  {
-   "level": 0.85,
-   "persist": 2,
-   "share_early_3m": 0.0,
-   "share_early_6m": 0.0,
-   "median_lead_months": -3.0,
-   "healthy_alert_share": 0.042,
+   "share_early_3m": 0.806,
+   "share_early_6m": 0.71,
+   "median_lead_months": 9.0,
+   "healthy_alert_share": 0.682,
    "precision": 0.026
   },
   {
+   "level": 0.8,
+   "persist": 2,
+   "share_early_3m": 0.581,
+   "share_early_6m": 0.387,
+   "median_lead_months": 3.0,
+   "healthy_alert_share": 0.071,
+   "precision": 0.072
+  },
+  {
+   "level": 0.8,
+   "persist": 3,
+   "share_early_3m": 0.387,
+   "share_early_6m": 0.323,
+   "median_lead_months": 0.0,
+   "healthy_alert_share": 0.029,
+   "precision": 0.13
+  },
+  {
+   "level": 0.85,
+   "persist": 1,
+   "share_early_3m": 0.839,
+   "share_early_6m": 0.774,
+   "median_lead_months": 12.0,
+   "healthy_alert_share": 0.838,
+   "precision": 0.022
+  },
+  {
+   "level": 0.85,
+   "persist": 2,
+   "share_early_3m": 0.613,
+   "share_early_6m": 0.452,
+   "median_lead_months": 3.0,
+   "healthy_alert_share": 0.218,
+   "precision": 0.05
+  },
+  {
    "level": 0.85,
    "persist": 3,
-   "share_early_3m": 0.0,
-   "share_early_6m": 0.0,
-   "median_lead_months": -6.0,
-   "healthy_alert_share": 0.005,
-   "precision": 0.049
+   "share_early_3m": 0.452,
+   "share_early_6m": 0.387,
+   "median_lead_months": 0.0,
+   "healthy_alert_share": 0.09,
+   "precision": 0.082
   }
  ],
  "lead_distribution": [
+  -3,
+  -3,
+  -6,
+  15,
+  0,
   0,
   -3,
+  3,
   -3,
+  0,
+  9,
   -3,
+  6,
+  3,
+  -3,
+  12,
+  3,
+  3,
+  0,
+  9,
+  -3,
+  18,
+  3,
+  9,
+  9,
+  18,
+  3,
+  9,
+  9,
+  0,
   -3
  ],
  "years": [
   2017,
   2018,
-  2019
+  2019,
+  2020,
+  2021
  ]
 }

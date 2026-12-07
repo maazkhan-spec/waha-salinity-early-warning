@@ -166,7 +166,7 @@ def classify(adj, dates, level=C.ALERT_LEVEL, persist=C.ALERT_PERSIST):
         # alert active now: the last `persist` valid values are below level and the block has not collapsed
         vals = [v for v in row if np.isfinite(v)]
         active = len(vals) >= persist and all(v < level for v in vals[-persist:]) and status != "collapsed"
-        res.append(dict(status=status, tc=tc, ta=ta, recent=float(recent) if np.isfinite(recent) else None, active=active))
+        res.append(dict(status=status, tc=tc, ta=ta, recent=float(recent) if np.isfinite(recent) else None, active=active, row=row))
     return res
 
 
@@ -184,6 +184,19 @@ def backtest(res, dates):
         else:
             leads.append(months_between(dates[r["ta"]], dates[r["tc"]]))
     got = [x for x in leads if x is not None]
+    # Secondary, descriptive split (reported next to, never instead of, the pre-registered numbers):
+    # a "sudden" loss went straight from normal vigour (>= ALERT_LEVEL) to collapse between two images,
+    # e.g. a farm cleared or abandoned within one quarter. No quarterly early-warning system can see it coming.
+    gradual_leads = []
+    sudden = 0
+    for r, lead in zip(col, leads):
+        row = r["row"]
+        prev = [row[j] for j in range(r["tc"]) if np.isfinite(row[j])]
+        if prev and prev[-1] >= C.ALERT_LEVEL:
+            sudden += 1
+        else:
+            gradual_leads.append(lead)
+    g_ok = [x for x in gradual_leads if x is not None and x >= 3]
     early3 = sum(1 for x in got if x >= 3)
     early6 = sum(1 for x in got if x >= 6)
     early12 = sum(1 for x in got if x >= 12)
@@ -203,6 +216,9 @@ def backtest(res, dates):
         alerted=len(alerted), alerted_then_collapsed=alerted_then_collapsed,
         precision=round(alerted_then_collapsed / max(1, len(alerted)), 3),
         active_alerts_now=sum(1 for r in res if r["active"]),
+        collapsed_sudden=sudden, collapsed_gradual=len(gradual_leads),
+        gradual_early_3m=len(g_ok), share_gradual_early_3m=round(len(g_ok) / max(1, len(gradual_leads)), 3),
+        median_lead_gradual=float(np.median([x for x in gradual_leads if x is not None])) if any(x is not None for x in gradual_leads) else None,
         leads=got,
     )
 

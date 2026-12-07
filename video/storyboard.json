@@ -1,0 +1,17 @@
+{
+  "voice": "en-GB-RyanNeural",
+  "brand": {"bg": "#0e1511", "accent": "#1f6b4a", "ink": "#eef2e9"},
+  "title": ["WAHA  واحة", "The farm tells us before it dies"],
+  "title_sub": "Tatweer Hackathon Edition 2  ·  Track 1: Environment",
+  "end": ["See every Liwa farm", "maazkhan-spec.github.io/waha-salinity-early-warning"],
+  "end_sub": "Open source  ·  Free satellite data  ·  Voice alerts in 7 languages",
+  "shots": {
+    "home": {"url": "http://localhost:8412/index.html", "h": 900, "wait": 9000},
+    "farm": {"url": "http://localhost:8412/index.html#b__BLOCK__", "h": 1250, "wait": 10000},
+    "alert": {"url": "http://localhost:8412/alert.html", "h": 1100, "wait": 6000},
+    "proof": {"url": "http://localhost:8412/proof.html", "h": 1500, "wait": 6000},
+    "method": {"url": "http://localhost:8412/method.html", "h": 1000, "wait": 5000},
+    "pitch": {"url": "http://localhost:8412/pitch.html", "h": 810, "wait": 6000}
+  },
+  "segments": []
+}

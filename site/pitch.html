@@ -126,7 +126,7 @@ body{background:#070b09}
   $("#card").textContent = Wh.ownerCard({ status: "declining", active: true, lat: 23.1182, lon: 53.6544, ha: 3.2, recent: 0.62 }).ar;
   Wh.json("data/summary.json").then(s => {
     $("#lost").textContent = Wh.num(s.area_ha.lost_ha) + " ha";
-    $("#find").innerHTML = `${Wh.num(s.units)} farm blocks, ${s.snapshots} quarterly mosaics from ${s.first.slice(0, 4)} to ${s.last.slice(0, 4)}. At each date WAHA saw only the past. Of ${Wh.num(s.collapsed)} blocks that collapsed, it flagged <b>${Wh.pct(s.share_early_3m)}</b> at least 3 months early${s.median_lead_months != null ? `, median <b>${s.median_lead_months} months</b> ahead` : ""}.`;
+    $("#find").innerHTML = `${Wh.num(s.units)} farm blocks, ${s.snapshots} quarterly mosaics from ${s.first.slice(0, 4)} to ${s.last.slice(0, 4)}. At each date WAHA saw only the past. Of ${Wh.num(s.collapsed)} blocks that collapsed, it flagged <b>${Wh.pct(s.share_early_3m)}</b> at least 3 months early${s.median_lead_months != null ? `, median <b>${s.median_lead_months} months</b> ahead` : ""}.${s.collapsed_gradual ? ` Of the ${Wh.num(s.collapsed_gradual)} that declined gradually (not cleared overnight), <b>${Wh.pct(s.share_gradual_early_3m)}</b>.` : ""}`;
     const N = [[Wh.pct(s.share_early_3m), "collapses flagged 3+ months early"], [Wh.pct(s.share_early_6m), "flagged 6+ months early"], [Wh.pct(s.healthy_alert_share), "of healthy blocks ever alerted"], [Wh.num(s.active_alerts_now), "blocks on alert today"]];
     $("#nums").innerHTML = N.map(([k, t]) => `<div class="box"><span class="k" style="font-size:4.6cqw">${k}</span><p>${t}</p></div>`).join("");
   });
