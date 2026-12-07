@@ -91,6 +91,7 @@ Free satellite data, about an hour of laptop compute per quarter, a free static 
 pip install -r requirements.txt
 python pipeline/fetch.py      # quarterly Sentinel-2 mosaics 2017-2026 (about 1.5 GB cache)
 python pipeline/analyze.py    # farm blocks, alert rule, backtest, charts, web data
+python pipeline/audit.py      # visual spot-check of a random sample of collapsed and healthy blocks
 python pipeline/voice.py      # worker voice notes in 7 languages
 python -m http.server 8412 --directory site
 ```

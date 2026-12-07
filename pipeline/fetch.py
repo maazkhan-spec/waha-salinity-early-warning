@@ -40,6 +40,12 @@ def read_band(item, key):
     asset = item.assets[key]
     rb = (asset.extra_fields.get("raster:bands") or [{}])[0]
     scale, offset = rb.get("scale", 1.0), rb.get("offset", 0.0)
+    # Earth Search has already removed the processing-baseline-04.00 BOA offset (-1000 DN) from the
+    # pixels of items flagged earthsearch:boa_offset_applied, while raster:bands still lists it.
+    # Applying it again darkens every band by 0.1 and inflates NDVI (found and fixed in v2, see
+    # proof/backtest/README.md). For those items the DN are already harmonised reflectance x 10000.
+    if item.properties.get("earthsearch:boa_offset_applied"):
+        offset = 0.0
     resampling = Resampling.nearest if key == "scl" else Resampling.average
     with rasterio.Env(**GDAL_ENV):
         with rasterio.open(asset.href) as src:
@@ -67,7 +73,16 @@ def pick_items(client, year, month):
     for win in windows:
         items = list(client.search(collections=[C.COLLECTION], bbox=list(C.AOI), datetime=win,
                                    query={"eo:cloud_cover": {"lt": C.MAX_CLOUD}}).items())
-        for it in sorted(items, key=lambda i: i.properties.get("eo:cloud_cover", 100)):
+        # The catalogue holds some acquisitions twice (original processing "_0_" and ESA's
+        # reprocessing "_1_"). Keep only the newest processing of each tile and date, so one
+        # mosaic never mixes two radiometric versions of the same scene.
+        newest = {}
+        for it in items:
+            sat, tile, day, ver = it.id.split("_")[:4]
+            k = (sat, tile, day)
+            if k not in newest or int(ver) > int(newest[k].id.split("_")[3]):
+                newest[k] = it
+        for it in sorted(newest.values(), key=lambda i: i.properties.get("eo:cloud_cover", 100)):
             if it.id not in seen:
                 seen.add(it.id)
                 out.append(it)
