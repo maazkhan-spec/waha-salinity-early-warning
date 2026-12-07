@@ -127,15 +127,8 @@
    "text": "Urdu, Hindi, Malayalam, Bengali, Pashto, Arabic or English. Three safe actions: check every dripper, look for white salt, and send a photo to the owner."
   },
   {
-   "shot": "proof",
-   "crop": [
-    0,
-    40,
-    1440,
-    850,
-    1440
-   ],
-   "text": "Does it work? We fixed the rule first, then replayed ten years of history. Of one hundred and two blocks that collapsed, WAHA warned eighty-four percent at least three months ahead, with a median of twenty-one months. Only one in ten healthy blocks ever raised an alert. And when we pulled a random sample of collapsed blocks, every single one had really lost its green."
+   "text": "Does it work? We fixed the rule first, then replayed ten years of history. Of one hundred and two blocks that collapsed, WAHA warned eighty-four percent at least three months ahead, with a median of twenty-one months. Only one in ten healthy blocks ever raised an alert. And when we pulled a random sample of collapsed blocks, every single one had really lost its green.",
+   "video": "motion/waha-results/renders/video.mp4"
   },
   {
    "image": "../proof/backtest/vigour_paths.png",
@@ -173,5 +166,6 @@
    "shot": "method",
    "text": "Free data, a laptop and a static website. WAHA can watch every farm in Al Dhafra, for almost nothing, starting this season."
   }
- ]
+ ],
+ "title_video": "motion/waha-title/renders/video.mp4"
 }

@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet" />
+    <style>
+      /* WAHA palette, taken from the live site. Every colour is defined here only. */
+      :root {
+        --ground: #0e1511;
+        --panel: #141e18;
+        --line: #26352c;
+        --ink: #eef2e9;
+        --mute: #9fb0a4;
+        --palm: #2e9e62;
+        --palm-deep: #1f6b4a;
+        --amber: #ffb020;
+        --red: #e2392d;
+        --sand: #e2cda0;
+        --font: "IBM Plex Sans", sans-serif;
+        --mono: "IBM Plex Mono", monospace;
+      }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1920px; height: 1080px; overflow: hidden; background: var(--ground); }
+      #root { position: relative; width: 1920px; height: 1080px; font-family: var(--font); color: var(--ink); }
+      #scenes { position: absolute; inset: 0; }
+
+      /* background layers */
+      .glow { position: absolute; width: 1400px; height: 1400px; border-radius: 50%; left: -380px; top: -520px;
+        background: radial-gradient(circle, rgba(46, 158, 98, 0.22), rgba(46, 158, 98, 0) 62%); }
+      .glow2 { position: absolute; width: 1100px; height: 1100px; border-radius: 50%; right: -420px; bottom: -560px;
+        background: radial-gradient(circle, rgba(255, 176, 32, 0.10), rgba(255, 176, 32, 0) 60%); }
+      .ghost { position: absolute; right: -40px; top: 360px; font-size: 330px; font-weight: 700; letter-spacing: -0.04em;
+        color: var(--ink); opacity: 0.025; white-space: nowrap; }
+      .grid { position: absolute; inset: 0;
+        background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px);
+        background-size: 120px 120px; opacity: 0.18; }
+
+      /* persistent top bar */
+      .topbar { position: absolute; left: 160px; right: 160px; top: 64px; display: flex; align-items: center; gap: 22px; }
+      .mark { width: 54px; height: 54px; }
+      .eyebrow { font-family: var(--mono); font-size: 28px; letter-spacing: 0.14em; color: var(--mute); text-transform: uppercase; }
+      .rule { flex: 1; height: 2px; background: var(--line); transform-origin: left center; }
+
+      #sB, #sC { visibility: hidden; opacity: 0; }
+      .scene { position: absolute; inset: 0; padding: 170px 160px 250px; display: flex; flex-direction: column; justify-content: center; gap: 34px; }
+
+      /* scene A */
+      #hA { font-size: 150px; font-weight: 700; letter-spacing: -0.035em; line-height: 1; }
+      .pill { align-self: flex-start; display: flex; align-items: center; gap: 18px; padding: 18px 30px; border-radius: 999px;
+        border: 2px solid var(--palm); background: rgba(46, 158, 98, 0.12); font-size: 38px; font-weight: 600; }
+      .pill svg { width: 38px; height: 38px; }
+      .rail { position: relative; height: 150px; margin-top: 14px; }
+      .track { position: absolute; left: 0; right: 0; top: 52px; height: 4px; background: var(--line); }
+      .fill { position: absolute; left: 0; right: 0; top: 52px; height: 4px; background: var(--amber); transform-origin: left center; }
+      .q { position: absolute; top: 40px; width: 4px; height: 28px; margin-left: -2px; background: var(--line); border-radius: 2px; }
+      .yr { position: absolute; top: 88px; transform: translateX(-50%); font-family: var(--mono); font-size: 28px; color: var(--mute); }
+      .head { position: absolute; left: 0; top: 30px; width: 48px; height: 48px; margin-left: -24px; border-radius: 50%; background: var(--amber);
+        box-shadow: 0 0 34px rgba(255, 176, 32, 0.7); }
+      .raillabel { position: absolute; right: 0; top: -36px; font-size: 32px; color: var(--mute); }
+
+      /* scene B */
+      #sB { flex-direction: row; align-items: center; gap: 110px; }
+      .left { flex: 0 0 820px; display: flex; flex-direction: column; gap: 30px; }
+      .left h2 { font-size: 56px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.1; }
+      .left h2 b { color: var(--red); }
+      .dots { display: grid; grid-template-columns: repeat(17, 40px); gap: 8px; }
+      .dot { width: 40px; height: 40px; border-radius: 9px; border: 3px solid var(--red); background: rgba(226, 57, 45, 0.14); }
+      .legend { display: flex; gap: 40px; font-size: 28px; color: var(--mute); }
+      .legend span { display: flex; align-items: center; gap: 12px; }
+      .sw { width: 26px; height: 26px; border-radius: 6px; }
+      .sw.w { background: var(--amber); }
+      .sw.m { border: 3px solid var(--red); background: rgba(226, 57, 45, 0.14); }
+      .right { flex: 1; display: flex; flex-direction: column; gap: 34px; }
+      .stat { display: flex; align-items: center; gap: 34px; }
+      .ring { position: relative; width: 210px; height: 210px; flex: 0 0 210px; }
+      .ring svg { width: 210px; height: 210px; transform: rotate(-90deg); }
+      .ring .num { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+        font-size: 66px; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -0.03em; }
+      .big { font-size: 92px; font-weight: 700; letter-spacing: -0.035em; line-height: 1; font-variant-numeric: tabular-nums; min-width: 210px; }
+      .big small { font-size: 40px; font-weight: 600; color: var(--mute); letter-spacing: 0; margin-left: 10px; }
+      .lab { font-size: 34px; line-height: 1.25; color: var(--ink); }
+      .lab em { font-style: normal; color: var(--mute); display: block; font-size: 28px; margin-top: 6px; }
+      .ten { display: flex; gap: 10px; margin-top: 12px; }
+      .ten i { width: 24px; height: 24px; border-radius: 50%; background: var(--palm); display: block; }
+      .ten i.a { background: var(--amber); }
+      .sep { height: 2px; background: var(--line); transform-origin: left center; }
+
+      /* scene C */
+      #hC { font-size: 68px; font-weight: 700; letter-spacing: -0.025em; line-height: 1.1; }
+      #hC span { color: var(--mute); font-weight: 500; }
+      .cards { display: flex; gap: 40px; }
+      .card { flex: 1; background: var(--panel); border: 2px solid var(--line); border-radius: 22px; padding: 22px; display: flex; flex-direction: column; gap: 16px; }
+      .pair { display: flex; align-items: center; gap: 12px; }
+      .pair figure { flex: 1; display: flex; flex-direction: column; gap: 8px; }
+      .pair img { width: 100%; height: 230px; object-fit: cover; border-radius: 10px; image-rendering: pixelated; display: block; }
+      .pair figcaption { font-family: var(--mono); font-size: 28px; color: var(--mute); }
+      .arrow { font-size: 40px; color: var(--mute); }
+      .cardfoot { display: flex; flex-direction: column-reverse; gap: 4px; font-size: 28px; color: var(--mute); }
+      .cardfoot b { font-size: 40px; color: var(--red); font-variant-numeric: tabular-nums; }
+      .stamp { align-self: flex-start; display: flex; align-items: center; gap: 22px; padding: 18px 34px; border-radius: 18px;
+        background: var(--palm-deep); font-size: 44px; font-weight: 700; }
+      .stamp svg { width: 46px; height: 46px; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="25.7" data-fps="30" data-width="1920" data-height="1080">
+      <div id="scenes" class="clip" data-start="0" data-duration="25.7" data-track-index="0">
+        <div class="glow" id="glow"></div>
+        <div class="glow2"></div>
+        <div class="grid"></div>
+        <div class="ghost" id="ghost">2017–2026</div>
+
+        <div class="topbar">
+          <svg class="mark" id="mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="var(--palm-deep)"/><path d="M16 27V14" stroke="var(--ink)" stroke-width="2.4" stroke-linecap="round"/><path d="M16 14c-3-4-7-4-10-2 4-.5 7 .5 10 2zm0 0c3-4 7-4 10-2-4-.5-7 .5-10 2zm0 0c-1-4-4-7-8-7 3 1.5 6 4 8 7zm0 0c1-4 4-7 8-7-3 1.5-6 4-8 7z" fill="var(--ink)"/><circle cx="25" cy="7" r="2.5" fill="var(--amber)"/></svg>
+          <div class="eyebrow" id="eyebrow">WAHA backtest · Liwa crescent · 1,563 farm blocks</div>
+          <div class="rule" id="toprule"></div>
+        </div>
+
+        <!-- A: does it work? rule fixed, ten years replayed -->
+        <section class="scene" id="sA">
+          <h1 id="hA">Does it work?</h1>
+          <div class="pill" id="pill">
+            <svg viewBox="0 0 24 24" fill="none" stroke="var(--palm)" stroke-width="2.4" stroke-linecap="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+            Alert rule fixed before the test
+          </div>
+          <div class="rail" id="rail">
+            <div class="raillabel" id="raillabel" data-layout-allow-overflow="true">10 years replayed, one quarter at a time</div>
+            <div class="track"></div>
+            <div class="fill" id="fill"></div>
+            <div id="ticks"></div>
+            <div class="head" id="head"></div>
+          </div>
+        </section>
+
+        <!-- B: the three numbers -->
+        <section class="scene" id="sB">
+          <div class="left">
+            <h2 id="hB"><b id="n102">102</b> farm blocks collapsed<br />between 2019 and 2026</h2>
+            <div class="dots" id="dots"></div>
+            <div class="legend" id="legend">
+              <span><i class="sw w"></i>warned 3+ months ahead (86)</span>
+              <span><i class="sw m"></i>not in time (16)</span>
+            </div>
+          </div>
+          <div class="right">
+            <div class="stat" id="st1">
+              <div class="ring">
+                <svg viewBox="0 0 210 210"><circle cx="105" cy="105" r="92" fill="none" stroke="var(--line)" stroke-width="16"/><circle id="arc" cx="105" cy="105" r="92" fill="none" stroke="var(--amber)" stroke-width="16" stroke-linecap="round" stroke-dasharray="578.05" stroke-dashoffset="578.05"/></svg>
+                <div class="num"><span id="pct">0</span>%</div>
+              </div>
+              <div class="lab">of collapses warned<br /><b>3+ months ahead</b></div>
+            </div>
+            <div class="sep" id="sep1"></div>
+            <div class="stat" id="st2">
+              <div class="big"><span id="mo">0</span><small>months</small></div>
+              <div class="lab">median warning<em>before the farm collapsed</em></div>
+            </div>
+            <div class="sep" id="sep2"></div>
+            <div class="stat" id="st3">
+              <div class="big">1 in 10</div>
+              <div class="lab">healthy blocks ever<br />raised an alert
+                <div class="ten" id="ten"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="a"></i><i></i><i></i></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- C: the spot-check -->
+        <section class="scene" id="sC">
+          <h1 id="hC">Random spot-check <span>· are the collapses real?</span></h1>
+          <div class="cards">
+            <div class="card" id="c1"><div class="pair"><figure><img src="assets/717_a.png" alt="" /><figcaption>2018</figcaption></figure><div class="arrow">→</div><figure><img src="assets/717_b.png" alt="" /><figcaption>2026</figcaption></figure></div><div class="cardfoot">Block #717 · 7.4 ha<b>−68% green cover</b></div></div>
+            <div class="card" id="c2"><div class="pair"><figure><img src="assets/164_a.png" alt="" /><figcaption>2018</figcaption></figure><div class="arrow">→</div><figure><img src="assets/164_b.png" alt="" /><figcaption>2026</figcaption></figure></div><div class="cardfoot">Block #164 · 4.3 ha<b>−68% green cover</b></div></div>
+            <div class="card" id="c3"><div class="pair"><figure><img src="assets/879_a.png" alt="" /><figcaption>2018</figcaption></figure><div class="arrow">→</div><figure><img src="assets/879_b.png" alt="" /><figcaption>2026</figcaption></figure></div><div class="cardfoot">Block #879 · 7.0 ha<b>−67% green cover</b></div></div>
+          </div>
+          <div class="stamp" id="stamp">
+            <svg viewBox="0 0 24 24" fill="none" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5l5 5L20 6.5"/></svg>
+            12 of 12 sampled collapses really lost their green
+          </div>
+        </section>
+      </div>
+    </div>
+    <script>
+      // Static DOM built once, deterministically: 40 quarter ticks and 102 collapse dots.
+      const ticks = document.getElementById("ticks");
+      for (let q = 0; q < 40; q++) {
+        const t = document.createElement("div");
+        t.className = "q"; t.style.left = (q / 39) * 100 + "%"; ticks.appendChild(t);
+      }
+      for (let y = 2017; y <= 2026; y++) {
+        const t = document.createElement("div");
+        t.className = "yr"; t.textContent = y; t.style.left = (((y - 2017) * 4) / 39) * 100 + "%"; ticks.appendChild(t);
+      }
+      const dotsEl = document.getElementById("dots");
+      const MISSED = new Set([5, 11, 19, 26, 33, 38, 47, 52, 58, 64, 71, 77, 83, 90, 95, 100]); // 16 not warned in time
+      for (let i = 0; i < 102; i++) {
+        const d = document.createElement("div");
+        d.className = "dot" + (MISSED.has(i) ? " miss" : " warn"); dotsEl.appendChild(d);
+      }
+
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+      const P = getComputedStyle(document.documentElement);
+      const AMBER = P.getPropertyValue("--amber").trim();
+
+      // start states for later scenes (registered on the timeline, so seeking is safe)
+
+      // ambient: slow glow drift for the whole piece
+      tl.fromTo("#glow", { x: 0, y: 0 }, { x: 160, y: 60, duration: 25.7, ease: "sine.inOut" }, 0);
+      tl.fromTo("#ghost", { x: 60 }, { x: -120, duration: 25.7, ease: "none" }, 0);
+
+      // top bar
+      tl.fromTo("#mark", { autoAlpha: 0, scale: 0.6 }, { autoAlpha: 1, scale: 1, duration: 0.5, ease: "back.out(2)" }, 0.15);
+      tl.fromTo("#eyebrow", { autoAlpha: 0, x: -24 }, { autoAlpha: 1, x: 0, duration: 0.5, ease: "power3.out" }, 0.25);
+      tl.fromTo("#toprule", { scaleX: 0 }, { scaleX: 1, duration: 1.1, ease: "expo.out" }, 0.35);
+
+      // A — "Does it work?" (0.25s) · "We fixed the rule first" (1.94s) · "replayed ten years" (3.56s)
+      tl.fromTo("#hA", { autoAlpha: 0, y: 50, filter: "blur(10px)" }, { autoAlpha: 1, y: 0, filter: "blur(0px)", duration: 0.7, ease: "power4.out" }, 0.3);
+      tl.fromTo("#pill", { autoAlpha: 0, x: -60 }, { autoAlpha: 1, x: 0, duration: 0.55, ease: "back.out(1.6)" }, 1.95);
+      tl.fromTo("#pill svg", { rotation: -25, scale: 0.6 }, { rotation: 0, scale: 1, duration: 0.5, ease: "elastic.out(1, 0.5)" }, 2.15);
+      tl.fromTo("#rail", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.4, ease: "sine.out" }, 3.45);
+      tl.fromTo("#raillabel", { autoAlpha: 0, y: 12 }, { autoAlpha: 1, y: 0, duration: 0.45, ease: "power2.out" }, 3.6);
+      tl.fromTo("#fill", { scaleX: 0 }, { scaleX: 1, duration: 2.4, ease: "power1.inOut" }, 3.65);
+      tl.fromTo("#head", { x: 0 }, { x: 1600, duration: 2.4, ease: "power1.inOut" }, 3.65);
+      tl.fromTo(".q", { backgroundColor: P.getPropertyValue("--line").trim() }, { backgroundColor: AMBER, duration: 0.12, stagger: 2.4 / 40, ease: "none" }, 3.65);
+      // A resolves fast
+      tl.to("#sA", { autoAlpha: 0, y: -40, duration: 0.35, ease: "power2.in" }, 6.15);
+
+      // B — "Of 102 blocks that collapsed" (6.44s)
+      tl.fromTo("#sB", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.01 }, 6.4);
+      tl.fromTo("#hB", { autoAlpha: 0, x: -40 }, { autoAlpha: 1, x: 0, duration: 0.5, ease: "power3.out" }, 6.45);
+      tl.fromTo(".dot", { autoAlpha: 0, scale: 0.3 }, { autoAlpha: 1, scale: 1, duration: 0.35, ease: "back.out(2.4)", stagger: { each: 0.012, from: "start" } }, 6.6);
+      // "WAHA warned eighty-four percent" (~8.7s): warned dots fill amber, ring counts up
+      tl.to(".dot.warn", { backgroundColor: AMBER, borderColor: AMBER, duration: 0.25, ease: "none", stagger: 1.4 / 86 }, 8.7);
+      tl.fromTo("#legend", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.5, ease: "sine.out" }, 9.6);
+      tl.fromTo("#st1", { autoAlpha: 0, x: 60 }, { autoAlpha: 1, x: 0, duration: 0.5, ease: "expo.out" }, 8.5);
+      tl.fromTo("#arc", { strokeDashoffset: 578.05 }, { strokeDashoffset: 578.05 * (1 - 0.843), duration: 1.5, ease: "power3.out" }, 8.7);
+      const c1 = { v: 0 };
+      tl.fromTo(c1, { v: 0 }, { v: 84, duration: 1.5, ease: "power3.out", onUpdate: () => { document.getElementById("pct").textContent = Math.round(c1.v); } }, 8.7);
+      tl.fromTo("#st1 .ring", { scale: 1 }, { scale: 1.06, duration: 0.2, yoyo: true, repeat: 1, ease: "sine.inOut" }, 10.2);
+      // "with a median of twenty-one months" (12.09s)
+      tl.fromTo("#sep1", { scaleX: 0 }, { scaleX: 1, duration: 0.6, ease: "expo.out" }, 11.9);
+      tl.fromTo("#st2", { autoAlpha: 0, y: 30 }, { autoAlpha: 1, y: 0, duration: 0.45, ease: "power4.out" }, 12.05);
+      const c2 = { v: 0 };
+      tl.fromTo(c2, { v: 0 }, { v: 21, duration: 1.1, ease: "power2.out", onUpdate: () => { document.getElementById("mo").textContent = Math.round(c2.v); } }, 12.1);
+      // "Only one in ten healthy blocks" (14.99s)
+      tl.fromTo("#sep2", { scaleX: 0 }, { scaleX: 1, duration: 0.6, ease: "expo.out" }, 14.8);
+      tl.fromTo("#st3", { autoAlpha: 0, scale: 0.92 }, { autoAlpha: 1, scale: 1, duration: 0.5, ease: "back.out(1.8)" }, 15.0);
+      tl.fromTo("#ten i", { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: 0.3, ease: "power2.out", stagger: 0.05 }, 15.35);
+      tl.fromTo("#ten i.a", { scale: 1 }, { scale: 1.45, duration: 0.25, yoyo: true, repeat: 1, ease: "sine.inOut" }, 16.2);
+      tl.to("#sB", { autoAlpha: 0, x: -50, duration: 0.35, ease: "power2.in" }, 18.7);
+
+      // C — "And when we pulled a random sample" (19.07s) · "every single one" (~22.5s)
+      tl.fromTo("#sC", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.01 }, 19.05);
+      tl.fromTo("#hC", { autoAlpha: 0, y: 30 }, { autoAlpha: 1, y: 0, duration: 0.6, ease: "power3.out" }, 19.1);
+      tl.fromTo(["#c1", "#c2", "#c3"], { autoAlpha: 0, y: 60 }, { autoAlpha: 1, y: 0, duration: 0.6, ease: "power4.out", stagger: 0.16 }, 19.5);
+      tl.fromTo(".pair figure:last-child img", { filter: "saturate(1) brightness(1.4)" }, { filter: "saturate(1) brightness(1)", duration: 0.9, ease: "sine.out", stagger: 0.16 }, 20.6);
+      tl.fromTo("#stamp", { autoAlpha: 0, scale: 0.7 }, { autoAlpha: 1, scale: 1, duration: 0.45, ease: "back.out(2.6)" }, 22.4);
+      tl.fromTo("#stamp svg", { scale: 0, rotation: -30 }, { scale: 1, rotation: 0, duration: 0.4, ease: "back.out(3)" }, 22.6);
+      // hold on the stamp to the end (stillness)
+
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

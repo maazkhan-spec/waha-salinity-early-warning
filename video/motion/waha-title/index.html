@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600;700&family=IBM+Plex+Sans+Arabic:wght@600&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        --ground: #0e1511;
+        --line: #26352c;
+        --ink: #eef2e9;
+        --mute: #9fb0a4;
+        --palm: #2e9e62;
+        --palm-deep: #1f6b4a;
+        --amber: #ffb020;
+        --red: #e2392d;
+        --font: "IBM Plex Sans", sans-serif;
+        --arabic: "IBM Plex Sans Arabic", sans-serif;
+        --mono: "IBM Plex Mono", monospace;
+      }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1920px; height: 1080px; overflow: hidden; background: var(--ground); }
+      #root { position: relative; width: 1920px; height: 1080px; font-family: var(--font); color: var(--ink); }
+      #stage { position: absolute; inset: 0; }
+      .glow { position: absolute; width: 1500px; height: 1500px; border-radius: 50%; left: -300px; top: -560px;
+        background: radial-gradient(circle, rgba(46, 158, 98, 0.26), rgba(46, 158, 98, 0) 62%); }
+      .grid { position: absolute; inset: 0;
+        background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px);
+        background-size: 120px 120px; opacity: 0.16; }
+      .bar { position: absolute; left: 0; right: 0; height: 18px; background: var(--palm-deep); transform-origin: left center; }
+      .bar.t { top: 0; } .bar.b { bottom: 0; transform-origin: right center; }
+      .vig { position: absolute; left: 0; bottom: 30px; width: 1920px; height: 300px; }
+      .content { position: absolute; inset: 0; padding: 150px 200px 260px; display: flex; flex-direction: column; justify-content: center; gap: 30px; }
+      .lockup { display: flex; align-items: center; gap: 44px; }
+      .mark { width: 190px; height: 190px; flex: 0 0 190px; }
+      .word { display: flex; align-items: baseline; gap: 40px; }
+      .wm { font-size: 230px; font-weight: 700; letter-spacing: -0.04em; line-height: 0.9; display: flex; }
+      .wm span { display: inline-block; }
+      .ar { font-family: var(--arabic); font-size: 120px; font-weight: 600; color: var(--amber); line-height: 1; }
+      .tag { font-size: 70px; font-weight: 600; letter-spacing: -0.015em; display: flex; gap: 22px; flex-wrap: wrap; }
+      .tag span { display: inline-block; }
+      .tag .hot { color: var(--amber); }
+      .under { width: 560px; height: 6px; border-radius: 3px; background: var(--amber); transform-origin: left center; }
+      .meta { font-family: var(--mono); font-size: 30px; letter-spacing: 0.12em; color: var(--mute); text-transform: uppercase; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="4.5" data-fps="30" data-width="1920" data-height="1080">
+      <div id="stage" class="clip" data-start="0" data-duration="4.5" data-track-index="0">
+        <div class="glow" id="glow"></div>
+        <div class="grid"></div>
+        <!-- a farm's vigour line: healthy, then slipping below the alert level -->
+        <svg class="vig" viewBox="0 0 1920 360" preserveAspectRatio="none" aria-hidden="true">
+          <defs><linearGradient id="vg" x1="0" x2="1920" y1="0" y2="0" gradientUnits="userSpaceOnUse"><stop offset="0.54" stop-color="var(--palm)"/><stop offset="0.6" stop-color="var(--red)"/></linearGradient></defs>
+          <line x1="0" x2="1920" y1="150" y2="150" stroke="var(--amber)" stroke-width="3" stroke-dasharray="14 12" opacity="0.45" id="alertline" />
+          <path id="vpath" d="M0 70 L160 84 L320 62 L480 78 L640 66 L800 92 L960 120 L1120 168 L1280 200 L1440 236 L1600 262 L1760 300 L1920 318"
+            fill="none" stroke="url(#vg)" stroke-width="6" stroke-linejoin="round" opacity="0.7" />
+        </svg>
+        <div class="bar t" id="bt"></div>
+        <div class="bar b" id="bb"></div>
+        <div class="content">
+          <div class="lockup">
+            <svg class="mark" id="mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="var(--palm-deep)"/><path id="trunk" d="M16 27V14" stroke="var(--ink)" stroke-width="2.4" stroke-linecap="round"/><path id="fronds" d="M16 14c-3-4-7-4-10-2 4-.5 7 .5 10 2zm0 0c3-4 7-4 10-2-4-.5-7 .5-10 2zm0 0c-1-4-4-7-8-7 3 1.5 6 4 8 7zm0 0c1-4 4-7 8-7-3 1.5-6 4-8 7z" fill="var(--ink)"/><circle id="sun" cx="25" cy="7" r="2.5" fill="var(--amber)"/></svg>
+            <div class="word">
+              <div class="wm" id="wm"><span>W</span><span>A</span><span>H</span><span>A</span></div>
+              <div class="ar" id="ar" lang="ar" dir="rtl">واحة</div>
+            </div>
+          </div>
+          <div class="tag" id="tag"><span>The</span><span>farm</span><span>tells</span><span>us</span><span class="hot">before</span><span class="hot">it</span><span class="hot">dies</span></div>
+          <div class="under" id="under"></div>
+          <div class="meta" id="meta">Tatweer Hackathon Edition 2 · Track 1: Environment · Liwa</div>
+        </div>
+      </div>
+    </div>
+    <script>
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+      const len = document.getElementById("vpath").getTotalLength();
+
+      // ambient
+      tl.fromTo("#glow", { x: 0, scale: 1 }, { x: 120, scale: 1.08, duration: 4.5, ease: "sine.inOut" }, 0);
+      // frame bars sweep in from opposite sides
+      tl.fromTo("#bt", { scaleX: 0 }, { scaleX: 1, duration: 0.9, ease: "expo.out" }, 0.1);
+      tl.fromTo("#bb", { scaleX: 0 }, { scaleX: 1, duration: 0.9, ease: "expo.out" }, 0.18);
+      // the mark is on screen from frame 0 (thumbnail), then settles
+      tl.fromTo("#mark", { scale: 0.86, rotation: -6 }, { scale: 1, rotation: 0, duration: 0.8, ease: "back.out(2)" }, 0);
+      tl.fromTo("#sun", { scale: 0, transformOrigin: "50% 50%" }, { scale: 1, duration: 0.5, ease: "elastic.out(1, 0.45)" }, 0.45);
+      // wordmark letters rise, staggered
+      tl.fromTo("#wm span", { autoAlpha: 0, y: 90 }, { autoAlpha: 1, y: 0, duration: 0.55, ease: "power4.out", stagger: 0.07 }, 0.2);
+      tl.fromTo("#ar", { autoAlpha: 0, x: 40, filter: "blur(8px)" }, { autoAlpha: 1, x: 0, filter: "blur(0px)", duration: 0.6, ease: "power3.out" }, 0.62);
+      // vigour line draws, then turns red as it falls below the alert level
+      tl.fromTo("#vpath", { strokeDasharray: len, strokeDashoffset: len }, { strokeDashoffset: 0, duration: 2.6, ease: "power1.inOut" }, 0.3);
+      tl.fromTo("#alertline", { autoAlpha: 0 }, { autoAlpha: 0.45, duration: 0.6, ease: "sine.out" }, 0.9);
+      // tagline, word by word; the last three words carry the weight
+      tl.fromTo("#tag span", { autoAlpha: 0, y: 26 }, { autoAlpha: 1, y: 0, duration: 0.4, ease: "power3.out", stagger: 0.075 }, 1.05);
+      tl.fromTo("#under", { scaleX: 0 }, { scaleX: 1, duration: 0.7, ease: "expo.out" }, 1.75);
+      tl.fromTo("#meta", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.6, ease: "sine.out" }, 2.05);
+      // hold, then a quick clean exit into the first scene
+      tl.to(".content", { autoAlpha: 0, y: -24, duration: 0.3, ease: "power2.in" }, 4.18);
+
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

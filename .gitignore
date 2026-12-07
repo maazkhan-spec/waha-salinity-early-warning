@@ -7,3 +7,9 @@ __pycache__/
 Thumbs.db
 .claude/
 video/_build/
+
+# motion-graphics projects: keep source + final renders only
+video/motion/*/.hyperframes/
+video/motion/*/node_modules/
+video/motion/*/renders/*
+!video/motion/*/renders/video.mp4

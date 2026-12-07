@@ -7,6 +7,8 @@ The hackathon encourages AI tools and asks us to list them.
 | Claude (Anthropic), in Claude Code | Planning, the satellite pipeline and dashboard code, documentation, first drafts of the worker voice-note scripts in Arabic, Urdu, Hindi, Malayalam, Bengali and Pashto |
 | Microsoft neural text-to-speech (via the open-source `edge-tts` package) | Turning the fixed voice-note scripts into MP3 voice notes. Only the fixed scripts are sent, never farm or personal data |
 | Claude in-app browser | Testing the dashboard pages during development |
+| Microsoft neural text-to-speech (`edge-tts`, voice en-GB-RyanNeural) | The English narration of the demo video |
+| HyperFrames (open-source HTML-to-video tool), with Claude writing the animation code | The animated title and results scenes in the demo video (`video/motion/`). Every number shown comes from `proof/backtest/summary.json` |
 
 No AI model decides the alerts: the alert rule is a fixed, transparent threshold rule in `pipeline/config.py`.
 Every commit was made by a registered team member from their own GitHub account.

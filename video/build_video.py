@@ -144,6 +144,27 @@ def card(lines, brand, sub=None):
     return img
 
 
+def clip_frames(src, dur, work, tag, captions=None, brand=None):
+    """Turn a rendered motion clip into frames of `dur` seconds, burning in captions [(t0, t1, text)]."""
+    d = work / f"clip_{tag}"
+    shutil.rmtree(d, ignore_errors=True); d.mkdir()
+    subprocess.run([FFMPEG, "-v", "error", "-y", "-i", str(src), "-t", f"{dur:.3f}", "-vf", f"fps={FPS},scale={W}:{H}",
+                    str(d / "r_%05d.png")], check=True)
+    raw = sorted(d.glob("r_*.png"))
+    while len(raw) < round(dur * FPS):            # hold the last frame if the clip is shorter than the narration
+        raw.append(raw[-1])
+    out = []
+    for k, fp in enumerate(raw[:round(dur * FPS)]):
+        tt = k / FPS
+        line = next((x for a, b, x in (captions or []) if a <= tt < b), None)
+        if line:
+            fp2 = d / f"c_{k:05d}.png"
+            caption(Image.open(fp).convert("RGB"), line, brand).save(fp2, compress_level=1)
+            fp = fp2
+        out.append((fp, 1 / FPS))
+    return out
+
+
 async def tts(text, voice, path):
     import edge_tts
     for attempt in range(8):
@@ -180,8 +201,13 @@ def main(sb_path):
     frames, audio, subs, t = [], [], [], 0.0
     gap = 0.45
     # title card (silent)
-    p = work / "f_title.png"; card(sb["title"], brand, sb.get("title_sub")).save(p)
-    frames.append((p, 3.2)); t += 3.2
+    if sb.get("title_video"):
+        src = out_dir / sb["title_video"]
+        td = duration(src)
+        frames += clip_frames(src, td, work, "title"); t += td
+    else:
+        p = work / "f_title.png"; card(sb["title"], brand, sb.get("title_sub")).save(p)
+        frames.append((p, 3.2)); t += 3.2
     for i, seg in enumerate(sb["segments"]):
         # narration is cached by its exact words and voice, so editing the text always re-records it
         key = hashlib.sha1((sb["voice"] + "|" + seg.get("text", seg.get("audio", ""))).encode("utf-8")).hexdigest()[:10]
@@ -196,6 +222,16 @@ def main(sb_path):
             asyncio.run(tts(seg["text"], sb["voice"], a))
         dur = duration(a) + gap
         audio.append((a, t))
+        if "video" in seg:
+            parts = chunks(seg["text"])
+            total = sum(len(x) for x in parts)
+            caps, c0 = [], 0.0
+            for line in parts:
+                dj = dur * len(line) / total
+                caps.append((c0, c0 + dj, line)); subs.append((t + c0, t + c0 + dj, line)); c0 += dj
+            frames += clip_frames(out_dir / seg["video"], dur, work, f"s{i:02d}", caps, brand)
+            t += dur
+            continue
         if "shot" in seg:
             base = fit(Image.open(work / f"shot_{seg['shot']}.png"), seg.get("crop"))
         elif seg.get("contain"):

@@ -9,7 +9,7 @@
 **Backtest proof:** [proof.html](https://maazkhan-spec.github.io/waha-salinity-early-warning/proof.html) ·
 **Hear the alert in 7 languages:** [alert.html](https://maazkhan-spec.github.io/waha-salinity-early-warning/alert.html) ·
 **Pitch deck:** [pitch.html](https://maazkhan-spec.github.io/waha-salinity-early-warning/pitch.html) ([PDF](docs/deck.pdf)) ·
-**Demo video:** [video/demo.mp4](video/demo.mp4) (2:49, captions: [video/demo.srt](video/demo.srt))
+**Demo video:** [video/demo.mp4](video/demo.mp4) (2:51, captions: [video/demo.srt](video/demo.srt))
 
 [![A Liwa farm block that WAHA flagged in April 2022, 48 months before it collapsed](docs/img/hero.jpg)](https://maazkhan-spec.github.io/waha-salinity-early-warning/#b413)
 
