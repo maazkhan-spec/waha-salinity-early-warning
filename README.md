@@ -2,7 +2,7 @@
 
 **Tatweer Hackathon Edition 2 · Track 1: Environment**
 
-> Satellites see a farm turning salty months before the palms die.
+> Satellites see a Liwa farm weakening years before the palms die.
 > WAHA turns that signal into a voice note, in the language of the person holding the hose.
 
 **Live map:** https://maazkhan-spec.github.io/waha-salinity-early-warning/ ·
@@ -11,7 +11,22 @@
 **Pitch deck:** [pitch.html](https://maazkhan-spec.github.io/waha-salinity-early-warning/pitch.html) ·
 **Demo video:** [video/demo.mp4](video/demo.mp4)
 
-<!--RESULTS-->
+## Results at a glance (backtest, 2017–2026)
+
+| | |
+|---|---|
+| Farm blocks watched | **1,591** blocks, 9,362 ha of 2017–18 farmland, 40 quarterly Sentinel-2 mosaics |
+| Blocks that collapsed (fell below half their own green cover, for good) | **122** blocks, 489 ha |
+| Collapses warned **3+ months** ahead | **87%** (106 of 122) |
+| Collapses warned **6+ months** / **12+ months** ahead | **80%** / **71%** |
+| Median warning | **33 months** before collapse |
+| Healthy blocks that ever raised an alert | **13%** (all recovered later) |
+| Sudden losses (normal one quarter, gone the next) | 7 of 122; of the 115 gradual collapses WAHA warned **90%** 3+ months ahead |
+| Blocks on alert today | **338** — ranked on the live map's [visit-first list](https://maazkhan-spec.github.io/waha-salinity-early-warning/#visit) |
+
+The rule was written into [`pipeline/config.py`](pipeline/config.py) before the test ran; at each date WAHA saw only the past. The [proof page](https://maazkhan-spec.github.io/waha-salinity-early-warning/proof.html) shows all 18 alternative settings, the lead-time distribution and what became of every alerted block.
+
+![Collapsed blocks fall below WAHA's alert level years before they lose half their cover](proof/backtest/vigour_paths.png)
 
 ---
 
@@ -41,11 +56,11 @@ Actions in the voice note are deliberately safe: walk the marked block, check ev
 
 ## 4. Proof
 
-1. **Backtest on nine years of real data.** Every farm block in the crescent, quarterly, 2017–2026. At each date the rule sees only the past. The alert thresholds were fixed in [`pipeline/config.py`](pipeline/config.py) **before** the test ran. Results, charts and a sensitivity sweep over 18 alternative settings: [proof/backtest/](proof/backtest/) and the [proof page](https://maazkhan-spec.github.io/waha-salinity-early-warning/proof.html).
+1. **Backtest on ten years of real data.** Every farm block in the crescent, quarterly, 2017–2026. At each date the rule sees only the past. The alert thresholds were fixed in [`pipeline/config.py`](pipeline/config.py) **before** the test ran. Results, charts and a sensitivity sweep over 18 alternative settings: [proof/backtest/](proof/backtest/) and the [proof page](https://maazkhan-spec.github.io/waha-salinity-early-warning/proof.html).
 2. **Real people.** Field tests with farm owners and workers: comprehension of the voice note, ability to repeat the actions, intent to act. The test tool is built into [alert.html](https://maazkhan-spec.github.io/waha-salinity-early-warning/alert.html#test); logs go to [proof/user-tests/](proof/user-tests/).
 3. **Ground truth.** Handheld soil EC readings, salt crust and dripper checks on flagged and healthy blocks, visited **blind** (the tester does not know the status until after measuring) with the [field check page](https://maazkhan-spec.github.io/waha-salinity-early-warning/field.html). Logs: [proof/ground-truth/](proof/ground-truth/).
 
-**Honest limits.** A satellite sees decline, not its cause: salinity is a major documented driver in Liwa, but some farms were left for economic reasons. Blocks under 0.4 ha are skipped. Whether early warning *saves* a farm needs a season of field use; that is the pilot we propose.
+**Honest limits.** A satellite sees decline, not its cause: salinity is a major documented driver in Liwa, but some farms were left for economic reasons. Blocks under 0.4 ha are skipped. The satellite salt index did not separate collapsed from healthy blocks clearly, so cause per farm comes from blind soil EC checks on the ground. Whether early warning *saves* a farm needs a season of field use; that is the pilot we propose.
 
 ## 5. Why it is new
 

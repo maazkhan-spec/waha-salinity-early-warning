@@ -5,6 +5,8 @@
 Needs: ffmpeg on PATH (or FFMPEG env var), Microsoft Edge (for screenshots), `pip install edge-tts pillow`.
 Outputs video/demo.mp4 and video/demo.srt next to the storyboard.
 
+Segments may also carry "audio" (a recording to play instead of narration), "clip" (seconds) and "caption".
+
 Storyboard format:
 {
   "voice": "en-GB-RyanNeural",
@@ -171,7 +173,13 @@ def main(sb_path):
     frames.append((p, 3.2)); t += 3.2
     for i, seg in enumerate(sb["segments"]):
         a = work / f"a_{i:02d}.mp3"
-        if not a.exists() or a.stat().st_size < 1000:
+        if "audio" in seg:
+            # a real recording (e.g. the worker's voice note), trimmed to `clip` seconds with a fade-out
+            clip = seg.get("clip", 8)
+            subprocess.run([FFMPEG, "-y", "-i", str((out_dir / seg["audio"]).resolve()), "-t", str(clip),
+                            "-af", f"afade=t=out:st={clip - 1.2}:d=1.2", str(a)], capture_output=True)
+            seg = {**seg, "text": seg["caption"]}
+        elif not a.exists() or a.stat().st_size < 1000:
             asyncio.run(tts(seg["text"], sb["voice"], a))
         dur = duration(a) + gap
         audio.append((a, t))
