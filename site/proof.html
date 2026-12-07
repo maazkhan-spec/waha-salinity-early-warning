@@ -17,6 +17,7 @@ figure img{display:block;width:100%;border-radius:12px;border:1px solid var(--li
 figcaption{font-size:14px;color:var(--mute);margin-top:6px}
 .find{font-size:clamp(20px,2.4vw,26px);line-height:1.35;font-weight:600;max-width:60ch}
 .find b{color:var(--palm)}
+.stack{display:flex;height:22px;border-radius:6px;overflow:hidden;gap:2px}
 ol li,ul li{margin-bottom:6px}
 code{font-size:14px;overflow-wrap:anywhere}
 pre{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:12px;overflow-x:auto}
@@ -29,6 +30,7 @@ pre{background:var(--paper);border:1px solid var(--line);border-radius:10px;padd
   <p class="lead">We ran WAHA's alert rule over nine years of satellite history for every farm block in the Liwa crescent, using at each date only the images available up to that date. Then we checked which blocks really collapsed, and when.</p>
   <p class="find" id="find">Loading results…</p>
   <div class="kpis" id="kpis" style="margin-top:16px"></div>
+  <div class="card" style="margin-top:14px"><h3>What happened after an alert</h3><div id="after"></div></div>
 
   <section class="two">
     <figure><img src="data/charts/vigour_paths.png" alt="Median vigour path of blocks still farmed versus blocks that collapsed, 2017 to 2026"><figcaption>Blocks that later collapsed (red) drift below WAHA's alert level well before they fall to half their old green cover. Bands show the middle 50% of blocks.</figcaption></figure>
@@ -54,7 +56,7 @@ pre{background:var(--paper);border:1px solid var(--line);border-radius:10px;padd
       <h2>What this proves</h2>
       <ul>
         <li>Farm decline in Liwa is visible from free satellite data, block by block, months before the farm is lost.</li>
-        <li>A simple, transparent rule catches most collapses early with a known false-alarm rate.</li>
+        <li id="claim2">A simple, transparent rule catches collapses early with a known false-alarm rate.</li>
         <li>The same rule runs today on every block: the live map shows which blocks are on alert now.</li>
       </ul>
     </div>
@@ -84,8 +86,15 @@ python pipeline/analyze.py    # farm blocks, alert rule, backtest, charts</pre>
   Wh.shell();
   Wh.json("data/summary.json").then(s => {
     $("#find").innerHTML = `Of <b>${Wh.num(s.collapsed)}</b> farm blocks that collapsed between 2019 and ${s.last.slice(0,4)}, WAHA flagged <b>${Wh.pct(s.share_early_3m)}</b> at least three months before the collapse and <b>${Wh.pct(s.share_early_6m)}</b> at least six months before${s.median_lead_months != null ? `, with a median warning of <b>${s.median_lead_months} months</b>` : ""}. Only <b>${Wh.pct(s.healthy_alert_share)}</b> of blocks that are still healthy ever triggered an alert.${s.collapsed_sudden != null ? ` <span class="muted" style="font-weight:400">Secondary split, reported alongside: ${Wh.num(s.collapsed_sudden)} of those losses were sudden (normal one quarter, gone the next, as when a farm is cleared), which no quarterly system can foresee. Of the ${Wh.num(s.collapsed_gradual)} that declined gradually, WAHA warned <b>${Wh.pct(s.share_gradual_early_3m)}</b> at least three months ahead.</span>` : ""}`;
-    const K = [[Wh.num(s.units), "farm blocks in the test"], [Wh.num(s.area_ha.base_ha) + " ha", "green farmland 2017–18"], [Wh.num(s.area_ha.lost_ha) + " ha", "of it lost by " + s.last.slice(0, 4)], [Wh.num(s.collapsed), "blocks collapsed"], [Wh.pct(s.precision), "of alerted blocks went on to collapse"], [Wh.num(s.snapshots), "quarterly satellite mosaics"]];
+    const K = [[Wh.num(s.units), "farm blocks in the test"], [Wh.num(s.area_ha.base_ha) + " ha", "green farmland 2017–18"], [Wh.num(s.area_ha.lost_ha) + " ha", "of it lost by " + s.last.slice(0, 4)], [Wh.num(s.collapsed), "blocks collapsed"], [Wh.num(s.alerted), "blocks alerted at some point"], [Wh.num(s.snapshots), "quarterly satellite mosaics"]];
     $("#kpis").innerHTML = K.map(([b, t]) => `<div class="kpi"><b>${b}</b><span>${t}</span></div>`).join("");
+    if (s.alerted_recovered != null) {
+      const a = s.alerted, parts = [["collapsed", s.alerted_then_collapsed, "var(--red)", "collapsed"], ["weak", s.alerted_still_weak, "var(--amber)", "still weak"], ["rec", s.alerted_recovered, "var(--palm)", "back to healthy"]];
+      $("#after").innerHTML = `<div class="stack" role="img" aria-label="Outcome of alerted blocks">${parts.map(([k, n, c]) => n ? `<i style="flex:${n};background:${c}"></i>` : "").join("")}</div>
+        <div class="legend" style="margin-top:8px">${parts.map(([k, n, c, t]) => `<span><span class="dot" style="background:${c}"></span>${Wh.num(n)} ${t} (${Wh.pct(n / Math.max(1, a))})</span>`).join("")}</div>
+        <p class="small muted" style="margin-top:8px">Of the ${Wh.num(a)} blocks WAHA ever alerted, ${Wh.pct(s.share_alerted_collapsed_or_weak)} were still weak or gone at the end of the record. An alert is a "visit this block first" signal, not a death sentence: some blocks recover after replanting, repairs or a change of water.</p>`;
+    }
+    $("#claim2").textContent = `A simple, transparent rule warned ${Wh.pct(s.share_early_3m)} of all collapses (${Wh.pct(s.share_gradual_early_3m)} of gradual ones) at least three months early, while alerting on only ${Wh.pct(s.healthy_alert_share)} of blocks that stayed healthy.`;
     $("#lv").textContent = Math.round(s.rule.alert_level * 100) + "%"; $("#ps").textContent = s.rule.persist;
     $("#sens tbody").innerHTML = s.sensitivity.map(r => { const me = r.level === s.rule.alert_level && r.persist === s.rule.persist; return `<tr${me ? ' style="font-weight:700;background:color-mix(in srgb,var(--palm) 10%,transparent)"' : ""}><td>${Math.round(r.level * 100)}%${me ? " (chosen)" : ""}</td><td>${r.persist}</td><td class="n">${Wh.pct(r.share_early_3m)}</td><td class="n">${Wh.pct(r.share_early_6m)}</td><td class="n">${r.median_lead_months == null ? "–" : r.median_lead_months + " mo"}</td><td class="n">${Wh.pct(r.healthy_alert_share)}</td><td class="n">${Wh.pct(r.precision)}</td></tr>`; }).join("");
     $("#gen").textContent = `Generated ${s.generated} from ${s.snapshots} mosaics, ${s.first} to ${s.last}. Area: ${s.aoi.join(", ")} (lon/lat).`;

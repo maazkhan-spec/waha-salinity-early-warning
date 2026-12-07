@@ -215,6 +215,10 @@ def backtest(res, dates):
         healthy_ever_alerted=fa, healthy_alert_share=round(fa / max(1, len(healthy)), 3),
         alerted=len(alerted), alerted_then_collapsed=alerted_then_collapsed,
         precision=round(alerted_then_collapsed / max(1, len(alerted)), 3),
+        # what became of every block that was ever alerted (descriptive; "recovered" = back above the healthy level in the last year)
+        alerted_still_weak=sum(1 for r in alerted if r["status"] == "declining"),
+        alerted_recovered=sum(1 for r in alerted if r["status"] == "healthy"),
+        share_alerted_collapsed_or_weak=round(sum(1 for r in alerted if r["status"] != "healthy") / max(1, len(alerted)), 3),
         active_alerts_now=sum(1 for r in res if r["active"]),
         collapsed_sudden=sudden, collapsed_gradual=len(gradual_leads),
         gradual_early_3m=len(g_ok), share_gradual_early_3m=round(len(g_ok) / max(1, len(gradual_leads)), 3),

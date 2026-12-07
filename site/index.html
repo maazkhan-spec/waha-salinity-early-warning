@@ -28,6 +28,7 @@ audio{width:100%;margin-top:6px}
 .leaflet-container{font:inherit}
 .hint{font-size:14px;color:var(--mute)}
 @media(max-width:980px){.stage{grid-template-columns:minmax(0,1fr)}.intro{grid-template-columns:minmax(0,1fr)}#map{height:58vh;min-height:360px}}
+@media print{.top,footer,.intro,.stage,#csv,#prt{display:none!important}#visit{border:0}body{background:#fff;color:#000}}
 </style>
 </head>
 <body>
@@ -64,6 +65,16 @@ audio{width:100%;margin-top:6px}
       <div class="card small muted" id="note">Every number here is computed from Sentinel-2 satellite images of the Liwa crescent, quarterly from 2017 to 2026, by the open-source pipeline in this project. <a href="proof.html">See the backtest</a>.</div>
     </div>
   </div>
+
+  <section class="card" id="visit" style="margin-top:22px">
+    <div class="row" style="justify-content:space-between;align-items:flex-start">
+      <div><h2 style="margin:0">Visit-first list for extension officers</h2>
+      <p class="muted" style="margin:6px 0 0">Every block on alert now, ranked by palm cover at stake (area × how far vigour has fallen). One morning's route covers the top of the list.</p></div>
+      <div class="row"><button class="btn" type="button" id="csv">Download all as CSV</button><button class="btn" type="button" id="prt">Print</button></div>
+    </div>
+    <div class="scroll" style="margin-top:12px"><table id="vt"><thead><tr><th class="n">#</th><th>Block</th><th class="n">Area</th><th class="n">Vigour now</th><th>On alert since</th><th class="n">At stake</th><th></th></tr></thead><tbody></tbody></table></div>
+    <p class="small muted" id="vmore" style="margin-top:8px"></p>
+  </section>
 </main>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="assets/waha.js"></script>
@@ -176,11 +187,32 @@ audio{width:100%;margin-top:6px}
   $("#pickAlert").onclick = () => pick(p => p.active && p.ha >= 1, p => p.active || p.status === "declining");
   $("#pickCol").onclick = () => pick(p => p.status === "collapsed" && p.lead != null && p.lead >= 6 && p.ha >= 1, p => p.status === "collapsed");
 
+  // Visit-first list: active alerts ranked by palm cover at stake
+  function visitList() {
+    const act = gj.features.map(f => f.properties).filter(p => p.active)
+      .map(p => ({ ...p, stake: p.ha * Math.max(0, 1 - (p.recent ?? 1)) })).sort((a, b) => b.stake - a.stake);
+    const top = act.slice(0, 20);
+    $("#vt tbody").innerHTML = top.map((p, i) => `<tr><td class="n">${i + 1}</td><td><button class="btn" type="button" data-id="${p.id}" style="min-height:34px;padding:4px 10px">#${p.id}</button></td>
+      <td class="n">${p.ha} ha</td><td class="n">${p.recent == null ? "–" : Math.round(p.recent * 100) + "%"}</td><td>${Wh.mon(p.alert)}</td><td class="n">${p.stake.toFixed(1)} ha</td>
+      <td><a href="https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lon}" target="_blank" rel="noopener">Directions</a></td></tr>`).join("");
+    $("#vmore").textContent = `${Wh.num(act.length)} blocks on alert in total, ${act.reduce((a, p) => a + p.ha, 0).toFixed(0)} ha. The CSV has all of them with coordinates.`;
+    document.querySelectorAll("#vt button[data-id]").forEach(b => b.onclick = () => { const f = gj.features.find(x => x.properties.id === +b.dataset.id); if (f) { select(f); $("#map").scrollIntoView({ behavior: "smooth", block: "start" }); } });
+    $("#csv").onclick = () => {
+      const cols = ["rank", "block", "ha", "vigour_now", "alert_since", "at_stake_ha", "lat", "lon"];
+      const rows = act.map((p, i) => [i + 1, p.id, p.ha, p.recent, p.alert, p.stake.toFixed(2), p.lat, p.lon].join(","));
+      const a = document.createElement("a");
+      const NL = String.fromCharCode(10);
+      a.href = URL.createObjectURL(new Blob([cols.join(",") + NL + rows.join(NL)], { type: "text/csv" }));
+      a.download = `waha_visit_first_${(summary && summary.last) || "latest"}.csv`; a.click();
+    };
+    $("#prt").onclick = () => window.print();
+  }
+
   Promise.all([Wh.json("data/units.geojson"), Wh.json("data/summary.json")]).then(([g, s]) => {
     gj = g; summary = s; years = s.years || [];
     $("#yr").min = years[0]; $("#yr").max = years[years.length - 1]; setYear(years[years.length - 1]);
     blocks = L.geoJSON(gj, { style, onEachFeature: (f, l) => l.on("click", e => { L.DomEvent.stopPropagation(e); select(f); }) }).addTo(map);
-    kpis(); legend();
+    kpis(); legend(); visitList();
     const m = location.hash.match(/^#b(\d+)$/);
     if (m) { const f = gj.features.find(x => x.properties.id === +m[1]); if (f) select(f); }
   }).catch(e => { $("#panel").innerHTML = `<p>Could not load data: ${Wh.esc(e.message)}</p>`; });
