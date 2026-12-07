@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WAHA · Liwa farm watch</title>
+<meta name="description" content="Satellite early warning for salt and water stress on Al Dhafra's date farms, delivered as voice notes in the farm worker's language.">
+<meta name="theme-color" content="#0e1511">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600;700&family=IBM+Plex+Sans+Arabic:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<link rel="stylesheet" href="assets/waha.css">
+<style>
+.intro{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:24px;align-items:end;margin-bottom:18px}
+.stage{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(320px,1fr);gap:16px;align-items:start}
+#map{height:min(72vh,640px);min-height:420px;border-radius:16px;border:1px solid var(--line);background:#20241f}
+.ctl{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;margin-top:10px}
+.ctl b{font-variant-numeric:tabular-nums;font-size:20px;min-width:3.2em;text-align:center}
+.side{display:grid;gap:12px}
+.panel h3{display:flex;justify-content:space-between;gap:8px;align-items:center}
+.fig.ch{height:230px}
+.wa{background:light-dark(#e7f6ea,#14261b);border-radius:12px;padding:12px 14px;white-space:pre-wrap;font-size:14.5px;line-height:1.5;border:1px solid var(--line)}
+.wa[dir=rtl]{font-family:"IBM Plex Sans Arabic",sans-serif}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.tabs button{min-height:36px;padding:4px 10px;font-size:14px}
+audio{width:100%;margin-top:6px}
+.leaflet-container{font:inherit}
+.hint{font-size:14px;color:var(--mute)}
+@media(max-width:980px){.stage{grid-template-columns:minmax(0,1fr)}.intro{grid-template-columns:minmax(0,1fr)}#map{height:58vh;min-height:360px}}
+</style>
+</head>
+<body>
+<main>
+  <div class="intro">
+    <div>
+      <h1>The farm tells us before it dies.</h1>
+      <p class="lead">WAHA watches every farm block in the Liwa crescent from space, compares each one with its own past and with its neighbours, and warns the worker by voice, in his language, while there is still time to act.</p>
+    </div>
+    <div class="kpis" id="kpis"></div>
+  </div>
+
+  <div class="stage">
+    <div>
+      <div id="map" aria-label="Satellite map of Liwa farm blocks"></div>
+      <div class="ctl">
+        <button class="btn" id="play" type="button" aria-label="Play time-lapse">▶ Play</button>
+        <input type="range" id="yr" min="2017" max="2026" step="1" value="2026" aria-label="Year">
+        <b id="yrl">2026</b>
+      </div>
+      <div class="row" style="margin-top:8px">
+        <button class="btn" id="tBlocks" type="button" aria-pressed="true">Farm blocks</button>
+        <button class="btn" id="tVeg" type="button" aria-pressed="false">Green cover by year</button>
+        <button class="btn" id="tChange" type="button" aria-pressed="false">Change 2017–18 → now</button>
+      </div>
+      <div class="legend" id="legend" style="margin-top:10px"></div>
+    </div>
+    <div class="side">
+      <div class="card panel" id="panel">
+        <h3>Pick a farm</h3>
+        <p class="muted">Click your farm on the map (WAHA finds the nearest block), or let WAHA show you one that is on alert today.</p>
+        <div class="row"><button class="btn go" id="pickAlert" type="button">Show a farm on alert</button><button class="btn" id="pickCol" type="button">Show a farm that died</button></div>
+      </div>
+      <div class="card small muted" id="note">Every number here is computed from Sentinel-2 satellite images of the Liwa crescent, quarterly from 2017 to 2026, by the open-source pipeline in this project. <a href="proof.html">See the backtest</a>.</div>
+    </div>
+  </div>
+</main>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="assets/waha.js"></script>
+<script>
+{
+  const Wh = window.WAHA, $ = s => document.querySelector(s);
+  Wh.shell();
+  const AOI = [[22.92, 53.30], [23.22, 54.32]];
+  const map = L.map("map", { preferCanvas: true, zoomControl: true, attributionControl: true }).fitBounds(AOI);
+  L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", {
+    maxZoom: 18, attribution: "Imagery © Esri, Maxar, Earthstar Geographics · Analysis: Copernicus Sentinel-2 (2017–2026)"
+  }).addTo(map);
+  let gj = null, blocks = null, series = null, summary = null, veg = null, change = null, sel = null, years = [];
+  const layers = { blocks: true, veg: false, change: false };
+
+  function style(f) {
+    const s = Wh.statusOf(f.properties), c = Wh.STATUS[s].hex;
+    return { color: c, weight: s === "alert" ? 2.5 : 1.2, fillColor: c, fillOpacity: s === "healthy" ? 0.18 : 0.42, opacity: .95 };
+  }
+  function legend() {
+    const cnt = {}; (gj ? gj.features : []).forEach(f => { const s = Wh.statusOf(f.properties); cnt[s] = (cnt[s] || 0) + 1; });
+    $("#legend").innerHTML = layers.change
+      ? `<span><i class="dot" style="background:#28aa5a"></i>Still farmed</span><span><i class="dot" style="background:#d73228"></i>Green cover lost</span><span><i class="dot" style="background:#3c78e6"></i>New farmland</span>`
+      : Object.entries(Wh.STATUS).map(([k, v]) => `<span><i class="dot" style="background:${v.hex}"></i>${v.en} <b>${Wh.num(cnt[k] || 0)}</b></span>`).join("");
+  }
+  function kpis() {
+    const s = summary; if (!s) return;
+    const K = [
+      [Wh.num(s.units), "farm blocks watched"],
+      [Wh.num(s.area_ha.lost_ha) + " ha", "green farmland lost since 2017–18"],
+      [Wh.pct(s.share_early_3m), "of collapses flagged 3+ months early"],
+      [s.median_lead_months == null ? "–" : s.median_lead_months + " mo", "median warning before collapse"],
+      [Wh.num(s.active_alerts_now), "blocks on alert today"]
+    ];
+    $("#kpis").innerHTML = K.map(([b, t]) => `<div class="kpi"><b>${b}</b><span>${t}</span></div>`).join("");
+  }
+  function setYear(y) {
+    $("#yr").value = y; $("#yrl").textContent = y;
+    if (veg) map.removeLayer(veg);
+    if (layers.veg && years.includes(+y)) veg = L.imageOverlay(`data/img/veg_${y}.png`, AOI, { opacity: 1, interactive: false }).addTo(map);
+  }
+  function toggle(k) {
+    layers[k] = !layers[k];
+    if (k === "veg" && layers.veg) layers.change = false;
+    if (k === "change" && layers.change) layers.veg = false;
+    $("#tBlocks").setAttribute("aria-pressed", layers.blocks); $("#tVeg").setAttribute("aria-pressed", layers.veg); $("#tChange").setAttribute("aria-pressed", layers.change);
+    if (blocks) { if (layers.blocks) blocks.addTo(map); else map.removeLayer(blocks); }
+    if (change) map.removeLayer(change);
+    if (layers.change) change = L.imageOverlay("data/img/change.png", AOI, { interactive: false }).addTo(map);
+    setYear($("#yr").value);
+    if (blocks && layers.blocks) blocks.bringToFront();
+    legend();
+  }
+  $("#tBlocks").onclick = () => toggle("blocks");
+  $("#tVeg").onclick = () => toggle("veg");
+  $("#tChange").onclick = () => toggle("change");
+  $("#yr").addEventListener("input", e => { if (!layers.veg) toggle("veg"); setYear(e.target.value); });
+  let timer = null;
+  $("#play").onclick = () => {
+    if (timer) { clearInterval(timer); timer = null; $("#play").textContent = "▶ Play"; return; }
+    if (!layers.veg) toggle("veg");
+    let y = years[0]; setYear(y); $("#play").textContent = "❚❚ Pause";
+    timer = setInterval(() => { y = y >= years[years.length - 1] ? years[0] : y + 1; setYear(y); }, 900);
+  };
+
+  async function select(f) {
+    sel = f; const p = f.properties, st = Wh.statusOf(p), S = Wh.STATUS[st];
+    if (!series) { $("#panel").innerHTML = "<p class='muted'>Loading the 10-year record…</p>"; series = await Wh.json("data/series.json"); }
+    const row = series.units[String(p.id)];
+    const card = Wh.ownerCard(p);
+    const langs = [["ur", "اردو"], ["hi", "हिन्दी"], ["ml", "മലയാളം"], ["bn", "বাংলা"], ["ps", "پښتو"], ["ar", "العربية"], ["en", "English"]];
+    const kind = st === "healthy" ? null : (st === "collapsed" ? null : "alert");
+    $("#panel").innerHTML = `
+      <h3><span>Farm block #${p.id}</span><span class="small" style="color:${S.hex};font-weight:700">● ${S.en}</span></h3>
+      <div class="small muted">${p.ha} ha · ${p.lat.toFixed(4)}°N ${p.lon.toFixed(4)}°E · vigour now ${p.recent == null ? "–" : Math.round(p.recent * 100) + "%"} of 2017–18</div>
+      <div class="fig ch" id="ch"></div>
+      <div class="small muted">${p.alert ? `First WAHA alert: <b>${Wh.mon(p.alert)}</b>. ` : "No sustained decline detected. "}${p.collapse ? `Collapsed: <b>${Wh.mon(p.collapse)}</b>${p.lead != null ? ` — warned <b>${p.lead} months</b> ${p.lead >= 0 ? "before" : "after"}.` : "."}` : ""}</div>
+      <h3 style="margin-top:14px">Message to the owner</h3>
+      <div class="wa" dir="rtl">${Wh.esc(card.ar)}</div>
+      <div class="wa" style="margin-top:6px">${Wh.esc(card.en)}</div>
+      ${kind ? `<h3 style="margin-top:14px">Voice note to the worker</h3>
+      <div class="tabs" id="tabs">${langs.map(([k, n], i) => `<button class="btn" type="button" data-l="${k}" aria-pressed="${i === 0}">${n}</button>`).join("")}</div>
+      <audio id="au" controls preload="none" src="data/voice/${kind}_ur.mp3"></audio>` : ""}
+      <div class="row" style="margin-top:12px"><a class="btn wa" id="send" target="_blank" rel="noopener">Send this card on WhatsApp</a></div>`;
+    Wh.chart($("#ch"), series.dates, row, p);
+    const tabs = document.querySelectorAll("#tabs button");
+    tabs.forEach(b => b.onclick = () => { tabs.forEach(x => x.setAttribute("aria-pressed", x === b)); const a = $("#au"); a.src = `data/voice/${kind}_${b.dataset.l}.mp3`; a.play().catch(() => {}); });
+    $("#send").href = "https://wa.me/?text=" + encodeURIComponent(card.ar + "\n\n" + card.en + "\n\n" + location.href.split("#")[0] + "#b" + p.id);
+    history.replaceState(null, "", "#b" + p.id);
+    if (blocks) blocks.setStyle(style);
+    const lyr = blocks && blocks.getLayers().find(l => l.feature.properties.id === p.id);
+    if (lyr) { lyr.setStyle({ weight: 4, color: "#ffffff" }); map.fitBounds(lyr.getBounds(), { maxZoom: 16, padding: [40, 40] }); }
+  }
+  function pick(pred, fallback) {
+    let c = gj.features.filter(f => pred(f.properties)).sort((a, b) => b.properties.ha - a.properties.ha);
+    if (!c.length && fallback) c = gj.features.filter(f => fallback(f.properties)).sort((a, b) => b.properties.ha - a.properties.ha);
+    if (c.length) select(c[Math.floor(Math.random() * Math.min(12, c.length))]);
+  }
+  // "Find my farm": click anywhere (or use your location) and WAHA picks the nearest block within 1 km
+  function nearest(lat, lon) {
+    let best = null, bd = 1e9;
+    for (const f of gj.features) { const p = f.properties, d = ((p.lat - lat) * 111) ** 2 + ((p.lon - lon) * 102.5) ** 2; if (d < bd) { bd = d; best = f; } }
+    return bd <= 1 ? best : null;
+  }
+  map.on("click", e => {
+    if (!gj) return;
+    const f = nearest(e.latlng.lat, e.latlng.lng);
+    if (f) select(f); else L.popup().setLatLng(e.latlng).setContent("No farm block from 2017–18 within 1 km of here.").openOn(map);
+  });
+  $("#pickAlert").onclick = () => pick(p => p.active && p.ha >= 1, p => p.active || p.status === "declining");
+  $("#pickCol").onclick = () => pick(p => p.status === "collapsed" && p.lead != null && p.lead >= 6 && p.ha >= 1, p => p.status === "collapsed");
+
+  Promise.all([Wh.json("data/units.geojson"), Wh.json("data/summary.json")]).then(([g, s]) => {
+    gj = g; summary = s; years = s.years || [];
+    $("#yr").min = years[0]; $("#yr").max = years[years.length - 1]; setYear(years[years.length - 1]);
+    blocks = L.geoJSON(gj, { style, onEachFeature: (f, l) => l.on("click", e => { L.DomEvent.stopPropagation(e); select(f); }) }).addTo(map);
+    kpis(); legend();
+    const m = location.hash.match(/^#b(\d+)$/);
+    if (m) { const f = gj.features.find(x => x.properties.id === +m[1]); if (f) select(f); }
+  }).catch(e => { $("#panel").innerHTML = `<p>Could not load data: ${Wh.esc(e.message)}</p>`; });
+}
+</script>
+</body>
+</html>

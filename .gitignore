@@ -1,0 +1,8 @@
+data/cache/
+data/derived/
+data/*.log
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
+.claude/

@@ -1,0 +1,99 @@
+# WAHA — salt and water early warning for Al Dhafra's farms
+
+**Tatweer Hackathon Edition 2 · Track 1: Environment**
+
+> Satellites see a farm turning salty months before the palms die.
+> WAHA turns that signal into a voice note, in the language of the person holding the hose.
+
+**Live map:** https://maazkhan-spec.github.io/waha-salinity-early-warning/ ·
+**Backtest proof:** [proof.html](https://maazkhan-spec.github.io/waha-salinity-early-warning/proof.html) ·
+**Hear the alert in 7 languages:** [alert.html](https://maazkhan-spec.github.io/waha-salinity-early-warning/alert.html) ·
+**Pitch deck:** [pitch.html](https://maazkhan-spec.github.io/waha-salinity-early-warning/pitch.html) ·
+**Demo video:** [video/demo.mp4](video/demo.mp4)
+
+<!--RESULTS-->
+
+---
+
+## 1. What we protect
+
+The farms of the Liwa crescent and the Liwa aquifer under them. Date palms here are heritage, food and income, and they live or die on groundwater.
+
+## 2. What threatens it
+
+- **Salinity.** An Environment Agency – Abu Dhabi (EAD) presentation to the FAO (GSOWA 2023) reports **about 8,000 farms abandoned in Abu Dhabi because of high salinity**, and **date palm yields falling by about half** under high soil salinity.
+- **Falling groundwater.** As the water table drops, the water left is saltier. Studies of Liwa groundwater find most samples too saline for irrigation.
+- **The information gap.** Owners see the problem late. Farm workers, who make the daily irrigation decisions, mostly speak Urdu, Hindi, Malayalam, Bengali or Pashto and rarely get advice in a form they can use.
+
+Sources: [docs/PRIOR_ART.md](docs/PRIOR_ART.md).
+
+## 3. What WAHA does
+
+| Step | What happens | How |
+|---|---|---|
+| 1. Watch | Free Sentinel-2 images of the whole Liwa crescent (53.30–54.32°E, 22.92–23.22°N) on one fixed 20 m grid. | `pipeline/fetch.py`: public Earth Search catalogue, no account; cloud-masked mosaics |
+| 2. Measure | For every farm block: palm vigour (NDVI), canopy water (NDMI), salt brightness of bare soil (SI = √(green·red)). | `pipeline/analyze.py` |
+| 3. Compare | Each block against **its own same-season 2017–18 level**, divided by a **region-wide factor** that removes haze, season and sensor changes. | Robust percentile normalisation |
+| 4. Tell | Decline Alert when vigour stays under 75% for 2 quarters. Owner: Arabic + English WhatsApp card. Worker: 30-second voice note in Urdu, Hindi, Malayalam, Bengali, Pashto, Arabic or English. | `pipeline/voice.py`, `site/alert.html` |
+| 5. Prove | Later images show whether the block recovered; the worker hears that too. | Live map + ledger |
+
+Actions in the voice note are deliberately safe: walk the marked block, check every dripper, look for white salt, send a photo, do not add water before checking. WAHA does not prescribe agronomy.
+
+## 4. Proof
+
+1. **Backtest on nine years of real data.** Every farm block in the crescent, quarterly, 2017–2026. At each date the rule sees only the past. The alert thresholds were fixed in [`pipeline/config.py`](pipeline/config.py) **before** the test ran. Results, charts and a sensitivity sweep over 18 alternative settings: [proof/backtest/](proof/backtest/) and the [proof page](https://maazkhan-spec.github.io/waha-salinity-early-warning/proof.html).
+2. **Real people.** Field tests with farm owners and workers: comprehension of the voice note, ability to repeat the actions, intent to act. The test tool is built into [alert.html](https://maazkhan-spec.github.io/waha-salinity-early-warning/alert.html#test); logs go to [proof/user-tests/](proof/user-tests/).
+3. **Ground truth.** Handheld soil EC readings on flagged and healthy blocks.
+
+**Honest limits.** A satellite sees decline, not its cause: salinity is a major documented driver in Liwa, but some farms were left for economic reasons. Blocks under 0.4 ha are skipped. Whether early warning *saves* a farm needs a season of field use; that is the pilot we propose.
+
+## 5. Why it is new
+
+| Existing | What it does | What WAHA adds |
+|---|---|---|
+| EOS Crop Monitoring, OneSoil, Farmonaut | Satellite vegetation maps in an app | A decline rule tested on Liwa's own farms; voice to the worker |
+| CropX and other soil sensors | In-ground readings | No hardware; every farm at once |
+| ADAFSA extension | Expert advice on request | A weekly "visit first" list |
+| EAD groundwater research | Aquifer science | Farm-level alerts people act on |
+
+Full comparison: [docs/PRIOR_ART.md](docs/PRIOR_ART.md).
+
+## 6. Impact on Al Dhafra
+
+Farm owners keep yield and land value. Workers get instructions they understand. The aquifer is spared blind over-irrigation. ADAFSA and EAD get a region-wide early-warning map for almost nothing.
+
+## 7. Sustainability
+
+Free satellite data, about an hour of laptop compute per quarter, a free static website, and WhatsApp messages at under a dirham per farm per year. Adoption paths: ADAFSA extension in Al Dhafra, date-grower cooperatives, large farm owners. MIT licensed.
+
+## 8. Run it yourself
+
+```powershell
+pip install -r requirements.txt
+python pipeline/fetch.py      # quarterly Sentinel-2 mosaics 2017-2026 (about 1.5 GB cache)
+python pipeline/analyze.py    # farm blocks, alert rule, backtest, charts, web data
+python pipeline/voice.py      # worker voice notes in 7 languages
+python -m http.server 8412 --directory site
+```
+
+The `site/` folder is published to GitHub Pages from the `gh-pages` branch (`scripts/deploy.ps1`).
+
+## 9. Repository map
+
+```
+waha/
+  README.md            this file
+  pipeline/            fetch.py, analyze.py, voice.py, config.py (pre-registered thresholds), messages.json
+  site/                live map, proof page, alert page, method, pitch deck (GitHub Pages)
+  proof/backtest/      summary.json, charts
+  proof/user-tests/    field test logs (no names)
+  proof/partnership/   letters from Al Dhafra partners
+  docs/                plan, prior art, pitch outline, AI tools, Check-in 2 text
+  video/               demo video and how it is built
+```
+
+Contains modified Copernicus Sentinel-2 data (2017–2026). Basemap imagery on the live map © Esri.
+
+## Team
+
+Names removed for submission, per hackathon rules. Every commit comes from a registered team member.

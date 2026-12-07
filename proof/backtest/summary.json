@@ -1,0 +1,222 @@
+{
+ "units": 1591,
+ "collapsed": 5,
+ "healthy": 1442,
+ "declining": 144,
+ "collapsed_alerted": 5,
+ "early_3m": 0,
+ "early_6m": 0,
+ "early_12m": 0,
+ "share_early_3m": 0.0,
+ "share_early_6m": 0.0,
+ "share_early_12m": 0.0,
+ "median_lead_months": -3.0,
+ "healthy_ever_alerted": 7,
+ "healthy_alert_share": 0.005,
+ "alerted": 87,
+ "alerted_then_collapsed": 5,
+ "precision": 0.057,
+ "active_alerts_now": 53,
+ "generated": "2026-12-07",
+ "snapshots": 12,
+ "first": "2017-01-15",
+ "last": "2019-10-15",
+ "aoi": [
+  53.3,
+  22.92,
+  54.32,
+  23.22
+ ],
+ "rule": {
+  "alert_level": 0.75,
+  "persist": 2,
+  "collapse_level": 0.5,
+  "healthy_level": 0.8
+ },
+ "area_ha": {
+  "kept_ha": 9304,
+  "lost_ha": 59,
+  "new_ha": 6293,
+  "base_ha": 9362
+ },
+ "salt_signal": {
+  "collapsed_median": 0.0,
+  "healthy_median": -0.025
+ },
+ "sensitivity": [
+  {
+   "level": 0.6,
+   "persist": 1,
+   "share_early_3m": 0.0,
+   "share_early_6m": 0.0,
+   "median_lead_months": 0.0,
+   "healthy_alert_share": 0.045,
+   "precision": 0.031
+  },
+  {
+   "level": 0.6,
+   "persist": 2,
+   "share_early_3m": 0.0,
+   "share_early_6m": 0.0,
+   "median_lead_months": -3.0,
+   "healthy_alert_share": 0.0,
+   "precision": 0.143
+  },
+  {
+   "level": 0.6,
+   "persist": 3,
+   "share_early_3m": 0.0,
+   "share_early_6m": 0.0,
+   "median_lead_months": -6.0,
+   "healthy_alert_share": 0.0,
+   "precision": 0.278
+  },
+  {
+   "level": 0.65,
+   "persist": 1,
+   "share_early_3m": 0.2,
+   "share_early_6m": 0.0,
+   "median_lead_months": 0.0,
+   "healthy_alert_share": 0.109,
+   "precision": 0.018
+  },
+  {
+   "level": 0.65,
+   "persist": 2,
+   "share_early_3m": 0.0,
+   "share_early_6m": 0.0,
+   "median_lead_months": -3.0,
+   "healthy_alert_share": 0.0,
+   "precision": 0.109
+  },
+  {
+   "level": 0.65,
+   "persist": 3,
+   "share_early_3m": 0.0,
+   "share_early_6m": 0.0,
+   "median_lead_months": -6.0,
+   "healthy_alert_share": 0.0,
+   "precision": 0.208
+  },
+  {
+   "level": 0.7,
+   "persist": 1,
+   "share_early_3m": 0.2,
+   "share_early_6m": 0.0,
+   "median_lead_months": 0.0,
+   "healthy_alert_share": 0.189,
+   "precision": 0.012
+  },
+  {
+   "level": 0.7,
+   "persist": 2,
+   "share_early_3m": 0.0,
+   "share_early_6m": 0.0,
+   "median_lead_months": -3.0,
+   "healthy_alert_share": 0.003,
+   "precision": 0.075
+  },
+  {
+   "level": 0.7,
+   "persist": 3,
+   "share_early_3m": 0.0,
+   "share_early_6m": 0.0,
+   "median_lead_months": -6.0,
+   "healthy_alert_share": 0.0,
+   "precision": 0.152
+  },
+  {
+   "level": 0.75,
+   "persist": 1,
+   "share_early_3m": 0.2,
+   "share_early_6m": 0.0,
+   "median_lead_months": 0.0,
+   "healthy_alert_share": 0.303,
+   "precision": 0.009
+  },
+  {
+   "level": 0.75,
+   "persist": 2,
+   "share_early_3m": 0.0,
+   "share_early_6m": 0.0,
+   "median_lead_months": -3.0,
+   "healthy_alert_share": 0.005,
+   "precision": 0.057
+  },
+  {
+   "level": 0.75,
+   "persist": 3,
+   "share_early_3m": 0.0,
+   "share_early_6m": 0.0,
+   "median_lead_months": -6.0,
+   "healthy_alert_share": 0.0,
+   "precision": 0.114
+  },
+  {
+   "level": 0.8,
+   "persist": 1,
+   "share_early_3m": 0.2,
+   "share_early_6m": 0.0,
+   "median_lead_months": 0.0,
+   "healthy_alert_share": 0.482,
+   "precision": 0.006
+  },
+  {
+   "level": 0.8,
+   "persist": 2,
+   "share_early_3m": 0.0,
+   "share_early_6m": 0.0,
+   "median_lead_months": -3.0,
+   "healthy_alert_share": 0.013,
+   "precision": 0.037
+  },
+  {
+   "level": 0.8,
+   "persist": 3,
+   "share_early_3m": 0.0,
+   "share_early_6m": 0.0,
+   "median_lead_months": -6.0,
+   "healthy_alert_share": 0.0,
+   "precision": 0.068
+  },
+  {
+   "level": 0.85,
+   "persist": 1,
+   "share_early_3m": 0.2,
+   "share_early_6m": 0.0,
+   "median_lead_months": 0.0,
+   "healthy_alert_share": 0.715,
+   "precision": 0.004
+  },
+  {
+   "level": 0.85,
+   "persist": 2,
+   "share_early_3m": 0.0,
+   "share_early_6m": 0.0,
+   "median_lead_months": -3.0,
+   "healthy_alert_share": 0.042,
+   "precision": 0.026
+  },
+  {
+   "level": 0.85,
+   "persist": 3,
+   "share_early_3m": 0.0,
+   "share_early_6m": 0.0,
+   "median_lead_months": -6.0,
+   "healthy_alert_share": 0.005,
+   "precision": 0.049
+  }
+ ],
+ "lead_distribution": [
+  0,
+  -3,
+  -3,
+  -3,
+  -3
+ ],
+ "years": [
+  2017,
+  2018,
+  2019
+ ]
+}
