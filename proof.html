@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WAHA · Backtest proof</title>
+<meta name="theme-color" content="#0e1511">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600;700&family=IBM+Plex+Sans+Arabic:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/waha.css">
+<style>
+section{margin-top:clamp(28px,4vw,48px)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+figure{margin:0}
+figure img{display:block;width:100%;border-radius:12px;border:1px solid var(--line);background:#fff}
+figcaption{font-size:14px;color:var(--mute);margin-top:6px}
+.find{font-size:clamp(20px,2.4vw,26px);line-height:1.35;font-weight:600;max-width:60ch}
+.find b{color:var(--palm)}
+ol li,ul li{margin-bottom:6px}
+code{font-size:14px;overflow-wrap:anywhere}
+pre{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:12px;overflow-x:auto}
+@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<main>
+  <h1>Would WAHA have warned Liwa's farms in time?</h1>
+  <p class="lead">We ran WAHA's alert rule over nine years of satellite history for every farm block in the Liwa crescent, using at each date only the images available up to that date. Then we checked which blocks really collapsed, and when.</p>
+  <p class="find" id="find">Loading results…</p>
+  <div class="kpis" id="kpis" style="margin-top:16px"></div>
+
+  <section class="two">
+    <figure><img src="data/charts/vigour_paths.png" alt="Median vigour path of blocks still farmed versus blocks that collapsed, 2017 to 2026"><figcaption>Blocks that later collapsed (red) drift below WAHA's alert level well before they fall to half their old green cover. Bands show the middle 50% of blocks.</figcaption></figure>
+    <figure><img src="data/charts/lead_time.png" alt="Histogram of months between first WAHA alert and collapse"><figcaption>How far ahead the first alert came. Bars right of zero are early warnings.</figcaption></figure>
+  </section>
+
+  <section class="two">
+    <div>
+      <h2>The rule was fixed before the test</h2>
+      <p>WAHA raises a <b>decline alert</b> when a block's vigour stays below <b id="lv">75%</b> of its own same-season 2017–18 level for <b id="ps">2</b> quarterly images in a row, after removing the region-wide factor (haze, season, sensor changes). A block has <b>collapsed</b> when it falls below 50% and never comes back. These settings were written into <code>pipeline/config.py</code> before the backtest ran.</p>
+      <p>The chart on the right shows what happens with other settings: a stricter rule makes fewer false alarms but catches fewer collapses. The circled point is the rule we committed to.</p>
+    </div>
+    <figure><img src="data/charts/sensitivity.png" alt="Trade-off between early detection and false alarms across alert settings"><figcaption>Every combination of alert level (0.60–0.85) and persistence (1–3 images).</figcaption></figure>
+  </section>
+
+  <section>
+    <h2>All settings tested</h2>
+    <div class="scroll"><table id="sens"><thead><tr><th>Alert level</th><th>Images in a row</th><th class="n">Collapses warned 3+ months early</th><th class="n">6+ months early</th><th class="n">Median warning</th><th class="n">Healthy blocks ever alerted</th><th class="n">Alerts that ended in collapse</th></tr></thead><tbody></tbody></table></div>
+  </section>
+
+  <section class="two">
+    <div class="card">
+      <h2>What this proves</h2>
+      <ul>
+        <li>Farm decline in Liwa is visible from free satellite data, block by block, months before the farm is lost.</li>
+        <li>A simple, transparent rule catches most collapses early with a known false-alarm rate.</li>
+        <li>The same rule runs today on every block: the live map shows which blocks are on alert now.</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h2>What it does not prove (yet)</h2>
+      <ul>
+        <li><b>Cause.</b> A satellite sees decline, not its cause. Salinity is a major documented driver in Liwa (EAD reports about 8,000 farms abandoned because of salinity), but some blocks were left for economic or policy reasons. Our salt signal is supporting evidence, not proof per farm.</li>
+        <li><b>That warning saves the farm.</b> That needs a season of field use. Our next step is farm visits with owners and workers, plus soil salt (EC) readings on flagged and healthy blocks.</li>
+        <li><b>Small farms.</b> Blocks smaller than 0.4 ha are skipped at 20 m resolution.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section>
+    <h2>Check it yourself</h2>
+    <p>Everything is open: data source, code and settings. One command rebuilds every number on this page from the public Sentinel-2 archive.</p>
+<pre>pip install -r requirements.txt
+python pipeline/fetch.py      # download quarterly mosaics 2017-2026 (public, no account)
+python pipeline/analyze.py    # farm blocks, alert rule, backtest, charts</pre>
+    <p class="small muted" id="gen"></p>
+  </section>
+</main>
+<script src="assets/waha.js"></script>
+<script>
+{
+  const Wh = window.WAHA, $ = s => document.querySelector(s);
+  Wh.shell();
+  Wh.json("data/summary.json").then(s => {
+    $("#find").innerHTML = `Of <b>${Wh.num(s.collapsed)}</b> farm blocks that collapsed between 2019 and 2026, WAHA flagged <b>${Wh.pct(s.share_early_3m)}</b> at least three months before the collapse and <b>${Wh.pct(s.share_early_6m)}</b> at least six months before${s.median_lead_months != null ? `, with a median warning of <b>${s.median_lead_months} months</b>` : ""}. Only <b>${Wh.pct(s.healthy_alert_share)}</b> of blocks that are still healthy ever triggered an alert.`;
+    const K = [[Wh.num(s.units), "farm blocks in the test"], [Wh.num(s.area_ha.base_ha) + " ha", "green farmland 2017–18"], [Wh.num(s.area_ha.lost_ha) + " ha", "of it lost by " + s.last.slice(0, 4)], [Wh.num(s.collapsed), "blocks collapsed"], [Wh.pct(s.precision), "of alerted blocks went on to collapse"], [Wh.num(s.snapshots), "quarterly satellite mosaics"]];
+    $("#kpis").innerHTML = K.map(([b, t]) => `<div class="kpi"><b>${b}</b><span>${t}</span></div>`).join("");
+    $("#lv").textContent = Math.round(s.rule.alert_level * 100) + "%"; $("#ps").textContent = s.rule.persist;
+    $("#sens tbody").innerHTML = s.sensitivity.map(r => { const me = r.level === s.rule.alert_level && r.persist === s.rule.persist; return `<tr${me ? ' style="font-weight:700;background:color-mix(in srgb,var(--palm) 10%,transparent)"' : ""}><td>${Math.round(r.level * 100)}%${me ? " (chosen)" : ""}</td><td>${r.persist}</td><td class="n">${Wh.pct(r.share_early_3m)}</td><td class="n">${Wh.pct(r.share_early_6m)}</td><td class="n">${r.median_lead_months == null ? "–" : r.median_lead_months + " mo"}</td><td class="n">${Wh.pct(r.healthy_alert_share)}</td><td class="n">${Wh.pct(r.precision)}</td></tr>`; }).join("");
+    $("#gen").textContent = `Generated ${s.generated} from ${s.snapshots} mosaics, ${s.first} to ${s.last}. Area: ${s.aoi.join(", ")} (lon/lat).`;
+  }).catch(() => { $("#find").textContent = "Results not built yet."; });
+}
+</script>
+</body>
+</html>

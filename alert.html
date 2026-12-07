@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WAHA · The alert</title>
+<meta name="theme-color" content="#0e1511">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600;700&family=IBM+Plex+Sans+Arabic:wght@400;600&family=Noto+Sans+Malayalam&family=Noto+Sans+Bengali&family=Noto+Sans+Devanagari&family=Noto+Nastaliq+Urdu&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/waha.css">
+<style>
+.grid2{display:grid;grid-template-columns:360px minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:start}
+.phone{background:#111;border-radius:40px;padding:12px;box-shadow:0 20px 50px #0004;max-width:360px;margin-inline:auto;width:100%}
+.screen{background:#efe7dc;border-radius:30px;overflow:hidden;height:640px;display:flex;flex-direction:column;color:#111}
+.bar{background:#075e54;color:#fff;padding:14px 16px;display:flex;gap:10px;align-items:center}
+.bar .av{width:36px;height:36px;border-radius:50%;background:#1f6b4a;display:grid;place-items:center;font-weight:700}
+.chat{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px;background:#e5ddd5}
+.msg{background:#fff;border-radius:10px;padding:8px 10px;max-width:88%;font-size:13.5px;line-height:1.45;white-space:pre-wrap;box-shadow:0 1px 1px #0002}
+.msg[dir=rtl]{align-self:flex-end;font-family:"IBM Plex Sans Arabic",sans-serif}
+.msg small{display:block;text-align:end;color:#777;font-size:11px;margin-top:2px}
+.vn{display:flex;align-items:center;gap:8px}
+.vn button{width:38px;height:38px;border-radius:50%;border:0;background:#1f8f4e;color:#fff;font-size:15px;cursor:pointer;flex:none}
+.wave{flex:1;height:26px;background:repeating-linear-gradient(90deg,#1f8f4e 0 2px,transparent 2px 5px);mask:linear-gradient(#000,#000);opacity:.55;border-radius:4px}
+.langs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px}
+.lg h3{display:flex;justify-content:space-between;align-items:center}
+.lg p{font-size:15px;line-height:1.7;margin:8px 0 0;max-height:7.5em;overflow:auto}
+.ur{font-family:"Noto Nastaliq Urdu","IBM Plex Sans Arabic",serif;line-height:2.2!important}
+.ml{font-family:"Noto Sans Malayalam",sans-serif}.bn{font-family:"Noto Sans Bengali",sans-serif}.hi{font-family:"Noto Sans Devanagari",sans-serif}
+audio{width:100%;margin-top:8px}
+section{margin-top:clamp(30px,5vw,56px)}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:0 14px}
+@media(max-width:860px){.grid2{grid-template-columns:minmax(0,1fr)}.screen{height:560px}}
+</style>
+</head>
+<body>
+<main>
+  <div class="grid2">
+    <div class="phone" aria-label="WhatsApp preview">
+      <div class="screen">
+        <div class="bar"><div class="av">و</div><div><b>WAHA واحة</b><div style="font-size:12px;opacity:.85">farm watch</div></div></div>
+        <div class="chat" id="chat"></div>
+      </div>
+    </div>
+    <div>
+      <h1>The alert reaches the person holding the hose.</h1>
+      <p class="lead">Farm owners in Liwa get a short card in Arabic. The workers who run the irrigation every day, most of them from South Asia, get a 30-second voice note in their own language. No app, no reading needed: WhatsApp, which every worker already uses.</p>
+      <ul>
+        <li><b>One clear action set:</b> walk the marked block, check every dripper, look for white salt, send a photo. Nothing that could harm the farm if the alert is wrong.</li>
+        <li><b>Seven languages:</b> Urdu, Hindi, Malayalam, Bengali, Pashto, Arabic, English.</li>
+        <li><b>Closes the loop:</b> when the next images show recovery, the worker hears that too.</li>
+      </ul>
+      <p class="small muted">Translations were drafted with AI and are being checked by native speakers during field tests. Voices: neural text-to-speech.</p>
+    </div>
+  </div>
+
+  <section>
+    <h2>Listen in every language</h2>
+    <div class="langs" id="langs"></div>
+  </section>
+
+  <section class="card" id="test">
+    <h2>Field test: did the worker understand?</h2>
+    <p class="muted">Use this during farm visits. Get consent first, play the voice note in the worker's language, then ask the three questions. Results are kept on this device only. Copy them into <code>proof/user-tests/test_log.csv</code>. No names.</p>
+    <form id="tf" class="form">
+      <div><label for="tid">Tester code</label><input id="tid" placeholder="T01" required></div>
+      <div><label for="trole">Role</label><select id="trole"><option>farm worker</option><option>farm owner</option><option>farm manager</option><option>extension officer</option><option>other</option></select></div>
+      <div><label for="tlang">Language played</label><select id="tlang"></select></div>
+      <div><label for="ttown">Town</label><input id="ttown" placeholder="Liwa"></div>
+      <div><label for="tq1">Understood (1 = not at all, 5 = fully)</label><select id="tq1"><option>5</option><option>4</option><option>3</option><option>2</option><option>1</option></select></div>
+      <div><label for="tq2">Could repeat the 3 actions?</label><select id="tq2"><option>all 3</option><option>2</option><option>1</option><option>none</option></select></div>
+      <div><label for="tq3">Would act on it?</label><select id="tq3"><option>yes</option><option>maybe</option><option>no</option></select></div>
+      <div><label for="tc">Consent given</label><select id="tc"><option>yes</option><option>no</option></select></div>
+      <div style="grid-column:1/-1"><label for="tquote">What they said (no names)</label><input id="tquote"></div>
+      <div class="row" style="grid-column:1/-1;margin-top:12px"><button class="btn go" type="submit">Save test</button><button class="btn" type="button" id="tcopy">Copy all as CSV</button></div>
+    </form>
+    <div class="scroll" style="margin-top:12px"><table id="tt"></table></div>
+  </section>
+</main>
+<script src="assets/waha.js"></script>
+<script>
+{
+  const Wh = window.WAHA, $ = s => document.querySelector(s);
+  Wh.shell();
+  const CLS = { ur: "ur", ml: "ml", bn: "bn", hi: "hi" };
+  const RTL = { ar: 1, ur: 1, ps: 1 };
+  let M = null, cur = null;
+  function play(src, btn) {
+    if (cur) { cur.pause(); if (cur._btn) cur._btn.textContent = "▶"; if (cur.src.endsWith(src)) { cur = null; return; } }
+    cur = new Audio(src); cur._btn = btn; btn.textContent = "❚❚";
+    cur.onended = () => { btn.textContent = "▶"; cur = null; };
+    cur.play().catch(() => { btn.textContent = "▶"; });
+  }
+  Wh.json("data/messages.json").then(m => {
+    M = m;
+    const card = Wh.ownerCard({ status: "declining", active: true, lat: 23.1182, lon: 53.6544, ha: 3.2, recent: 0.62 });
+    $("#chat").innerHTML = `<div class="msg" dir="rtl">${Wh.esc(card.ar)}<small>07:02</small></div>
+      <div class="msg">${Wh.esc(card.en)}<small>07:02</small></div>
+      <div class="msg"><div class="vn"><button type="button" data-src="data/voice/alert_ur.mp3" aria-label="Play Urdu voice note">▶</button><div class="wave"></div></div><small>voice note · اردو · 07:03</small></div>
+      <div class="msg"><div class="vn"><button type="button" data-src="data/voice/recovered_ur.mp3" aria-label="Play recovery voice note">▶</button><div class="wave"></div></div><small>3 months later · recovered · 10:15</small></div>`;
+    $("#chat").querySelectorAll("button").forEach(b => b.onclick = () => play(b.dataset.src, b));
+    $("#langs").innerHTML = Object.entries(m.voices).map(([k, v]) => `<div class="card lg"><h3><span>${Wh.esc(v[1])}</span><span class="small muted">${k}</span></h3>
+      <audio controls preload="none" src="data/voice/alert_${k}.mp3"></audio>
+      <p class="${CLS[k] || ""}" dir="${RTL[k] ? "rtl" : "ltr"}">${Wh.esc(m.alert[k])}</p></div>`).join("");
+    $("#tlang").innerHTML = Object.entries(m.voices).map(([k, v]) => `<option value="${k}">${Wh.esc(v[1])}</option>`).join("");
+  });
+
+  const KEY = "waha.tests";
+  const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch (e) { return []; } };
+  const save = r => { try { localStorage.setItem(KEY, JSON.stringify(r)); } catch (e) {} };
+  const cols = ["id", "date", "town", "role", "what_they_tried", "understood(1-5)", "repeat_actions", "would_act", "quote", "consent"];
+  function table() {
+    const r = load();
+    $("#tt").innerHTML = r.length ? `<thead><tr>${cols.map(c => `<th>${c}</th>`).join("")}</tr></thead><tbody>${r.map(x => `<tr>${cols.map(c => `<td>${Wh.esc(x[c])}</td>`).join("")}</tr>`).join("")}</tbody>` : "";
+  }
+  $("#tf").addEventListener("submit", e => {
+    e.preventDefault();
+    const now = new Date(), r = load();
+    r.push({ id: $("#tid").value.trim(), date: `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`, town: $("#ttown").value.trim(), role: $("#trole").value,
+      what_they_tried: "alert voice note (" + $("#tlang").value + ")", "understood(1-5)": $("#tq1").value, repeat_actions: $("#tq2").value, would_act: $("#tq3").value, quote: $("#tquote").value.trim(), consent: $("#tc").value });
+    save(r); table(); $("#tquote").value = ""; $("#tid").value = "T" + String(r.length + 1).padStart(2, "0");
+  });
+  $("#tcopy").onclick = async () => {
+    const q = v => /[",\n]/.test(v) ? '"' + String(v).replace(/"/g, '""') + '"' : v;
+    const csv = [cols.join(","), ...load().map(x => cols.map(c => q(x[c] ?? "")).join(","))].join("\n");
+    try { await navigator.clipboard.writeText(csv); $("#tcopy").textContent = "Copied"; } catch (e) { $("#tcopy").textContent = "Copy failed"; }
+    setTimeout(() => $("#tcopy").textContent = "Copy all as CSV", 2000);
+  };
+  $("#tid").value = "T" + String(load().length + 1).padStart(2, "0");
+  table();
+}
+</script>
+</body>
+</html>

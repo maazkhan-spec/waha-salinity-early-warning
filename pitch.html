@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WAHA · Pitch</title>
+<meta name="theme-color" content="#0e1511">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600;700&family=IBM+Plex+Sans+Arabic:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/waha.css">
+<style>
+html,body{height:100%}
+body{background:#070b09}
+.deck{height:100%;overflow-y:auto;scroll-snap-type:y mandatory}
+.slide{scroll-snap-align:start;min-height:100%;display:grid;place-items:center;padding:16px}
+.s{width:min(100%,calc((100vh - 32px) * 16 / 9));aspect-ratio:16/9;background:#f6f1e6;color:#142019;border-radius:14px;overflow:hidden;position:relative;display:grid;grid-template-rows:1fr auto;container-type:inline-size}
+.s.dark{background:#0e1511;color:#eef2e9}
+.s .in{padding:4.5cqw 5cqw 1cqw;display:grid;align-content:center;gap:1.6cqw}
+.s .ft{display:flex;justify-content:space-between;padding:1.2cqw 5cqw;font-size:1.3cqw;opacity:.65}
+.s h1{font-size:5.6cqw;line-height:1.04;margin:0;letter-spacing:-.02em}
+.s h2{font-size:3.8cqw;line-height:1.1;margin:0;letter-spacing:-.02em}
+.s p,.s li{font-size:1.95cqw;line-height:1.45;margin:0;max-width:none}
+.s .sm{font-size:1.45cqw;opacity:.75}
+.k{font-size:6.4cqw;font-weight:700;line-height:1;letter-spacing:-.03em;color:#1f6b4a}
+.dark .k{color:#4fbf88}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:4cqw;align-items:center}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:2cqw}
+.g5{display:grid;grid-template-columns:repeat(5,1fr);gap:1.4cqw}
+.box{background:#fffdf8;border:1px solid #e1d8c4;border-radius:1.2cqw;padding:1.8cqw}
+.dark .box{background:#ffffff10;border-color:#ffffff22}
+.box b{display:block;font-size:2.2cqw;margin-bottom:.5cqw;color:#1f6b4a}
+.dark .box b{color:#4fbf88}
+.s img{width:100%;border-radius:1cqw;background:#fff;display:block}
+.sat{position:absolute;inset:0;background:#0e1511 center/cover no-repeat}
+.tbl{width:100%;border-collapse:collapse;font-size:1.6cqw}
+.tbl th,.tbl td{padding:.8cqw 1cqw;border-bottom:1px solid #e1d8c4;text-align:start}
+.tbl td:last-child{font-weight:600;color:#1f6b4a}
+.nav{position:fixed;inset-inline-end:16px;bottom:16px;display:flex;gap:8px;z-index:5}
+.nav button{width:44px;height:44px;border-radius:50%;border:0;background:#ffffffd0;font-size:18px;cursor:pointer}
+@media print{@page{size:1600px 900px;margin:0}body{background:#fff}.deck{height:auto;overflow:visible}.slide{padding:0;min-height:0;break-after:page;page-break-after:always}.s{width:1600px;border-radius:0}.nav{display:none}.s.dark{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+@media(max-width:700px){.s{aspect-ratio:auto;min-height:56vw}.g2,.g3,.g5{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="deck" id="deck">
+
+<section class="slide"><div class="s dark"><div class="in g2">
+  <div><p class="sm">Tatweer Hackathon Edition 2 · Track 1: Environment</p>
+  <h1>WAHA واحة<br>The farm tells us before it dies.</h1>
+  <p style="margin-top:1.6cqw">Satellite early warning for Liwa's date farms, delivered as a voice note in the worker's own language.</p></div>
+  <div><img src="data/img/change.png" alt="Liwa crescent: farmland kept (green), lost (red) and new (blue) since 2017–18" style="background:#1a1f1a;padding:1cqw"><p class="sm" style="margin-top:.8cqw">The Liwa crescent from Sentinel-2. Green: still farmed. Red: green cover lost since 2017–18. Blue: new farmland.</p></div>
+</div><div class="ft"><span>maazkhan-spec.github.io/waha-salinity-early-warning</span><span>1 / 8</span></div></div></section>
+
+<section class="slide"><div class="s"><div class="in">
+  <h2>Salt is quietly killing Liwa's farms, and the person holding the hose hears last.</h2>
+  <div class="g3">
+    <div class="box"><span class="k">≈8,000</span><p>farms abandoned in Abu Dhabi because of high salinity</p></div>
+    <div class="box"><span class="k">≈½</span><p>date yield lost under high soil salinity</p></div>
+    <div class="box"><span class="k" id="lost">–</span><p>of green farmland lost in the Liwa crescent since 2017–18 (our satellite count)</p></div>
+  </div>
+  <p>As the water table falls, the water left is saltier. Owners see the damage late. The workers who run the irrigation every day, mostly from South Asia, rarely get advice they can use.</p>
+</div><div class="ft"><span>Sources: EAD presentation to FAO GSOWA 2023; WAHA analysis of Copernicus Sentinel-2</span><span>2 / 8</span></div></div></section>
+
+<section class="slide"><div class="s"><div class="in">
+  <h2>How WAHA works. No sensors, no app, near-zero cost.</h2>
+  <div class="g5">
+    <div class="box"><b>1 · Watch</b><p>Free Sentinel-2 images, every 5 days, 10–20 m.</p></div>
+    <div class="box"><b>2 · Measure</b><p>Palm vigour, canopy water and salt brightness for every farm block.</p></div>
+    <div class="box"><b>3 · Compare</b><p>Against the block's own past and the whole region.</p></div>
+    <div class="box"><b>4 · Tell</b><p>Arabic card to the owner, voice note to the worker.</p></div>
+    <div class="box"><b>5 · Prove</b><p>Next passes show recovery. Everything logged.</p></div>
+  </div>
+  <p class="sm">The alert rule is a fixed, transparent threshold, set before testing, open for anyone to check.</p>
+</div><div class="ft"><span>WAHA</span><span>3 / 8</span></div></div></section>
+
+<section class="slide"><div class="s dark"><div class="in g2">
+  <div><h2>The new part: the alert reaches the worker, by voice, in his language.</h2>
+  <p style="margin-top:1.6cqw">Urdu, Hindi, Malayalam, Bengali, Pashto, Arabic, English. One safe action set: walk the marked block, check every dripper, look for white salt, send a photo. When the block recovers, the worker hears that too.</p></div>
+  <div class="box" style="font-family:'IBM Plex Sans Arabic',sans-serif;direction:rtl;font-size:1.7cqw;line-height:1.6;white-space:pre-wrap" id="card"></div>
+</div><div class="ft"><span>Hear them: /alert.html</span><span>4 / 8</span></div></div></section>
+
+<section class="slide"><div class="s"><div class="in g2">
+  <div><h2>Proof: nine years of satellite history, every farm block, tested blind.</h2>
+  <p style="margin-top:1.6cqw" id="find">Loading results…</p></div>
+  <img src="data/charts/vigour_paths.png" alt="Vigour of collapsed vs healthy blocks 2017–2026">
+</div><div class="ft"><span>Backtest: /proof.html · data: proof/backtest/summary.json</span><span>5 / 8</span></div></div></section>
+
+<section class="slide"><div class="s"><div class="in">
+  <h2>The numbers, and the trade-off we chose.</h2>
+  <div class="g2" style="align-items:start">
+    <div class="g2" id="nums" style="gap:1.4cqw"></div>
+    <img src="data/charts/sensitivity.png" alt="Early detection vs false alarms across alert settings">
+  </div>
+  <p class="sm">Next proof, in the field: owners and workers in Liwa hear the voice note (comprehension test) and soil EC readings on flagged vs healthy blocks.</p>
+</div><div class="ft"><span>WAHA</span><span>6 / 8</span></div></div></section>
+
+<section class="slide"><div class="s"><div class="in">
+  <h2>What exists, and what only WAHA does.</h2>
+  <table class="tbl"><thead><tr><th>Existing</th><th>Does</th><th>WAHA adds</th></tr></thead><tbody>
+    <tr><td>Satellite crop apps (EOS, OneSoil, Farmonaut)</td><td>Vegetation maps for owners and agronomists</td><td>Decline rule tested on Liwa's own farms; voice to the worker</td></tr>
+    <tr><td>Soil sensors (CropX)</td><td>In-ground readings</td><td>No hardware; every farm at once</td></tr>
+    <tr><td>ADAFSA extension</td><td>Expert advice on request</td><td>A weekly "visit first" list for officers</td></tr>
+    <tr><td>EAD groundwater research</td><td>Aquifer science and trials</td><td>Farm-level alerts people act on</td></tr>
+  </tbody></table>
+</div><div class="ft"><span>WAHA</span><span>7 / 8</span></div></div></section>
+
+<section class="slide"><div class="s dark"><div class="in g2">
+  <div><h2>It keeps running after the hackathon.</h2>
+  <ul style="margin-top:1.6cqw;padding-inline-start:2.4cqw;display:grid;gap:1cqw">
+    <li>Free satellite data, a laptop's worth of compute, a free static website.</li>
+    <li>WhatsApp messages: under a dirham per farm per year.</li>
+    <li>Adopters: ADAFSA extension in Al Dhafra, date cooperatives, large farm owners.</li>
+    <li>Open source, reproducible with two commands.</li>
+  </ul></div>
+  <div><p class="sm">Who gains</p><p class="k" style="font-size:3.4cqw">Farm owners. Farm workers. The Liwa aquifer.</p>
+  <p style="margin-top:1.6cqw">Ask: one Liwa farm and one ADAFSA extension officer to run a season-long pilot with us.</p></div>
+</div><div class="ft"><span>github.com/maazkhan-spec/waha-salinity-early-warning</span><span>8 / 8</span></div></div></section>
+
+</div>
+<div class="nav"><button type="button" id="up" aria-label="Previous slide">↑</button><button type="button" id="dn" aria-label="Next slide">↓</button></div>
+<script src="assets/waha.js"></script>
+<script>
+{
+  const Wh = window.WAHA, $ = s => document.querySelector(s);
+  $("#card").textContent = Wh.ownerCard({ status: "declining", active: true, lat: 23.1182, lon: 53.6544, ha: 3.2, recent: 0.62 }).ar;
+  Wh.json("data/summary.json").then(s => {
+    $("#lost").textContent = Wh.num(s.area_ha.lost_ha) + " ha";
+    $("#find").innerHTML = `${Wh.num(s.units)} farm blocks, ${s.snapshots} quarterly mosaics from ${s.first.slice(0, 4)} to ${s.last.slice(0, 4)}. At each date WAHA saw only the past. Of ${Wh.num(s.collapsed)} blocks that collapsed, it flagged <b>${Wh.pct(s.share_early_3m)}</b> at least 3 months early${s.median_lead_months != null ? `, median <b>${s.median_lead_months} months</b> ahead` : ""}.`;
+    const N = [[Wh.pct(s.share_early_3m), "collapses flagged 3+ months early"], [Wh.pct(s.share_early_6m), "flagged 6+ months early"], [Wh.pct(s.healthy_alert_share), "of healthy blocks ever alerted"], [Wh.num(s.active_alerts_now), "blocks on alert today"]];
+    $("#nums").innerHTML = N.map(([k, t]) => `<div class="box"><span class="k" style="font-size:4.6cqw">${k}</span><p>${t}</p></div>`).join("");
+  });
+  const slides = [...document.querySelectorAll(".slide")];
+  const go = d => { const i = Math.round($("#deck").scrollTop / $("#deck").clientHeight) + d; slides[Math.max(0, Math.min(slides.length - 1, i))].scrollIntoView(); };
+  $("#up").onclick = () => go(-1); $("#dn").onclick = () => go(1);
+  document.addEventListener("keydown", e => { if (["ArrowDown", "ArrowRight", "PageDown", " "].includes(e.key)) { e.preventDefault(); go(1); } if (["ArrowUp", "ArrowLeft", "PageUp"].includes(e.key)) { e.preventDefault(); go(-1); } });
+}
+</script>
+</body>
+</html>

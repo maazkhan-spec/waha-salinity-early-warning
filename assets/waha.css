@@ -1,0 +1,67 @@
+/* WAHA visual system
+   Idea: a field agronomist's satellite console for the Liwa crescent.
+   Palm green, dune sand, salt white, alert amber, collapse red. IBM Plex Sans (+ Arabic). */
+:root{
+  color-scheme:light dark;
+  --bg:light-dark(#f6f1e6,#0e1511);
+  --paper:light-dark(#fffdf8,#16201a);
+  --ink:light-dark(#142019,#eef2e9);
+  --mute:light-dark(#5c6a60,#a3b2a7);
+  --line:light-dark(#e1d8c4,#26352c);
+  --palm:light-dark(#1f6b4a,#4fbf88);
+  --sand:light-dark(#e9dcbd,#2a2a1e);
+  --amber:light-dark(#c47a0c,#f0a63a);
+  --red:light-dark(#c3261b,#ff6b5d);
+  --blue:light-dark(#2f6fd6,#76a7ff);
+  --dark:#0e1511;
+}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans","IBM Plex Sans Arabic",system-ui,sans-serif;overflow-x:clip}
+a{color:inherit}
+img{max-width:100%}
+.top{display:flex;align-items:center;gap:14px;padding:10px max(3vw,16px);background:var(--dark);color:#e8efe6;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:20px;text-decoration:none}
+.brand svg{width:30px;height:30px}
+.brand small{font-weight:400;opacity:.75;font-size:14px}
+.top nav{display:flex;gap:2px;margin-inline-start:auto;overflow-x:auto;scrollbar-width:none}
+.top nav a{flex:none;text-decoration:none;padding:8px 12px;border-radius:8px;font-size:15px;color:#c9d6cc}
+.top nav a[aria-current=page]{background:#ffffff1c;color:#fff}
+main{max-width:1240px;margin:0 auto;padding:clamp(20px,3.5vw,40px) max(3vw,16px)}
+h1{font-size:clamp(30px,4.6vw,48px);line-height:1.06;letter-spacing:-.02em;margin:0 0 10px;text-wrap:balance}
+h2{font-size:clamp(22px,2.8vw,30px);line-height:1.15;letter-spacing:-.01em;margin:0 0 12px;text-wrap:balance}
+h3{font-size:18px;margin:0 0 6px}
+p{margin:0 0 12px;max-width:70ch}
+.lead{font-size:18px;color:var(--mute);max-width:66ch}
+.muted{color:var(--mute)}
+.small{font-size:14px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:18px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:9px 16px;border-radius:10px;border:1px solid var(--line);background:var(--paper);color:var(--ink);font:inherit;font-weight:600;text-decoration:none;cursor:pointer}
+.btn:hover{border-color:var(--ink)}
+.btn.go{background:var(--palm);border-color:var(--palm);color:#fff}
+.btn.wa{background:#1f8f4e;border-color:#1f8f4e;color:#fff}
+.btn[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+label{display:block;font-weight:600;font-size:15px;margin:12px 0 6px}
+input,select,textarea{width:100%;font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink);min-height:44px}
+input[type=range]{padding:0;border:0;background:transparent;accent-color:var(--palm)}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,9.5em),1fr));gap:10px}
+.kpi{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.kpi b{display:block;font-size:clamp(24px,3vw,32px);line-height:1.05;white-space:nowrap;font-variant-numeric:tabular-nums}
+.kpi span{font-size:13.5px;color:var(--mute)}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-1px;margin-inline-end:6px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:14px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:start;padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--mute);font-weight:600;font-size:14px}
+td.n,th.n{text-align:end;white-space:nowrap;font-variant-numeric:tabular-nums}
+.scroll{overflow-x:auto}
+footer{border-top:1px solid var(--line);padding:22px max(3vw,16px) 36px;color:var(--mute);font-size:14px}
+footer .in{max-width:1240px;margin:0 auto;display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between}
+.fig{position:relative}
+.fig svg{display:block;width:100%;height:100%}
+.fig text{font-family:inherit;font-size:12px;fill:var(--mute);paint-order:stroke;stroke:var(--paper);stroke-width:3px}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.top nav{order:3;width:100%;margin:0}}
