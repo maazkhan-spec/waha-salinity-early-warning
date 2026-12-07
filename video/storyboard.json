@@ -1,17 +1,177 @@
 {
-  "voice": "en-GB-RyanNeural",
-  "brand": {"bg": "#0e1511", "accent": "#1f6b4a", "ink": "#eef2e9"},
-  "title": ["WAHA  واحة", "The farm tells us before it dies"],
-  "title_sub": "Tatweer Hackathon Edition 2  ·  Track 1: Environment",
-  "end": ["See every Liwa farm", "maazkhan-spec.github.io/waha-salinity-early-warning"],
-  "end_sub": "Open source  ·  Free satellite data  ·  Voice alerts in 7 languages",
-  "shots": {
-    "home": {"url": "http://localhost:8412/index.html", "h": 900, "wait": 9000},
-    "farm": {"url": "http://localhost:8412/index.html#b__BLOCK__", "h": 1250, "wait": 10000},
-    "alert": {"url": "http://localhost:8412/alert.html", "h": 1100, "wait": 6000},
-    "proof": {"url": "http://localhost:8412/proof.html", "h": 1500, "wait": 6000},
-    "method": {"url": "http://localhost:8412/method.html", "h": 1000, "wait": 5000},
-    "pitch": {"url": "http://localhost:8412/pitch.html", "h": 810, "wait": 6000}
+ "voice": "en-GB-RyanNeural",
+ "brand": {
+  "bg": "#0e1511",
+  "accent": "#1f6b4a",
+  "ink": "#eef2e9"
+ },
+ "title": [
+  "WAHA",
+  "The farm tells us before it dies"
+ ],
+ "title_sub": "Tatweer Hackathon Edition 2  ·  Track 1: Environment",
+ "end": [
+  "See every Liwa farm block",
+  "maazkhan-spec.github.io/waha-salinity-early-warning"
+ ],
+ "end_sub": "Open source  ·  Free satellite data  ·  Voice alerts in 7 languages",
+ "shots": {
+  "pitch1": {
+   "url": "http://localhost:8412/pitch.html",
+   "w": 1440,
+   "h": 810,
+   "wait": 6000
   },
-  "segments": []
+  "home": {
+   "url": "http://localhost:8412/index.html?view=change&c=23.125,53.74,12",
+   "w": 1440,
+   "h": 900,
+   "wait": 9000
+  },
+  "dead": {
+   "url": "http://localhost:8412/index.html#b371",
+   "w": 1440,
+   "h": 1300,
+   "wait": 12000
+  },
+  "alertfarm": {
+   "url": "http://localhost:8412/index.html#b268",
+   "w": 1440,
+   "h": 1700,
+   "wait": 12000
+  },
+  "alert": {
+   "url": "http://localhost:8412/alert.html",
+   "w": 1440,
+   "h": 1700,
+   "wait": 7000
+  },
+  "proof": {
+   "url": "http://localhost:8412/proof.html",
+   "w": 1440,
+   "h": 2200,
+   "wait": 7000
+  },
+  "visit": {
+   "url": "http://localhost:8412/index.html",
+   "w": 1440,
+   "h": 2600,
+   "wait": 9000
+  },
+  "field": {
+   "url": "http://localhost:8412/field.html",
+   "w": 1440,
+   "h": 1300,
+   "wait": 6000
+  },
+  "method": {
+   "url": "http://localhost:8412/method.html",
+   "w": 1440,
+   "h": 900,
+   "wait": 5000
+  }
+ },
+ "segments": [
+  {
+   "shot": "pitch1",
+   "text": "Liwa's date palms live on groundwater. As the aquifer falls, the water left is saltier, and the Environment Agency counts about eight thousand Abu Dhabi farms abandoned because of salinity. The damage is slow, and the people who irrigate every day hear about it last."
+  },
+  {
+   "shot": "home",
+   "text": "WAHA watches the whole Liwa crescent from space, for free. Every quarter since 2017, Sentinel-2 images measure each of one thousand five hundred and ninety-one farm blocks against its own past, corrected for haze and season."
+  },
+  {
+   "shot": "dead",
+   "crop": [
+    135,
+    330,
+    1305,
+    988,
+    1440
+   ],
+   "text": "This block slipped below its own past in 2023. WAHA's rule would have raised an alert in April 2023. The farm collapsed in January 2026: thirty-three months of warning that nobody received."
+  },
+  {
+   "shot": "alertfarm",
+   "crop": [
+    135,
+    700,
+    1305,
+    1358,
+    1440
+   ],
+   "text": "WAHA closes that gap. When a block stays weak for two quarters, the owner gets a WhatsApp card in Arabic and English, and the worker gets a thirty-second voice note in their own language."
+  },
+  {
+   "shot": "alert",
+   "audio": "../site/data/voice/alert_ur.mp3",
+   "clip": 9,
+   "caption": "The Urdu voice note, as the worker hears it.",
+   "crop": [
+    140,
+    100,
+    1300,
+    752,
+    1440
+   ]
+  },
+  {
+   "shot": "alert",
+   "crop": [
+    140,
+    800,
+    1300,
+    1452,
+    1440
+   ],
+   "text": "Urdu, Hindi, Malayalam, Bengali, Pashto, Arabic or English. Three safe actions: check every dripper, look for white salt, and send a photo to the owner."
+  },
+  {
+   "shot": "proof",
+   "crop": [
+    0,
+    40,
+    1440,
+    850,
+    1440
+   ],
+   "text": "Does it work? We fixed the rule first, then replayed ten years of history. Of one hundred and twenty-two blocks that collapsed, WAHA warned eighty-seven percent at least three months ahead, with a median of thirty-three months. Only thirteen percent of healthy blocks ever raised an alert."
+  },
+  {
+   "image": "../proof/backtest/vigour_paths.png",
+   "contain": true,
+   "text": "Collapsing farms cross the alert line years before they fail. That is time to fix the drippers, change the water, or call the extension office."
+  },
+  {
+   "image": "../proof/backtest/sensitivity.png",
+   "contain": true,
+   "text": "We also tested seventeen other settings. The rule we committed to sits at the knee of the curve: most collapses caught, few false alarms."
+  },
+  {
+   "shot": "visit",
+   "crop": [
+    135,
+    1150,
+    1305,
+    1808,
+    1440
+   ],
+   "text": "Today, three hundred and thirty-eight blocks are on alert. Extension officers get them as a ranked visit-first list, with directions."
+  },
+  {
+   "shot": "field",
+   "text": "Next comes the ground truth. This week we visit flagged and healthy farms blind, measure soil salt, and test the voice note with workers.",
+   "crop": [
+    0,
+    0,
+    1440,
+    810,
+    1440
+   ]
+  },
+  {
+   "shot": "method",
+   "text": "Free data, a laptop and a static website. WAHA can watch every farm in Al Dhafra, for almost nothing, starting this season."
+  }
+ ]
 }

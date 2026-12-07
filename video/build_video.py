@@ -66,6 +66,16 @@ def shoot(shots, work, base_dir):
         print("shot", name, out.exists())
 
 
+def contain(img, bg):
+    """Letterbox the whole image on a brand-coloured canvas (for charts that must not be cropped)."""
+    img = img.convert("RGB")
+    r = min((W - 160) / img.width, (H - 260) / img.height)
+    img = img.resize((round(img.width * r), round(img.height * r)), Image.LANCZOS)
+    canvas = Image.new("RGB", (W, H), bg)
+    canvas.paste(img, ((W - img.width) // 2, 70))
+    return canvas
+
+
 def fit(img, crop=None):
     if crop:
         sx = img.width / crop[4] if len(crop) > 4 else 1
@@ -185,6 +195,8 @@ def main(sb_path):
         audio.append((a, t))
         if "shot" in seg:
             base = fit(Image.open(work / f"shot_{seg['shot']}.png"), seg.get("crop"))
+        elif seg.get("contain"):
+            base = contain(Image.open(out_dir / seg["image"]), seg.get("bg", "#fbf8f1"))
         else:
             base = fit(Image.open(out_dir / seg["image"]).convert("RGB"), seg.get("crop"))
         parts = chunks(seg["text"])
