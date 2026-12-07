@@ -1,2 +1,2 @@
-id,date,town,role,what_they_tried,understood(1-5),would_use(y/n),quote,consent
-T01,,,,,,,,yes
+id,date,town,role,what_they_tried,understood(1-5),repeat_actions,would_act,quote,consent
+T01,,,,,,,,,yes

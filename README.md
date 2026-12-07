@@ -43,7 +43,7 @@ Actions in the voice note are deliberately safe: walk the marked block, check ev
 
 1. **Backtest on nine years of real data.** Every farm block in the crescent, quarterly, 2017–2026. At each date the rule sees only the past. The alert thresholds were fixed in [`pipeline/config.py`](pipeline/config.py) **before** the test ran. Results, charts and a sensitivity sweep over 18 alternative settings: [proof/backtest/](proof/backtest/) and the [proof page](https://maazkhan-spec.github.io/waha-salinity-early-warning/proof.html).
 2. **Real people.** Field tests with farm owners and workers: comprehension of the voice note, ability to repeat the actions, intent to act. The test tool is built into [alert.html](https://maazkhan-spec.github.io/waha-salinity-early-warning/alert.html#test); logs go to [proof/user-tests/](proof/user-tests/).
-3. **Ground truth.** Handheld soil EC readings on flagged and healthy blocks.
+3. **Ground truth.** Handheld soil EC readings, salt crust and dripper checks on flagged and healthy blocks, visited **blind** (the tester does not know the status until after measuring) with the [field check page](https://maazkhan-spec.github.io/waha-salinity-early-warning/field.html). Logs: [proof/ground-truth/](proof/ground-truth/).
 
 **Honest limits.** A satellite sees decline, not its cause: salinity is a major documented driver in Liwa, but some farms were left for economic reasons. Blocks under 0.4 ha are skipped. Whether early warning *saves* a farm needs a season of field use; that is the pilot we propose.
 
@@ -84,9 +84,10 @@ The `site/` folder is published to GitHub Pages from the `gh-pages` branch (`scr
 waha/
   README.md            this file
   pipeline/            fetch.py, analyze.py, voice.py, config.py (pre-registered thresholds), messages.json
-  site/                live map, proof page, alert page, method, pitch deck (GitHub Pages)
+  site/                live map, proof page, alert page, field check, method, pitch deck (GitHub Pages)
   proof/backtest/      summary.json, charts
-  proof/user-tests/    field test logs (no names)
+  proof/user-tests/    voice-note comprehension tests (no names)
+  proof/ground-truth/  blind soil checks on flagged and healthy blocks
   proof/partnership/   letters from Al Dhafra partners
   docs/                plan, prior art, pitch outline, AI tools, Check-in 2 text
   video/               demo video and how it is built

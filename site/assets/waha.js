@@ -17,7 +17,7 @@
 
   function shell() {
     const here = location.pathname.split("/").pop() || "index.html";
-    const nav = [["index.html", "Live map"], ["proof.html", "Backtest proof"], ["alert.html", "The alert"], ["method.html", "How it works"], ["pitch.html", "Pitch"]];
+    const nav = [["index.html", "Live map"], ["proof.html", "Backtest proof"], ["alert.html", "The alert"], ["method.html", "How it works"], ["field.html", "Field check"], ["pitch.html", "Pitch"]];
     const h = document.createElement("header");
     h.innerHTML = `<div class="top"><a class="brand" href="index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#1f6b4a"/><path d="M16 27V14" stroke="#efe3c8" stroke-width="2.4" stroke-linecap="round"/><path d="M16 14c-3-4-7-4-10-2 4-.5 7 .5 10 2zm0 0c3-4 7-4 10-2-4-.5-7 .5-10 2zm0 0c-1-4-4-7-8-7 3 1.5 6 4 8 7zm0 0c1-4 4-7 8-7-3 1.5-6 4-8 7z" fill="#efe3c8"/><circle cx="25" cy="7" r="2.5" fill="#f0a63a"/></svg>WAHA <small>واحة · Liwa farm watch</small></a>
       <nav aria-label="Main">${nav.map(([u, t]) => `<a href="${u}"${u === here ? ' aria-current="page"' : ""}>${t}</a>`).join("")}</nav></div>`;
