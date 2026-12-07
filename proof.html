@@ -83,11 +83,14 @@ pre{background:var(--paper);border:1px solid var(--line);border-radius:10px;padd
 
   <section>
     <h2>Check it yourself</h2>
-    <p>Everything is open: data source, code and settings. One command rebuilds every number on this page from the public Sentinel-2 archive.</p>
+    <p>Everything is open: data source, code and settings. A few commands rebuild every number on this page from the public Sentinel-2 archive.</p>
 <pre>pip install -r requirements.txt
 python pipeline/fetch.py      # download quarterly mosaics 2017-2026 (public, no account)
-python pipeline/analyze.py    # farm blocks, alert rule, backtest, charts</pre>
+python pipeline/analyze.py    # farm blocks, alert rule, backtest, charts
+python pipeline/audit.py      # the random spot-check above</pre>
     <p class="small muted" id="gen"></p>
+    <h3 style="margin-top:18px">Correction log</h3>
+    <p><b>7 December 2026: we found and fixed a bug in our own pipeline.</b> While building the spot-check, the region-wide greenness looked too high in later years. The cause: for reprocessed Sentinel-2 scenes we subtracted the satellite's reflectance offset a second time. We fixed it, rebuilt all 40 mosaics and reran the same rule with nothing else changed. The headline moved from 87% to 84% of collapses warned 3+ months ahead, the median warning from 33 to 21 months, and false alarms on healthy blocks fell from 13% to 10%. The first results are kept for comparison: <a href="https://github.com/maazkhan-spec/waha-salinity-early-warning/blob/main/proof/backtest/README.md">full correction note</a>.</p>
   </section>
 </main>
 <script src="assets/waha.js"></script>
