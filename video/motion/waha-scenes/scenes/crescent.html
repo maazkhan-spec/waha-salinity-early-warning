@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <script src="assets/data.js"></script>
+    <link rel="stylesheet" href="assets/base.css" />
+    <style>
+      .map { position: absolute; left: 80px; top: 150px; width: 1760px; height: 561px; border-radius: 18px; overflow: hidden; }
+      .map img { position: absolute; inset: 0; width: 1760px; height: 561px; opacity: 0; }
+      .map svg { position: absolute; inset: 0; width: 1760px; height: 561px; }
+      .scan { position: absolute; top: 0; bottom: 0; left: 0; width: 6px; background: var(--amber); box-shadow: 0 0 40px 10px rgba(255, 176, 32, 0.45); }
+      .year { position: absolute; right: 110px; top: 170px; font-size: 120px; font-weight: 700; letter-spacing: -0.04em; font-variant-numeric: tabular-nums;
+        text-shadow: 0 4px 30px rgba(0, 0, 0, 0.6); }
+      .yearlab { position: absolute; right: 114px; top: 300px; font-family: var(--mono); font-size: 28px; color: var(--ink); text-shadow: 0 2px 10px #000, 0 0 4px #000; text-align: right; }
+      .stats { position: absolute; left: 160px; right: 160px; top: 740px; display: flex; gap: 70px; align-items: baseline; }
+      .stat { display: flex; align-items: baseline; gap: 14px; font-size: 32px; color: var(--mute); }
+      .stat b { font-size: 64px; font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; letter-spacing: -0.02em; }
+      .stat i { width: 24px; height: 24px; border-radius: 6px; display: inline-block; align-self: center; }
+      .stat.total b { color: var(--ink); }
+      polygon { fill: none; stroke: var(--ink); stroke-width: 1.1; stroke-opacity: 0.85; }
+      polygon.healthy.on { fill: var(--palm); stroke: var(--palm); fill-opacity: 0.55; }
+      polygon.declining.on { fill: #b0802a; stroke: #b0802a; fill-opacity: 0.35; }
+      polygon.alert.on { fill: var(--amber); stroke: var(--amber); fill-opacity: 0.85; }
+      polygon.collapsed.on { fill: var(--red); stroke: var(--red); fill-opacity: 0.95; }
+      #stats .stat { visibility: hidden; opacity: 0; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="16.15" data-fps="30" data-width="1920" data-height="1080">
+      <div class="stage clip" id="stage" data-start="0" data-duration="16.15" data-track-index="0">
+        <div class="glow"></div>
+        <div class="grid"></div>
+        <div class="topbar">
+          <svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="var(--palm-deep)"/><path d="M16 27V14" stroke="var(--ink)" stroke-width="2.4" stroke-linecap="round"/><path d="M16 14c-3-4-7-4-10-2 4-.5 7 .5 10 2zm0 0c3-4 7-4 10-2-4-.5-7 .5-10 2zm0 0c-1-4-4-7-8-7 3 1.5 6 4 8 7zm0 0c1-4 4-7 8-7-3 1.5-6 4-8 7z" fill="var(--ink)"/><circle cx="25" cy="7" r="2.5" fill="var(--amber)"/></svg>
+          <div class="eyebrow">The Liwa crescent from space · Copernicus Sentinel-2 · green = palms</div>
+          <div class="rule"></div>
+        </div>
+        <div class="map" id="map">
+          <div id="inner" style="position:absolute;inset:0;transform-origin:47% 22%"><div id="years"></div>
+          <svg id="blocks" viewBox="0 0 1760 561"></svg></div>
+          <div class="scan" id="scan"></div>
+        </div>
+        <div class="year" id="year">2017</div>
+        <div class="yearlab" id="yearlab">farm green cover</div>
+        <div class="stats" id="stats">
+          <div class="stat total" id="sT"><b id="nT">0</b>farm blocks</div>
+          <div class="stat" id="sH"><i style="background: var(--palm)"></i><b>980</b>healthy</div>
+          <div class="stat" id="sA"><i style="background: var(--amber)"></i><b>256</b>on alert now</div>
+          <div class="stat" id="sC"><i style="background: var(--red)"></i><b>102</b>collapsed</div>
+        </div>
+      </div>
+    </div>
+    <script>
+      window.__timelines = window.__timelines || {};
+      const D = window.DATA, $ = s => document.querySelector(s);
+      const ys = $("#years");
+      for (let y = 2017; y <= 2026; y++) { const im = document.createElement("img"); im.src = `assets/crescent_${y}.jpg`; im.alt = ""; im.id = "y" + y; ys.appendChild(im); }
+      $("#blocks").innerHTML = D.blocks.map(([pts, st]) => `<polygon class="${st}" points="${pts}"/>`).join("");
+      const polys = [...document.querySelectorAll("#blocks polygon")];
+      // the four counts must match the live map
+      $("#sH b").textContent = D.counts.healthy.toLocaleString("en-GB");
+      $("#sA b").textContent = D.counts.alert.toLocaleString("en-GB");
+      $("#sC b").textContent = D.counts.collapsed.toLocaleString("en-GB");
+
+      const tl = gsap.timeline({ paused: true });
+      // "WAHA watches the whole Liwa crescent from space" — a satellite pass reveals 2017
+      tl.set("#y2017", { opacity: 1 }, 0);
+      tl.fromTo("#map", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 2.4, ease: "power1.inOut" }, 0.25);
+      tl.fromTo("#scan", { x: 0, autoAlpha: 1 }, { x: 1754, duration: 2.4, ease: "power1.inOut" }, 0.25);
+      tl.to("#scan", { autoAlpha: 0, duration: 0.3, ease: "power2.in" }, 2.65);
+      tl.fromTo(["#year", "#yearlab"], { autoAlpha: 0, y: -20 }, { autoAlpha: 1, y: 0, duration: 0.5, ease: "expo.out", stagger: 0.08 }, 0.6);
+      tl.fromTo("#inner", { scale: 1 }, { scale: 1.03, duration: 11.8, ease: "sine.inOut" }, 0);
+      tl.to("#inner", { scale: 2.2, duration: 3.6, ease: "power2.inOut" }, 11.9);
+      // "Every quarter since 2017" — a year every 0.55 s
+      const yr = { v: 2017 };
+      tl.fromTo(yr, { v: 2017 }, { v: 2026, duration: 5.0, ease: "none", onUpdate: () => {
+        const y = Math.floor(yr.v + 1e-6); $("#year").textContent = y;
+        for (let k = 2017; k <= 2026; k++) $("#y" + k).style.opacity = k === y ? 1 : 0;
+      } }, 3.1);
+      // "...measure each of 1,563 farm blocks" — every block gets an outline
+      tl.fromTo("#blocks", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.6, ease: "sine.out" }, 5.4);
+      tl.fromTo("#blocks", { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: 2.2, ease: "power2.inOut" }, 5.4);
+      tl.fromTo("#sT", { autoAlpha: 0, y: 20 }, { autoAlpha: 1, y: 0, duration: 0.45, ease: "power3.out" }, 5.6);
+      const nt = { v: 0 };
+      tl.fromTo(nt, { v: 0 }, { v: D.blocks.length, duration: 2.0, ease: "power2.out", onUpdate: () => { $("#nT").textContent = Math.round(nt.v).toLocaleString("en-GB"); } }, 5.6);
+      // "...against its own past" — each block takes its colour
+      const on = { v: 0 };
+      tl.fromTo(on, { v: 0 }, { v: 1, duration: 2.2, ease: "power1.inOut", onUpdate: () => {
+        const cut = on.v * 1760; polys.forEach(p => p.classList.toggle("on", +p.getAttribute("points").split(",")[0] < cut));
+      } }, 9.3);
+      tl.fromTo("#sH", { autoAlpha: 0, x: -30 }, { autoAlpha: 1, x: 0, duration: 0.4, ease: "back.out(1.6)" }, 10.0);
+      tl.fromTo("#sA", { autoAlpha: 0, x: -30 }, { autoAlpha: 1, x: 0, duration: 0.4, ease: "back.out(1.6)" }, 10.5);
+      tl.fromTo("#sC", { autoAlpha: 0, x: -30 }, { autoAlpha: 1, x: 0, duration: 0.4, ease: "back.out(1.6)" }, 11.0);
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <script src="assets/data.js"></script>
+    <link rel="stylesheet" href="assets/base.css" />
+    <style>
+      .safe { display: flex; gap: 70px; align-items: stretch; }
+      .chipwrap { position: relative; flex: 0 0 680px; height: 680px; border-radius: 22px; overflow: hidden; border: 2px solid var(--line); }
+      .chipwrap img { position: absolute; inset: 0; width: 680px; height: 680px; image-rendering: pixelated; opacity: 0; }
+      .badge { position: absolute; left: 22px; top: 22px; padding: 10px 22px; border-radius: 999px; font-size: 30px; font-weight: 700;
+        background: var(--palm-deep); color: var(--ink); }
+      .scale { position: absolute; right: 18px; bottom: 16px; font-family: var(--mono); font-size: 28px; color: var(--ground);
+        background: rgba(226, 205, 160, 0.85); padding: 4px 12px; border-radius: 8px; }
+      .right { flex: 1; display: flex; flex-direction: column; gap: 22px; }
+      .chart { margin-top: 26px; }
+      .bid { font-size: 34px; color: var(--mute); }
+      .bid b { color: var(--ink); }
+      .when { font-size: 96px; font-weight: 700; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; line-height: 1; }
+      .chart { position: relative; width: 870px; height: 400px; }
+      .chart svg { width: 870px; height: 400px; overflow: visible; }
+      .chart text { font-family: var(--mono); font-size: 28px; fill: var(--mute); }
+      .flag text { font-family: var(--font); font-size: 30px; font-weight: 700; }
+      #flagA, #flagC, #brace, #warn { visibility: hidden; opacity: 0; }
+      .head { display: flex; justify-content: space-between; align-items: flex-end; }
+      .warn { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; font-size: 30px; font-weight: 600; }
+      .warn b { white-space: nowrap; line-height: 1; font-size: 70px; color: var(--amber); font-variant-numeric: tabular-nums; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="14.75" data-fps="30" data-width="1920" data-height="1080">
+      <div class="stage clip" id="stage" data-start="0" data-duration="14.75" data-track-index="0">
+        <div class="glow"></div>
+        <div class="grid"></div>
+        <div class="topbar">
+          <svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="var(--palm-deep)"/><path d="M16 27V14" stroke="var(--ink)" stroke-width="2.4" stroke-linecap="round"/><path d="M16 14c-3-4-7-4-10-2 4-.5 7 .5 10 2zm0 0c3-4 7-4 10-2-4-.5-7 .5-10 2zm0 0c-1-4-4-7-8-7 3 1.5 6 4 8 7zm0 0c1-4 4-7 8-7-3 1.5-6 4-8 7z" fill="var(--ink)"/><circle cx="25" cy="7" r="2.5" fill="var(--amber)"/></svg>
+          <div class="eyebrow">One real farm block · Sentinel-2 · every quarter 2017–2026</div>
+          <div class="rule"></div>
+        </div>
+        <div class="safe">
+          <div class="chipwrap" id="chip">
+            <div id="frames"></div>
+            <div class="badge" id="badge">Healthy</div>
+            <div class="scale">1 square = 20 m</div>
+          </div>
+          <div class="right">
+            <div class="bid" id="bid"><b>Block #413</b> · 7.7 ha · Liwa crescent</div>
+            <div class="head"><div class="when" id="when">Jan 2017</div>
+            <div class="warn" id="warn"><b><span id="months">0</span> months</b>of warning nobody received</div></div>
+            <div class="chart" id="chart">
+              <svg viewBox="0 0 870 400">
+                <defs><clipPath id="reveal"><rect id="revealRect" x="0" y="-20" width="0" height="440" /></clipPath></defs>
+                <rect x="70" y="0" width="800" height="0" id="redzone" fill="var(--red)" opacity="0.08" />
+                <g id="axes"></g>
+                <line id="alertLine" x1="70" x2="870" stroke="var(--amber)" stroke-width="3" stroke-dasharray="10 8" />
+                <text id="alertLab" x="866" text-anchor="end" style="fill: var(--amber)">alert level</text>
+                <g clip-path="url(#reveal)"><path id="vline" fill="none" stroke="var(--ink)" stroke-width="4" stroke-linejoin="round" /><g id="vdots"></g></g>
+                <g class="flag" id="flagA"><line id="fAl" y1="0" y2="340" stroke="var(--amber)" stroke-width="4" stroke-dasharray="8 6" /><text id="fAt" y="34" style="fill: var(--amber)">WAHA alert</text></g>
+                <g class="flag" id="flagC"><line id="fCl" y1="0" y2="340" stroke="var(--red)" stroke-width="4" stroke-dasharray="8 6" /><text id="fCt" y="34" text-anchor="end" style="fill: var(--red)">Collapse</text></g>
+                <g id="brace"><line id="brL" y1="358" y2="358" stroke="var(--amber)" stroke-width="5" /></g>
+              </svg>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <script>
+      window.__timelines = window.__timelines || {};
+      const D = window.DATA, B = D.b413, N = D.dates.length;
+      const $ = s => document.querySelector(s);
+      // frames: every quarter, stacked; one is visible at a time
+      const fr = $("#frames");
+      for (let k = 0; k < N; k++) { const im = document.createElement("img"); im.src = `assets/b413_${String(k).padStart(2, "0")}.png`; im.alt = ""; fr.appendChild(im); }
+      const imgs = [...fr.children];
+      // chart geometry
+      const X0 = 70, X1 = 870, Y0 = 50, Y1 = 340, VMAX = 1.3;
+      const X = i => X0 + (i / (N - 1)) * (X1 - X0), Y = v => Y0 + (1 - Math.min(v, VMAX) / VMAX) * (Y1 - Y0);
+      $("#redzone").setAttribute("y", Y(0.5)); $("#redzone").setAttribute("height", Y1 - Y(0.5));
+      ["#alertLine"].forEach(s => { $(s).setAttribute("y1", Y(0.75)); $(s).setAttribute("y2", Y(0.75)); });
+      $("#alertLab").setAttribute("y", Y(0.75) - 12);
+      let ax = "";
+      [0, 0.5, 1].forEach(v => { ax += `<line x1="${X0}" x2="${X1}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)" stroke-width="2"/><text x="${X0 - 12}" y="${Y(v) + 9}" text-anchor="end">${v * 100}%</text>`; });
+      for (let y = 2018; y <= 2026; y += 2) { const i = D.dates.indexOf(y + "-01-15"); ax += `<text x="${X(i)}" y="${Y1 + 58}" text-anchor="middle">${y}</text>`; }
+      $("#axes").innerHTML = ax;
+      let d = "", dots = "";
+      B.v.forEach((v, i) => { if (v == null) return; d += (d ? "L" : "M") + X(i).toFixed(1) + " " + Y(v).toFixed(1);
+        dots += `<circle cx="${X(i).toFixed(1)}" cy="${Y(v).toFixed(1)}" r="6" fill="${v < 0.5 ? "var(--red)" : v < 0.75 ? "var(--amber)" : "var(--palm)"}"/>`; });
+      $("#vline").setAttribute("d", d); $("#vdots").innerHTML = dots;
+      const iA = D.dates.indexOf(B.alert), iC = D.dates.indexOf(B.collapse);
+      ["#fAl"].forEach(s => { $(s).setAttribute("x1", X(iA)); $(s).setAttribute("x2", X(iA)); }); $("#fAt").setAttribute("x", X(iA) - 8);
+      $("#fAt").setAttribute("text-anchor", "end");
+      ["#fCl"].forEach(s => { $(s).setAttribute("x1", X(iC)); $(s).setAttribute("x2", X(iC)); }); $("#fCt").setAttribute("x", X(iC) - 8);
+      $("#fCt").setAttribute("text-anchor", "end");
+      $("#brL").setAttribute("x1", X(iA)); $("#brL").setAttribute("x2", X(iC));
+      const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+      const label = i => { const [y, m] = D.dates[i].split("-"); return MON[+m - 1] + " " + y; };
+      let shown = -1;
+      function show(i) {
+        i = Math.max(0, Math.min(N - 1, Math.floor(i + 1e-6)));
+        if (i === shown) return; shown = i;
+        imgs.forEach((im, k) => { im.style.opacity = k === i ? 1 : 0; });
+        $("#when").textContent = label(i);
+        $("#revealRect").setAttribute("width", X(i) + 8);
+        const st = i >= iC ? ["Collapsed", "var(--red)", "var(--ink)"] : i >= iA ? ["Alert", "var(--amber)", "var(--ground)"] : ["Healthy", "var(--palm-deep)", "var(--ink)"];
+        const b = $("#badge"); b.textContent = st[0]; b.style.background = st[1]; b.style.color = st[2];
+      }
+      show(0);
+
+      const tl = gsap.timeline({ paused: true });
+      const q = { i: 0 };
+      const upd = () => show(q.i);
+      tl.fromTo("#chip", { autoAlpha: 0, scale: 0.94 }, { autoAlpha: 1, scale: 1, duration: 0.6, ease: "power3.out" }, 0.05);
+      tl.fromTo(["#bid", "#when"], { autoAlpha: 0, x: 40 }, { autoAlpha: 1, x: 0, duration: 0.5, ease: "expo.out", stagger: 0.08 }, 0.15);
+      tl.fromTo("#chart", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.5, ease: "sine.out" }, 0.3);
+      // "This block began slipping in 2020" — 2017 to 2020
+      tl.fromTo(q, { i: 0 }, { i: 12, duration: 3.1, ease: "none", onUpdate: upd }, 0.3);
+      // "WAHA's rule would have raised an alert in April 2022"
+      tl.to(q, { i: iA, duration: 2.0, ease: "power1.inOut", onUpdate: upd }, 3.6);
+      tl.fromTo("#flagA", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.3, ease: "power2.out" }, 5.6);
+      tl.fromTo("#fAl", { attr: { y2: 0 } }, { attr: { y2: 340 }, duration: 0.5, ease: "power3.out" }, 5.6);
+      // "The farm collapsed in April 2026"
+      tl.to(q, { i: N - 1, duration: 2.3, ease: "none", onUpdate: upd }, 8.6);
+      const tC = 8.6 + 2.3 * (iC - iA) / (N - 1 - iA);
+      tl.fromTo("#flagC", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.3, ease: "power2.out" }, tC);
+      tl.fromTo("#fCl", { attr: { y2: 0 } }, { attr: { y2: 340 }, duration: 0.5, ease: "power3.out" }, tC);
+      // "four years of warning that nobody received"
+      tl.fromTo("#brace", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.2, ease: "none" }, 11.2);
+      tl.fromTo("#brL", { attr: { x2: X(iA) } }, { attr: { x2: X(iC) }, duration: 1.2, ease: "power2.out" }, 11.2);
+      tl.fromTo("#warn", { autoAlpha: 0, y: 20 }, { autoAlpha: 1, y: 0, duration: 0.45, ease: "back.out(1.6)" }, 11.3);
+      const m = { v: 0 };
+      tl.fromTo(m, { v: 0 }, { v: B.lead, duration: 1.2, ease: "power2.out", onUpdate: () => { $("#months").textContent = Math.round(m.v); } }, 11.3);
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

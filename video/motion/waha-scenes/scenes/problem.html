@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <link rel="stylesheet" href="assets/base.css" />
+    <style>
+      .safe { display: flex; gap: 60px; }
+      .left { flex: 0 0 780px; position: relative; }
+      .step { position: absolute; left: 0; right: 0; display: flex; flex-direction: column; gap: 26px; justify-content: center; top: 0; bottom: 0; }
+      .list { display: flex; flex-direction: column; gap: 26px; }
+      .li { display: flex; align-items: center; gap: 24px; font-size: 52px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.1; }
+      .li i { flex: 0 0 22px; height: 22px; border-radius: 50%; background: var(--palm); display: block; }
+      .li.b i { background: var(--water); } .li.c i { background: var(--salt); }
+      .big { display: flex; flex-direction: column; gap: 6px; margin-top: 30px; }
+      .big b { font-size: 150px; font-weight: 700; letter-spacing: -0.04em; line-height: 1; color: var(--amber); font-variant-numeric: tabular-nums; }
+      .big span { font-size: 42px; font-weight: 600; line-height: 1.2; }
+      .src { font-family: var(--mono); font-size: 28px; color: var(--mute); }
+      .quote { font-size: 70px; font-weight: 700; line-height: 1.12; letter-spacing: -0.025em; }
+      .quote em { font-style: normal; color: var(--amber); }
+      .xsec { flex: 1; position: relative; }
+      .xsec svg { width: 100%; height: 100%; overflow: visible; }
+      .xsec text { font-family: var(--mono); font-size: 32px; fill: var(--ink); paint-order: stroke; stroke: #0e1511; stroke-width: 7px; }
+      #s2, #s3, #big, #src { visibility: hidden; opacity: 0; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="18.5" data-fps="30" data-width="1920" data-height="1080">
+      <div class="stage clip" id="stage" data-start="0" data-duration="18.5" data-track-index="0">
+        <div class="glow"></div>
+        <div class="grid"></div>
+        <div class="topbar">
+          <svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="var(--palm-deep)"/><path d="M16 27V14" stroke="var(--ink)" stroke-width="2.4" stroke-linecap="round"/><path d="M16 14c-3-4-7-4-10-2 4-.5 7 .5 10 2zm0 0c3-4 7-4 10-2-4-.5-7 .5-10 2zm0 0c-1-4-4-7-8-7 3 1.5 6 4 8 7zm0 0c1-4 4-7 8-7-3 1.5-6 4-8 7z" fill="var(--ink)"/><circle cx="25" cy="7" r="2.5" fill="var(--amber)"/></svg>
+          <div class="eyebrow">The problem · Liwa, Al Dhafra</div>
+          <div class="rule"></div>
+        </div>
+        <div class="safe">
+          <div class="left">
+            <div class="step" id="s1">
+              <div class="list">
+                <div class="li" id="l1"><i></i>Palms live on groundwater</div>
+                <div class="li b" id="l2"><i></i>The aquifer is falling</div>
+                <div class="li c" id="l3"><i></i>The water left is saltier</div>
+              </div>
+              <div class="big" id="big"><b id="n8k">0</b><span>Abu Dhabi farms abandoned because of salinity</span></div>
+              <div class="src" id="src">Source: Environment Agency – Abu Dhabi</div>
+            </div>
+            <div class="step" id="s3">
+              <div class="quote" id="q1">The damage is slow.</div>
+              <div class="quote" id="q2">The worker holding the hose <em>hears about it last.</em></div>
+            </div>
+          </div>
+          <div class="xsec">
+            <svg viewBox="0 0 900 700" id="svg">
+              <defs>
+                <linearGradient id="sandG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e2cda0" stop-opacity="0.32"/><stop offset="1" stop-color="#e2cda0" stop-opacity="0.12"/></linearGradient>
+                <clipPath id="ground"><rect x="0" y="230" width="900" height="470" rx="18"/></clipPath>
+              </defs>
+              <rect x="0" y="230" width="900" height="470" rx="18" fill="url(#sandG)" />
+              <g clip-path="url(#ground)">
+                <rect id="water" x="0" y="360" width="900" height="400" fill="var(--water)" opacity="0.75" />
+                <g id="salt"></g>
+                <line id="wline" x1="0" x2="900" y1="360" y2="360" stroke="var(--water)" stroke-width="5" />
+              </g>
+              <text x="20" y="270">sand</text>
+              <text id="wlab" x="20" y="400" style="fill: var(--ink)">groundwater (Liwa aquifer)</text>
+              <g id="roots" stroke="#c9a46a" stroke-width="4" fill="none" stroke-linecap="round"></g>
+              <g id="palms"></g>
+              <g id="arrow" opacity="0"><path d="M820 300 V470" stroke="var(--ink)" stroke-width="5" /><path d="M800 450 L820 480 L840 450" stroke="var(--ink)" stroke-width="5" fill="none" /></g>
+              <g id="meter"><rect x="846" y="530" width="30" height="150" rx="8" fill="none" stroke="var(--mute)" stroke-width="3" />
+                <rect id="mfill" x="850" y="676" width="22" height="0" rx="5" fill="var(--salt)" />
+                <text x="840" y="520" text-anchor="end">salt</text></g>
+            </svg>
+          </div>
+        </div>
+      </div>
+    </div>
+    <script>
+      window.__timelines = window.__timelines || {};
+      const $ = s => document.querySelector(s);
+      // three palms on the surface (the WAHA palm drawn large), each with roots
+      const PX = [170, 420, 670];
+      const frond = "M0 0c-30-40-70-40-100-20 40-5 70 5 100 20zm0 0c30-40 70-40 100-20-40-5-70 5-100 20zm0 0c-10-40-40-70-80-70 30 15 60 40 80 70zm0 0c10-40 40-70 80-70-30 15-60 40-80 70z";
+      $("#palms").innerHTML = PX.map((x, k) => `<g class="palm" transform="translate(${x} 230)"><path d="M0 0 V-130" stroke="#c9a46a" stroke-width="12" stroke-linecap="round"/><path class="crown" transform="translate(0 -130) scale(0.9)" d="${frond}" fill="var(--palm)"/></g>`).join("");
+      $("#roots").innerHTML = PX.map(x => `<path class="root" d="M${x} 232 C ${x - 30} 280, ${x - 10} 320, ${x - 26} 362 M${x} 232 C ${x + 24} 280, ${x + 6} 320, ${x + 22} 362 M${x} 232 V 364"/>`).join("");
+      // salt specks: fixed positions (no randomness)
+      let sp = "";
+      for (let k = 0; k < 70; k++) { const x = (k * 137) % 880 + 10, y = 520 + ((k * 61) % 170); sp += `<rect class="sp" x="${x}" y="${y}" width="7" height="7" transform="rotate(45 ${x + 3} ${y + 3})" fill="var(--ink)"/>`; }
+      $("#salt").innerHTML = sp;
+
+      const tl = gsap.timeline({ paused: true });
+      // "Liwa's date palms live on groundwater"
+      tl.fromTo("#svg", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.5, ease: "sine.out" }, 0.1);
+      tl.fromTo(".palm", { scale: 0, transformOrigin: "50% 100%" }, { scale: 1, duration: 0.6, ease: "back.out(1.8)", stagger: 0.12 }, 0.25);
+      tl.fromTo(".root", { strokeDasharray: 200, strokeDashoffset: 200 }, { strokeDashoffset: 0, duration: 1.2, ease: "power2.out", stagger: 0.08 }, 0.8);
+      tl.fromTo("#l1", { autoAlpha: 0, x: -40 }, { autoAlpha: 1, x: 0, duration: 0.5, ease: "expo.out" }, 0.3);
+      // "As the aquifer falls"
+      tl.fromTo("#l2", { autoAlpha: 0, x: -40 }, { autoAlpha: 1, x: 0, duration: 0.5, ease: "expo.out" }, 3.5);
+      tl.fromTo("#arrow", { opacity: 0, y: -20 }, { opacity: 1, y: 0, duration: 0.4, ease: "power2.out" }, 3.5);
+      tl.fromTo("#water", { attr: { y: 360 } }, { attr: { y: 500 }, duration: 3.0, ease: "power1.inOut" }, 3.6);
+      tl.fromTo("#wline", { attr: { y1: 360, y2: 360 } }, { attr: { y1: 500, y2: 500 }, duration: 3.0, ease: "power1.inOut" }, 3.6);
+      tl.fromTo("#wlab", { attr: { y: 400 } }, { attr: { y: 545 }, duration: 3.0, ease: "power1.inOut" }, 3.6);
+      tl.to("#arrow", { opacity: 0, duration: 0.3, ease: "power2.in" }, 6.4);
+      // "the water left is saltier"
+      tl.fromTo("#l3", { autoAlpha: 0, x: -40 }, { autoAlpha: 1, x: 0, duration: 0.5, ease: "expo.out" }, 4.9);
+      tl.fromTo("#water", { fill: "#3d8fd1" }, { fill: "#7fa59a", duration: 2.0, ease: "sine.inOut" }, 5.0);
+      tl.fromTo(".sp", { opacity: 0 }, { opacity: 0.85, duration: 0.3, ease: "none", stagger: 0.02 }, 5.0);
+      tl.fromTo("#mfill", { attr: { y: 676, height: 0 } }, { attr: { y: 546, height: 130 }, duration: 2.2, ease: "power2.out" }, 5.0);
+      // "...about eight thousand Abu Dhabi farms abandoned because of salinity" — and the palms brown, slowly
+      tl.fromTo("#big", { autoAlpha: 0, y: 30 }, { autoAlpha: 1, y: 0, duration: 0.5, ease: "power4.out" }, 7.2);
+      const n = { v: 0 };
+      tl.fromTo(n, { v: 0 }, { v: 8000, duration: 1.6, ease: "power3.out", onUpdate: () => { $("#n8k").textContent = "≈" + (Math.round(n.v / 100) * 100).toLocaleString("en-GB"); } }, 7.3);
+      tl.fromTo("#src", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.5, ease: "sine.out" }, 8.4);
+      tl.fromTo(".crown", { fill: "#2e9e62" }, { fill: "#8a6d3b", duration: 5.5, ease: "sine.inOut", stagger: 0.6 }, 7.0);
+      tl.fromTo(".palm", { rotation: 0 }, { rotation: (k) => [-4, 3, -7][k], duration: 5.5, ease: "sine.inOut" }, 7.0);
+      // "The damage is slow, and the people who irrigate every day hear about it last."
+      tl.to("#s1", { autoAlpha: 0, y: -30, duration: 0.35, ease: "power2.in" }, 12.7);
+      tl.fromTo("#s3", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.01 }, 13.0);
+      tl.fromTo("#q1", { autoAlpha: 0, y: 30 }, { autoAlpha: 1, y: 0, duration: 0.6, ease: "power3.out" }, 13.05);
+      tl.fromTo("#q2", { autoAlpha: 0, y: 30 }, { autoAlpha: 1, y: 0, duration: 0.6, ease: "power3.out" }, 14.4);
+      tl.fromTo("#q2 em", { color: "#eef2e9" }, { color: "#ffb020", duration: 0.6, ease: "sine.out" }, 16.2);
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

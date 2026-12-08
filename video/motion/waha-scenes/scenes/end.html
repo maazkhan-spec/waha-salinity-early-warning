@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <link rel="stylesheet" href="assets/base.css" />
+    <style>
+      .bar { position: absolute; left: 0; right: 0; height: 18px; background: var(--palm-deep); }
+      .bar.t { top: 0; transform-origin: right center; } .bar.b { bottom: 0; transform-origin: left center; }
+      .content { position: absolute; inset: 0; padding: 0 200px; display: flex; flex-direction: column; justify-content: center; gap: 36px; }
+      .row { display: flex; align-items: center; gap: 36px; }
+      .row svg { width: 130px; height: 130px; }
+      h1 { font-size: 110px; font-weight: 700; letter-spacing: -0.04em; line-height: 1; }
+      .url { align-self: flex-start; font-family: var(--mono); font-size: 44px; padding: 18px 30px; border-radius: 16px; background: var(--panel2); border: 2px solid var(--palm); }
+      .chips { display: flex; gap: 18px; flex-wrap: wrap; }
+      .chips span { font-size: 34px; padding: 10px 22px; border-radius: 999px; border: 2px solid var(--line); color: var(--ink); }
+      .credit { font-family: var(--mono); font-size: 28px; color: var(--mute); }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="5" data-fps="30" data-width="1920" data-height="1080">
+      <div class="stage clip" id="stage" data-start="0" data-duration="5" data-track-index="0">
+        <div class="glow"></div>
+        <div class="grid"></div>
+        <div class="bar t" id="bt"></div><div class="bar b" id="bb"></div>
+        <div class="content">
+          <div class="row">
+            <svg id="mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="var(--palm-deep)"/><path d="M16 27V14" stroke="var(--ink)" stroke-width="2.4" stroke-linecap="round"/><path d="M16 14c-3-4-7-4-10-2 4-.5 7 .5 10 2zm0 0c3-4 7-4 10-2-4-.5-7 .5-10 2zm0 0c-1-4-4-7-8-7 3 1.5 6 4 8 7zm0 0c1-4 4-7 8-7-3 1.5-6 4-8 7z" fill="var(--ink)"/><circle cx="25" cy="7" r="2.5" fill="var(--amber)"/></svg>
+            <h1 id="h1">See every Liwa farm block</h1>
+          </div>
+          <div class="url" id="url">maazkhan-spec.github.io/waha-salinity-early-warning</div>
+          <div class="chips" id="chips"><span>Open source</span><span>Free satellite data</span><span>Voice alerts in 7 languages</span><span>Rule fixed in advance</span></div>
+          <div class="credit" id="credit">Contains modified Copernicus Sentinel-2 data 2017–2026 · Tatweer Hackathon Edition 2 · Track 1</div>
+        </div>
+      </div>
+    </div>
+    <script>
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+      tl.fromTo("#bt", { scaleX: 0 }, { scaleX: 1, duration: 0.8, ease: "expo.out" }, 0.05);
+      tl.fromTo("#bb", { scaleX: 0 }, { scaleX: 1, duration: 0.8, ease: "expo.out" }, 0.12);
+      tl.fromTo("#mark", { scale: 0.7, rotation: -8 }, { scale: 1, rotation: 0, duration: 0.6, ease: "back.out(2)" }, 0);
+      tl.fromTo("#h1", { autoAlpha: 0, x: -40 }, { autoAlpha: 1, x: 0, duration: 0.6, ease: "power4.out" }, 0.2);
+      tl.fromTo("#url", { autoAlpha: 0, y: 24 }, { autoAlpha: 1, y: 0, duration: 0.5, ease: "expo.out" }, 0.6);
+      tl.fromTo("#chips span", { autoAlpha: 0, y: 16 }, { autoAlpha: 1, y: 0, duration: 0.35, ease: "power2.out", stagger: 0.1 }, 1.0);
+      tl.fromTo("#credit", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.5, ease: "sine.out" }, 1.5);
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

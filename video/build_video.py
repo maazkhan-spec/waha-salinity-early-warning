@@ -247,8 +247,13 @@ def main(sb_path):
             frames.append((fp, dj))
             subs.append((t, t + dj, line))
             t += dj
-    p = work / "f_end.png"; card(sb["end"], brand, sb.get("end_sub")).save(p)
-    frames.append((p, 4.0)); t += 4.0
+    if sb.get("end_video"):
+        src = out_dir / sb["end_video"]
+        td = duration(src)
+        frames += clip_frames(src, td, work, "end"); t += td
+    else:
+        p = work / "f_end.png"; card(sb["end"], brand, sb.get("end_sub")).save(p)
+        frames.append((p, 4.0)); t += 4.0
 
     # image sequence
     lst = work / "frames.txt"

@@ -12,4 +12,4 @@ video/_build/
 video/motion/*/.hyperframes/
 video/motion/*/node_modules/
 video/motion/*/renders/*
-!video/motion/*/renders/video.mp4
+!video/motion/*/renders/*.mp4

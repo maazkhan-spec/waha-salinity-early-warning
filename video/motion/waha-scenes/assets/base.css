@@ -1,0 +1,39 @@
+@import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;600&family=IBM+Plex+Mono:wght@500&family=Noto+Sans+Devanagari:wght@500&family=Noto+Sans+Malayalam:wght@500&family=Noto+Sans+Bengali:wght@500&display=swap");
+/* WAHA palette, from the live site. Every colour is defined here only. */
+:root {
+  --ground: #0e1511;
+  --panel: #141e18;
+  --panel2: #1a2720;
+  --line: #26352c;
+  --ink: #eef2e9;
+  --mute: #9fb0a4;
+  --palm: #2e9e62;
+  --palm-deep: #1f6b4a;
+  --amber: #ffb020;
+  --red: #e2392d;
+  --sand: #e2cda0;
+  --water: #3d8fd1;
+  --salt: #c9d6c8;
+  --wa: #0b141a;
+  --wa-bubble: #005c4b;
+  --wa-in: #1f2c34;
+  --font: "IBM Plex Sans", sans-serif;
+  --arabic: "IBM Plex Sans Arabic", sans-serif;
+  --mono: "IBM Plex Mono", monospace;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { width: 1920px; height: 1080px; overflow: hidden; background: var(--ground); }
+#root { position: relative; width: 1920px; height: 1080px; font-family: var(--font); color: var(--ink); }
+.stage { position: absolute; inset: 0; }
+.glow { position: absolute; width: 1400px; height: 1400px; border-radius: 50%; left: -380px; top: -540px;
+  background: radial-gradient(circle, rgba(46, 158, 98, 0.2), rgba(46, 158, 98, 0) 62%); }
+.grid { position: absolute; inset: 0;
+  background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px);
+  background-size: 120px 120px; opacity: 0.16; }
+.topbar { position: absolute; left: 160px; right: 160px; top: 60px; display: flex; align-items: center; gap: 22px; }
+.mark { width: 52px; height: 52px; flex: 0 0 52px; }
+.eyebrow { font-family: var(--mono); font-size: 28px; letter-spacing: 0.14em; color: var(--mute); text-transform: uppercase; white-space: nowrap; }
+.rule { flex: 1; height: 2px; background: var(--line); transform-origin: left center; }
+/* the bottom 220px carry the video's subtitles: keep content above y = 850 */
+.safe { position: absolute; left: 160px; right: 160px; top: 150px; height: 700px; }
+.mono { font-family: var(--mono); }

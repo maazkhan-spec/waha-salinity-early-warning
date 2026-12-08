@@ -73,34 +73,20 @@
  },
  "segments": [
   {
-   "shot": "pitch1",
-   "text": "Liwa's date palms live on groundwater. As the aquifer falls, the water left is saltier, and the Environment Agency counts about eight thousand Abu Dhabi farms abandoned because of salinity. The damage is slow, and the people who irrigate every day hear about it last."
+   "text": "Liwa's date palms live on groundwater. As the aquifer falls, the water left is saltier, and the Environment Agency counts about eight thousand Abu Dhabi farms abandoned because of salinity. The damage is slow, and the people who irrigate every day hear about it last.",
+   "video": "motion/waha-scenes/renders/problem.mp4"
   },
   {
-   "shot": "home",
-   "text": "WAHA watches the whole Liwa crescent from space, for free. Every quarter since 2017, Sentinel-2 images measure each of one thousand five hundred and sixty-three farm blocks against its own past, corrected for haze and season."
+   "text": "WAHA watches the whole Liwa crescent from space, for free. Every quarter since 2017, Sentinel-2 images measure each of one thousand five hundred and sixty-three farm blocks against its own past, corrected for haze and season.",
+   "video": "motion/waha-scenes/renders/crescent.mp4"
   },
   {
-   "shot": "dead",
-   "crop": [
-    135,
-    330,
-    1305,
-    988,
-    1440
-   ],
-   "text": "This block began slipping in 2020. WAHA's rule would have raised an alert in April 2022. The farm collapsed in April 2026: four years of warning that nobody received."
+   "text": "This block began slipping in 2020. WAHA's rule would have raised an alert in April 2022. The farm collapsed in April 2026: four years of warning that nobody received.",
+   "video": "motion/waha-scenes/renders/farm.mp4"
   },
   {
-   "shot": "alertfarm",
-   "crop": [
-    135,
-    700,
-    1305,
-    1358,
-    1440
-   ],
-   "text": "WAHA closes that gap. When a block stays weak for two quarters, the owner gets a WhatsApp card in Arabic and English, and the worker gets a thirty-second voice note in their own language."
+   "text": "WAHA closes that gap. When a block stays weak for two quarters, the owner gets a WhatsApp card in Arabic and English, and the worker gets a short voice note in their own language.",
+   "video": "motion/waha-scenes/renders/phones.mp4"
   },
   {
    "shot": "alert",
@@ -131,14 +117,12 @@
    "video": "motion/waha-results/renders/video.mp4"
   },
   {
-   "image": "../proof/backtest/vigour_paths.png",
-   "contain": true,
-   "text": "Collapsing farms cross the alert line years before they fail. That is time to fix the drippers, change the water, or call the extension office."
+   "text": "Collapsing farms cross the alert line years before they fail. That is time to fix the drippers, change the water, or call the extension office.",
+   "video": "motion/waha-scenes/renders/paths.mp4"
   },
   {
-   "image": "../proof/backtest/sensitivity.png",
-   "contain": true,
-   "text": "We also tested seventeen other settings. The rule we committed to sits near the knee of the curve: most collapses caught, few false alarms."
+   "text": "We also tested seventeen other settings. The rule we committed to sits near the knee of the curve: most collapses caught, few false alarms.",
+   "video": "motion/waha-scenes/renders/sweep.mp4"
   },
   {
    "shot": "visit",
@@ -167,5 +151,6 @@
    "text": "Free data, a laptop and a static website. WAHA can watch every farm in Al Dhafra, for almost nothing, starting this season."
   }
  ],
- "title_video": "motion/waha-title/renders/video.mp4"
+ "title_video": "motion/waha-title/renders/video.mp4",
+ "end_video": "motion/waha-scenes/renders/end.mp4"
 }

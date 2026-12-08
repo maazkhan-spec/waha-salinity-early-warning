@@ -53,7 +53,7 @@ Sources: [docs/PRIOR_ART.md](docs/PRIOR_ART.md).
 | 1. Watch | Free Sentinel-2 images of the whole Liwa crescent (53.30–54.32°E, 22.92–23.22°N) on one fixed 20 m grid. | `pipeline/fetch.py`: public Earth Search catalogue, no account; cloud-masked mosaics |
 | 2. Measure | For every farm block: palm vigour (NDVI), canopy water (NDMI), salt brightness of bare soil (SI = √(green·red)). | `pipeline/analyze.py` |
 | 3. Compare | Each block against **its own same-season 2017–18 level**, divided by a **region-wide factor** that removes haze, season and sensor changes. | Robust percentile normalisation |
-| 4. Tell | Decline Alert when vigour stays under 75% for 2 quarters. Owner: Arabic + English WhatsApp card. Worker: 30-second voice note in Urdu, Hindi, Malayalam, Bengali, Pashto, Arabic or English. | `pipeline/voice.py`, `site/alert.html` |
+| 4. Tell | Decline Alert when vigour stays under 75% for 2 quarters. Owner: Arabic + English WhatsApp card. Worker: voice note of under a minute in Urdu, Hindi, Malayalam, Bengali, Pashto, Arabic or English. | `pipeline/voice.py`, `site/alert.html` |
 | 5. Prove | Later images show whether the block recovered; the worker hears that too. | Live map + ledger |
 
 Actions in the voice note are deliberately safe: walk the marked block, check every dripper, look for white salt, send a photo, do not add water before checking. WAHA does not prescribe agronomy.
