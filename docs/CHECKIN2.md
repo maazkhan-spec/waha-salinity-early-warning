@@ -3,7 +3,7 @@
 **Project:** WAHA — salt and water early warning for Al Dhafra's farms (Track 1: Environment)
 
 **Plan**
-WAHA watches every farm block in the Liwa crescent with free Sentinel-2 satellite images. It compares each block with its own past and with its neighbours, and when a block keeps getting weaker it sends an early alert: an Arabic WhatsApp card to the owner and a voice note of under a minute to the worker in their own language (Urdu, Hindi, Malayalam, Bengali, Pashto, Arabic). We prove it two ways: (1) a backtest over 2017–2026 that shows how early WAHA would have warned the farms that later collapsed, and (2) online user tests: people who speak each worker language hear the voice note and answer what it asks them to do, with consent and names removed.
+WAHA watches every farm block in the Liwa crescent with free Sentinel-2 satellite images. It compares each block with its own past and with its neighbours, and when a block keeps getting weaker it sends an early alert: an Arabic WhatsApp card to the owner and a voice note of under a minute to the worker in their own language (Urdu, Hindi, Malayalam, Bengali, Pashto, Arabic, English). We prove it two ways: (1) a backtest over 2017–2026 that shows how early WAHA would have warned the farms that later collapsed, and (2) online user tests: people who speak each worker language hear the voice note and answer what it asks them to do, with consent and names removed.
 
 **First piece of work**
 - Working satellite pipeline over the whole Liwa crescent, 2017–2026, quarterly: https://github.com/maazkhan-spec/waha-salinity-early-warning/tree/main/pipeline
