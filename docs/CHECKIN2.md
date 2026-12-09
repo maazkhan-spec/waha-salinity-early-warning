@@ -12,4 +12,4 @@ WAHA watches every farm block in the Liwa crescent with free Sentinel-2 satellit
 - Blind field check tool for soil EC on flagged vs healthy blocks: https://maazkhan-spec.github.io/waha-salinity-early-warning/field.html
 - Voice notes in 7 languages: https://maazkhan-spec.github.io/waha-salinity-early-warning/alert.html
 
-**Next:** field tests (at least 5 workers and owners), blind soil EC checks on 10+ blocks, partnership letter from a Liwa farm or ADAFSA extension. Demo video and deck are done.
+**Next:** field tests with farm workers and owners, and blind soil salt checks on flagged and healthy blocks. Demo video (2:51) and 8-slide deck are done: https://github.com/maazkhan-spec/waha-salinity-early-warning/blob/main/video/demo.mp4 · https://maazkhan-spec.github.io/waha-salinity-early-warning/pitch.html
