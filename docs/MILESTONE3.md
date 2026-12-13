@@ -1,0 +1,14 @@
+# Milestone 3 (15 December) — text to paste
+
+**Project:** WAHA — salt and water early warning for Al Dhafra's farms (Track 1: Environment)
+
+**Working core**
+The full loop works end to end: free Sentinel-2 images → every Liwa farm block scored each quarter against its own past and its neighbours → blocks that keep weakening are flagged → the owner gets an Arabic WhatsApp card and the worker gets a voice note of under a minute in their own language (7 languages).
+- Live map and visit-first list: https://maazkhan-spec.github.io/waha-salinity-early-warning/
+- The alert (WhatsApp card + voice notes): https://maazkhan-spec.github.io/waha-salinity-early-warning/alert.html
+- Backtest, 1,563 blocks, 2017–2026, rule fixed in advance: 84% of the 102 collapsed blocks warned at least 3 months ahead (median 21 months), 10% of healthy blocks ever alerted: https://maazkhan-spec.github.io/waha-salinity-early-warning/proof.html
+
+**Tested with real people**
+[N] people tested the voice note online in their own language ([languages]), with consent and without names: they listened once, then said what it asked them to do. [X] of [N] recalled all three actions (check the drippers, look for white salt, send a photo). Test page: https://maazkhan-spec.github.io/waha-salinity-early-warning/test.html · Log: https://github.com/maazkhan-spec/waha-salinity-early-warning/blob/main/proof/user-tests/test_log.csv
+
+**Next (to 19 Dec):** more testers per language, fix any wording testers flagged, final video and deck.

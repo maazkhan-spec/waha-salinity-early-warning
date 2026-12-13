@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WAHA · Listen and tell us</title>
+<meta name="theme-color" content="#0e1511">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600;700&family=IBM+Plex+Sans+Arabic:wght@400;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/waha.css">
+<style>
+main{max-width:720px}
+.step{margin-top:22px}
+.step h2{display:flex;gap:12px;align-items:center}
+.step h2 i{font-style:normal;flex:none;width:36px;height:36px;border-radius:50%;background:var(--palm);color:#fff;display:grid;place-items:center;font-size:18px}
+label.q{display:block;font-weight:600;margin:16px 0 6px}
+.opts{display:grid;gap:8px}
+.opts label{display:flex;gap:10px;align-items:center;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--paper);cursor:pointer}
+.opts input{flex:none;width:20px;height:20px;min-height:0;margin:0}
+.scale{display:flex;gap:8px;flex-wrap:wrap}.scale label{flex:1;justify-content:center;min-width:54px}
+input[type=text],select{width:100%;font:inherit;font-size:16px;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink);min-height:46px}
+audio{width:100%;margin-top:10px}
+pre{white-space:pre-wrap;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:14px;font-size:14px}
+.ok{color:var(--palm);font-weight:700}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main>
+  <h1>Listen to a WAHA voice note and tell us what it says</h1>
+  <p class="lead">WAHA sends farm workers in Liwa a short voice note in their own language when satellite images show their palms getting weaker. We want to know if the message is clear. It takes about 3 minutes. At the end you get a short message to send back to the team. It never includes your name.</p>
+
+  <div class="card step">
+    <h2><i>1</i>Your consent</h2>
+    <p>We are taking part in the Tatweer Hackathon and building WAHA for the farms of Al Dhafra. We would like you to listen to a voice note and answer a few questions. Your answers are saved without your name. You can stop at any time.</p>
+    <p dir="rtl" lang="ar" style="font-family:'IBM Plex Sans Arabic',sans-serif">نحن مشاركون في هاكاثون تطوير ونبني «واحة» لمزارع الظفرة. نود أن تستمع إلى رسالة صوتية وتجيب عن بعض الأسئلة. تُحفظ إجاباتك بدون اسمك، ويمكنك التوقف في أي وقت.</p>
+    <div class="opts"><label><input type="checkbox" id="consent"> I agree to take part</label></div>
+  </div>
+
+  <div id="rest" hidden>
+    <div class="card step">
+      <h2><i>2</i>About you</h2>
+      <label class="q">Which describes you best?</label>
+      <div class="opts" id="role"></div>
+      <label class="q" for="lang">Which language do you speak best?</label>
+      <select id="lang"></select>
+      <label class="q">Is it your first language?</label>
+      <div class="opts scale" id="first"></div>
+    </div>
+
+    <div class="card step">
+      <h2><i>3</i>Listen once, like a real message</h2>
+      <p>Imagine you work on a date farm in Liwa and this arrives on WhatsApp. Listen to the end. Try not to replay it.</p>
+      <audio id="au" controls preload="none"></audio>
+      <p class="small muted" id="heard">Not played yet.</p>
+    </div>
+
+    <div class="card step">
+      <h2><i>4</i>What did it ask you to do?</h2>
+      <label class="q">Tick everything the voice note asked you to do today.</label>
+      <div class="opts" id="acts"></div>
+      <label class="q">How well did you understand it? (1 = not at all, 5 = completely)</label>
+      <div class="opts scale" id="und"></div>
+      <label class="q">Did the voice and words sound natural? (1 = very strange, 5 = like a person from home)</label>
+      <div class="opts scale" id="nat"></div>
+      <label class="q" for="words">Any wrong or strange words?</label>
+      <input type="text" id="words" maxlength="160">
+      <label class="q">If you worked on this farm, would you do these things today?</label>
+      <div class="opts scale" id="act"></div>
+      <label class="q" for="say">Anything else? (optional)</label>
+      <input type="text" id="say" maxlength="160">
+    </div>
+
+    <div class="card step">
+      <h2><i>5</i>Send it to the team</h2>
+      <button class="btn" id="make" type="button" style="width:100%">Make my result</button>
+      <div id="out" hidden>
+        <pre id="txt"></pre>
+        <div class="row">
+          <a class="btn" id="wa" target="_blank" rel="noopener">Send on WhatsApp</a>
+          <a class="btn" id="mail">Send by email</a>
+          <button class="btn" id="copy" type="button">Copy</button>
+        </div>
+        <p class="small muted">Send it to the person who shared this page with you.</p>
+      </div>
+    </div>
+  </div>
+</main>
+<script src="assets/waha.js"></script>
+<script>
+{
+  const $ = s => document.querySelector(s), Wh = window.WAHA;
+  Wh.shell();
+  const radios = (id, name, opts) => { $(id).innerHTML = opts.map(o => `<label><input type="radio" name="${name}" value="${o}"> ${o}</label>`).join(""); };
+  radios("#role", "role", ["I work on a farm", "I own or manage a farm", "I speak the language but don't work on a farm"]);
+  radios("#first", "first", ["Yes", "No"]);
+  radios("#und", "und", ["1", "2", "3", "4", "5"]);
+  radios("#nat", "nat", ["1", "2", "3", "4", "5"]);
+  radios("#act", "act", ["Yes", "Maybe", "No"]);
+  // three things the message asks for, mixed with three it does not
+  const ACTS = [
+    ["Check that every dripper gives water", true], ["Add more water straight away", false],
+    ["Look for white salt on the soil", true], ["Cut down the weak palms", false],
+    ["Send a photo to the farm owner", true], ["Do nothing and wait for next month", false]
+  ];
+  $("#acts").innerHTML = ACTS.map((a, k) => `<label><input type="checkbox" value="${k}"> ${a[0]}</label>`).join("");
+  const val = n => { const e = document.querySelector(`input[name="${n}"]:checked`); return e ? e.value : "-"; };
+  const code = (() => { const r = () => Math.random().toString(36).slice(2, 6).toUpperCase(); try { let c = localStorage.getItem("waha.tester"); if (!c) { c = "T-" + r(); localStorage.setItem("waha.tester", c); } return c; } catch (e) { return "T-" + r(); } })();
+
+  $("#consent").addEventListener("change", e => { $("#rest").hidden = !e.target.checked; });
+  let plays = 0, ended = false;
+  fetch("data/messages.json").then(r => r.json()).then(m => {
+    $("#lang").innerHTML = Object.entries(m.voices).map(([k, v]) => `<option value="${k}">${Wh.esc(v[1])}</option>`).join("");
+    const setSrc = () => { $("#au").src = `data/voice/alert_${$("#lang").value}.mp3`; plays = 0; ended = false; $("#heard").textContent = "Not played yet."; };
+    $("#lang").addEventListener("change", setSrc); setSrc();
+  });
+  $("#au").addEventListener("play", () => { plays++; $("#heard").textContent = plays > 1 ? `Played ${plays} times.` : "Playing…"; });
+  $("#au").addEventListener("ended", () => { ended = true; $("#heard").innerHTML = `<span class="ok">Heard to the end.</span>`; });
+
+  $("#make").onclick = () => {
+    const picked = [...document.querySelectorAll("#acts input:checked")].map(e => +e.value);
+    const right = picked.filter(k => ACTS[k][1]).length, wrong = picked.length - right;
+    const d = new Date(), day = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    const t = [
+      "WAHA voice-note test result",
+      `Tester: ${code} · ${day} · consent: yes`,
+      `Role: ${val("role")} · language: ${$("#lang").value} · first language: ${val("first")}`,
+      `Heard to the end: ${ended ? "yes" : "no"} · plays: ${plays}`,
+      `Actions recalled: ${right} of 3 right, ${wrong} wrong (${picked.map(k => ACTS[k][0]).join("; ") || "none"})`,
+      `Understood (1-5): ${val("und")} · natural (1-5): ${val("nat")} · would act today: ${val("act")}`,
+      `Strange words: ${$("#words").value.trim() || "-"}`,
+      `Other: ${$("#say").value.trim() || "-"}`
+    ].join("\n");
+    $("#txt").textContent = t; $("#out").hidden = false;
+    $("#wa").href = "https://wa.me/?text=" + encodeURIComponent(t);
+    $("#mail").href = "mailto:?subject=" + encodeURIComponent("WAHA test result " + code) + "&body=" + encodeURIComponent(t);
+    $("#out").scrollIntoView({ behavior: "smooth" });
+  };
+  $("#copy").onclick = async () => { try { await navigator.clipboard.writeText($("#txt").textContent); $("#copy").textContent = "Copied"; } catch (e) { $("#copy").textContent = "Select the text to copy"; } };
+}
+</script>
+</body>
+</html>
