@@ -12,4 +12,4 @@ The hackathon encourages AI tools and asks us to list them.
 
 No AI model decides the alerts: the alert rule is a fixed, transparent threshold rule in `pipeline/config.py`.
 Every commit was made by a registered team member from their own GitHub account.
-Translations drafted with AI are checked by native speakers during field tests.
+Translations drafted with AI: English, Arabic and Bengali were rated 5/5 for natural sound by native speakers in our online tests; Urdu, Hindi, Malayalam and Pashto are not yet checked by a native speaker.

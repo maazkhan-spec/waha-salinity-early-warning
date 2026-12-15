@@ -21,5 +21,5 @@
 | 0:20–0:45 | The numbers, the worker's hands on a valve | Threat + who makes the daily decisions |
 | 0:45–1:30 | Screen: owner drops a pin → farm outline → health map → Decline Alert | How WAHA works, live |
 | 1:30–2:00 | Phone: the WhatsApp card in Arabic; the voice note playing in Urdu with subtitles | The new part: advice the worker can use |
-| 2:00–2:35 | Backtest chart + field test clips | The proof |
+| 2:00–2:35 | Backtest chart + tester results | The proof |
 | 2:35–3:00 | Map of Al Dhafra lighting up farm by farm | Impact and sustainability; call to action |
