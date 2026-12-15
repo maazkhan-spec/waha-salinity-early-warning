@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#0e1511">
 <link rel="icon" href="assets/icon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600;700&family=IBM+Plex+Sans+Arabic:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600;700&family=IBM+Plex+Sans+Arabic:wght@400;600&family=Noto+Sans+Malayalam&family=Noto+Sans+Bengali&family=Noto+Sans+Devanagari&family=Noto+Nastaliq+Urdu&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/waha.css">
 <style>
 main{max-width:720px}
@@ -24,67 +24,76 @@ audio{width:100%;margin-top:10px}
 pre{white-space:pre-wrap;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:14px;font-size:14px}
 .ok{color:var(--palm);font-weight:700}
 [hidden]{display:none!important}
+.pick{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 4px}
+.pick button{font:inherit;font-size:17px;padding:8px 14px;min-height:44px;border:1px solid var(--line);border-radius:22px;background:var(--paper);color:var(--ink);cursor:pointer}
+.pick button[aria-pressed=true]{background:var(--palm);border-color:var(--palm);color:#fff}
+:lang(ar),:lang(ps){font-family:"IBM Plex Sans Arabic",sans-serif}
+:lang(ur){font-family:"Noto Nastaliq Urdu","IBM Plex Sans Arabic",serif;line-height:2.1}
+:lang(ml){font-family:"Noto Sans Malayalam",sans-serif}:lang(bn){font-family:"Noto Sans Bengali",sans-serif}:lang(hi){font-family:"Noto Sans Devanagari",sans-serif}
+pre{direction:ltr;text-align:left}
 </style>
 </head>
 <body>
 <main>
-  <h1>Listen to a WAHA voice note and tell us what it says</h1>
-  <p class="lead">WAHA sends farm workers in Liwa a short voice note in their own language when satellite images show their palms getting weaker. We want to know if the message is clear. It takes about 3 minutes. At the end you get a short message to send back to the team. It never includes your name.</p>
+  <p class="small muted" data-t="pick" style="margin:0">Choose your language</p>
+  <div class="pick" id="pick" role="group" aria-label="Language"></div>
+  <h1 data-t="title">Listen to a WAHA voice note and tell us what it says</h1>
+  <p class="lead" data-t="lead">WAHA sends farm workers in Liwa a short voice note in their own language when satellite images show their palms getting weaker. We want to know if the message is clear. It takes about 3 minutes. At the end you get a short message to send back to the team. It never includes your name.</p>
 
   <div class="card step">
-    <h2><i>1</i>Your consent</h2>
-    <p>We are taking part in the Tatweer Hackathon and building WAHA for the farms of Al Dhafra. We would like you to listen to a voice note and answer a few questions. Your answers are saved without your name. You can stop at any time.</p>
-    <p dir="rtl" lang="ar" style="font-family:'IBM Plex Sans Arabic',sans-serif">نحن مشاركون في هاكاثون تطوير ونبني «واحة» لمزارع الظفرة. نود أن تستمع إلى رسالة صوتية وتجيب عن بعض الأسئلة. تُحفظ إجاباتك بدون اسمك، ويمكنك التوقف في أي وقت.</p>
-    <div class="opts"><label><input type="checkbox" id="consent"> I agree to take part</label></div>
+    <h2><i>1</i><span data-t="consent_h">Your consent</span></h2>
+    <p data-t="consent_p">We are taking part in the Tatweer Hackathon and building WAHA for the farms of Al Dhafra. We would like you to listen to a voice note and answer a few questions. Your answers are saved without your name. You can stop at any time.</p>
+    <p dir="rtl" lang="ar" id="consentAr" style="font-family:'IBM Plex Sans Arabic',sans-serif">نحن مشاركون في هاكاثون تطوير ونبني «واحة» لمزارع الظفرة. نود أن تستمع إلى رسالة صوتية وتجيب عن بعض الأسئلة. تُحفظ إجاباتك بدون اسمك، ويمكنك التوقف في أي وقت.</p>
+    <div class="opts"><label><input type="checkbox" id="consent"> <span data-t="agree">I agree to take part</span></label></div>
   </div>
 
   <div id="rest" hidden>
     <div class="card step">
-      <h2><i>2</i>About you</h2>
-      <label class="q">Which describes you best?</label>
+      <h2><i>2</i><span data-t="about_h">About you</span></h2>
+      <label class="q" data-t="role_q">Which describes you best?</label>
       <div class="opts" id="role"></div>
-      <label class="q" for="lang">Which language do you speak best?</label>
+      <label class="q" for="lang" data-t="lang_q">Which language do you speak best?</label>
       <select id="lang"></select>
-      <label class="q">Is it your first language?</label>
+      <label class="q" data-t="first_q">Is it your first language?</label>
       <div class="opts scale" id="first"></div>
     </div>
 
     <div class="card step">
-      <h2><i>3</i>Listen once, like a real message</h2>
-      <p>Imagine you work on a date farm in Liwa and this arrives on WhatsApp. Listen to the end. Try not to replay it.</p>
+      <h2><i>3</i><span data-t="listen_h">Listen once, like a real message</span></h2>
+      <p data-t="listen_p">Imagine you work on a date farm in Liwa and this arrives on WhatsApp. Listen to the end. Try not to replay it.</p>
       <audio id="au" controls preload="none"></audio>
       <p class="small muted" id="heard">Not played yet.</p>
     </div>
 
     <div class="card step">
-      <h2><i>4</i>What did it ask you to do?</h2>
-      <label class="q">Tick everything the voice note asked you to do today.</label>
+      <h2><i>4</i><span data-t="ask_h">What did it ask you to do?</span></h2>
+      <label class="q" data-t="acts_q">Tick everything the voice note asked you to do today.</label>
       <div class="opts" id="acts"></div>
-      <label class="q">What did it say about water?</label>
+      <label class="q" data-t="water_q">What did it say about water?</label>
       <div class="opts" id="water"></div>
-      <label class="q">How well did you understand it? (1 = not at all, 5 = completely)</label>
+      <label class="q" data-t="und_q">How well did you understand it? (1 = not at all, 5 = completely)</label>
       <div class="opts scale" id="und"></div>
-      <label class="q">Did the voice and words sound natural? (1 = very strange, 5 = like a person from home)</label>
+      <label class="q" data-t="nat_q">Did the voice and words sound natural? (1 = very strange, 5 = like a person from home)</label>
       <div class="opts scale" id="nat"></div>
-      <label class="q" for="words">Any wrong or strange words?</label>
+      <label class="q" for="words" data-t="words_q">Any wrong or strange words?</label>
       <input type="text" id="words" maxlength="160">
-      <label class="q">If you worked on this farm, would you do these things today?</label>
+      <label class="q" data-t="act_q">If you worked on this farm, would you do these things today?</label>
       <div class="opts scale" id="act"></div>
-      <label class="q" for="say">Anything else? (optional)</label>
+      <label class="q" for="say" data-t="say_q">Anything else? (optional)</label>
       <input type="text" id="say" maxlength="160">
     </div>
 
     <div class="card step">
-      <h2><i>5</i>Send it to the team</h2>
-      <button class="btn" id="make" type="button" style="width:100%">Make my result</button>
+      <h2><i>5</i><span data-t="send_h">Send it to the team</span></h2>
+      <button class="btn" id="make" type="button" style="width:100%" data-t="make">Make my result</button>
       <div id="out" hidden>
         <pre id="txt"></pre>
         <div class="row">
-          <a class="btn" id="wa" target="_blank" rel="noopener">Send on WhatsApp</a>
-          <a class="btn" id="mail">Send by email</a>
-          <button class="btn" id="copy" type="button">Copy</button>
+          <a class="btn" id="wa" target="_blank" rel="noopener" data-t="wa">Send on WhatsApp</a>
+          <a class="btn" id="mail" data-t="mail">Send by email</a>
+          <button class="btn" id="copy" type="button" data-t="copy">Copy</button>
         </div>
-        <p class="small muted">Send it to the person who shared this page with you.</p>
+        <p class="small muted" data-t="hint">Send it to the person who shared this page with you.</p>
       </div>
     </div>
   </div>
@@ -94,35 +103,56 @@ pre{white-space:pre-wrap;background:var(--paper);border:1px solid var(--line);bo
 {
   const $ = s => document.querySelector(s), Wh = window.WAHA;
   Wh.shell();
-  const radios = (id, name, opts) => { $(id).innerHTML = opts.map(o => `<label><input type="radio" name="${name}" value="${o}"> ${o}</label>`).join(""); };
-  radios("#role", "role", ["I work on a farm", "I own or manage a farm", "I speak the language but don't work on a farm"]);
-  radios("#first", "first", ["Yes", "No"]);
+  // answers always go to the team in English; only the labels change language
+  const radios = (id, name, opts, key) => { $(id).innerHTML = opts.map((o, k) => `<label><input type="radio" name="${name}" value="${o}"> <span${key ? ` data-r="${key === 1 ? o.toLowerCase() : key + ":" + k}"` : ""}>${o}</span></label>`).join(""); };
+  radios("#role", "role", ["I work on a farm", "I own or manage a farm", "I speak the language but don't work on a farm"], "role");
+  radios("#first", "first", ["Yes", "No"], 1);
   radios("#und", "und", ["1", "2", "3", "4", "5"]);
   radios("#nat", "nat", ["1", "2", "3", "4", "5"]);
-  radios("#act", "act", ["Yes", "Maybe", "No"]);
-  radios("#water", "water", ["Give more water", "Do not add water before checking", "It did not mention water", "I don't remember"]);
+  radios("#act", "act", ["Yes", "Maybe", "No"], 1);
+  radios("#water", "water", ["Give more water", "Do not add water before checking", "It did not mention water", "I don't remember"], "water");
   // three things the message asks for, mixed with three it does not
   const ACTS = [
     ["Check that every dripper gives water", true], ["Add more water straight away", false],
     ["Look for white salt on the soil", true], ["Cut down the weak palms", false],
     ["Send a photo to the farm owner", true], ["Do nothing and wait for next month", false]
   ];
-  $("#acts").innerHTML = ACTS.map((a, k) => `<label><input type="checkbox" value="${k}"> ${a[0]}</label>`).join("");
+  $("#acts").innerHTML = ACTS.map((a, k) => `<label><input type="checkbox" value="${k}"> <span data-r="acts:${k}">${a[0]}</span></label>`).join("");
+
+  let UI = null, L = "en", heard = ["not_played"];
+  const tr = (k, n) => { const d = (UI && UI[L]) || {}, e = (UI && UI.en) || {}; return String(d[k] ?? e[k] ?? k).replace("{n}", n); };
+  const showHeard = () => { $("#heard").innerHTML = heard[0] === "heard" ? `<span class="ok">${Wh.esc(tr("heard"))}</span>` : Wh.esc(tr(heard[0], heard[1])); };
+  const applyUI = () => {
+    const rtl = ["ar", "ur", "ps"].includes(L);
+    document.querySelector("main").lang = L; document.querySelector("main").dir = rtl ? "rtl" : "ltr";
+    document.querySelectorAll("[data-t]").forEach(el => { el.textContent = tr(el.dataset.t); });
+    document.querySelectorAll("[data-r]").forEach(el => { const [k, i] = el.dataset.r.split(":"); const v = (UI[L] || UI.en)[k]; el.textContent = i === undefined ? v : v[+i]; });
+    $("#consentAr").hidden = L !== "en";
+    document.querySelectorAll("#pick button").forEach(b => b.setAttribute("aria-pressed", b.dataset.l === L));
+    showHeard();
+  };
   const val = n => { const e = document.querySelector(`input[name="${n}"]:checked`); return e ? e.value : "-"; };
   const code = "T-" + Math.random().toString(36).slice(2, 6).toUpperCase(); // a fresh code for every test, even on a shared phone
 
   $("#consent").addEventListener("change", e => { $("#rest").hidden = !e.target.checked; });
   let plays = 0, ended = false, reach = 0;
-  fetch("data/messages.json").then(r => r.json()).then(m => {
-    $("#lang").innerHTML = Object.entries(m.voices).map(([k, v]) => `<option value="${k}">${Wh.esc(v[1])}</option>`).join("");
-    const setSrc = () => { $("#au").src = `data/voice/alert_${$("#lang").value}.mp3`; plays = 0; ended = false; reach = 0; last = 0; $("#heard").textContent = "Not played yet."; };
-    $("#lang").addEventListener("change", setSrc); setSrc();
+  Promise.all([fetch("data/messages.json").then(r => r.json()), fetch("data/test_ui.json").then(r => r.json())]).then(([m, ui]) => {
+    UI = ui;
+    const opts = Object.entries(m.voices).map(([k, v]) => [k, v[1]]);
+    $("#lang").innerHTML = opts.map(([k, n]) => `<option value="${k}" lang="${k}">${Wh.esc(n)}</option>`).join("");
+    $("#pick").innerHTML = opts.map(([k, n]) => `<button type="button" data-l="${k}" lang="${k}">${Wh.esc(n)}</button>`).join("");
+    const setSrc = () => { $("#au").src = `data/voice/alert_${$("#lang").value}.mp3`; plays = 0; ended = false; reach = 0; last = 0; heard = ["not_played"]; showHeard(); };
+    const setLang = k => { L = UI[k] ? k : "en"; if ($("#lang").value !== k) { $("#lang").value = k; setSrc(); } applyUI(); };
+    $("#pick").addEventListener("click", e => { const b = e.target.closest("button"); if (b) setLang(b.dataset.l); });
+    $("#lang").addEventListener("change", () => { setSrc(); setLang($("#lang").value); });
+    const start = (navigator.language || "en").slice(0, 2);
+    $("#lang").value = UI[start] ? start : "en"; setSrc(); setLang($("#lang").value);
   });
-  $("#au").addEventListener("play", () => { plays++; $("#heard").textContent = plays > 1 ? `Played ${plays} times.` : "Playing…"; });
+  $("#au").addEventListener("play", () => { plays++; heard = plays > 1 ? ["played", plays] : ["playing"]; showHeard(); });
   let last = 0; // count seconds actually played, so skipping ahead does not count as listening
   $("#au").addEventListener("seeking", e => { last = e.target.currentTime; });
   $("#au").addEventListener("timeupdate", e => { const a = e.target, d = a.currentTime - last; if (d > 0 && d < 1.5 && a.duration) reach = Math.min(1, reach + d / a.duration); last = a.currentTime; });
-  $("#au").addEventListener("ended", () => { ended = true; $("#heard").innerHTML = `<span class="ok">Heard to the end.</span>`; });
+  $("#au").addEventListener("ended", () => { ended = true; heard = ["heard"]; showHeard(); });
 
   $("#make").onclick = () => {
     const picked = [...document.querySelectorAll("#acts input:checked")].map(e => +e.value);
@@ -144,7 +174,7 @@ pre{white-space:pre-wrap;background:var(--paper);border:1px solid var(--line);bo
     $("#mail").href = "mailto:?subject=" + encodeURIComponent("WAHA test result " + code) + "&body=" + encodeURIComponent(t);
     $("#out").scrollIntoView({ behavior: "smooth" });
   };
-  $("#copy").onclick = async () => { try { await navigator.clipboard.writeText($("#txt").textContent); $("#copy").textContent = "Copied"; } catch (e) { $("#copy").textContent = "Select the text to copy"; } };
+  $("#copy").onclick = async () => { try { await navigator.clipboard.writeText($("#txt").textContent); $("#copy").textContent = tr("copied"); } catch (e) { $("#copy").textContent = tr("selcopy"); } };
 }
 </script>
 </body>
