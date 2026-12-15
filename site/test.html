@@ -106,7 +106,7 @@ pre{white-space:pre-wrap;background:var(--paper);border:1px solid var(--line);bo
   ];
   $("#acts").innerHTML = ACTS.map((a, k) => `<label><input type="checkbox" value="${k}"> ${a[0]}</label>`).join("");
   const val = n => { const e = document.querySelector(`input[name="${n}"]:checked`); return e ? e.value : "-"; };
-  const code = (() => { const r = () => Math.random().toString(36).slice(2, 6).toUpperCase(); try { let c = localStorage.getItem("waha.tester"); if (!c) { c = "T-" + r(); localStorage.setItem("waha.tester", c); } return c; } catch (e) { return "T-" + r(); } })();
+  const code = "T-" + Math.random().toString(36).slice(2, 6).toUpperCase(); // a fresh code for every test, even on a shared phone
 
   $("#consent").addEventListener("change", e => { $("#rest").hidden = !e.target.checked; });
   let plays = 0, ended = false;
