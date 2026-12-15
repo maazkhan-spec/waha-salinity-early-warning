@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <link rel="stylesheet" href="assets/base.css" />
+    <style>
+      .cards { position: absolute; left: 0; top: 0; width: 760px; display: flex; flex-direction: column; gap: 22px; }
+      .tc { display: flex; align-items: center; gap: 26px; padding: 22px 28px; border-radius: 20px; background: var(--panel2); border: 2px solid var(--line); }
+      .tc .lg { flex: 0 0 190px; font-size: 44px; font-weight: 700; }
+      .tc .ticks { display: flex; gap: 12px; }
+      .tc .ticks i { width: 52px; height: 52px; border-radius: 50%; background: var(--palm); display: grid; place-items: center; font-style: normal; font-size: 32px; font-weight: 700; color: #fff; }
+      .tc .sc { margin-left: auto; font-family: var(--mono); font-size: 30px; color: var(--mute); text-align: right; line-height: 1.25; }
+      .tc .sc b { color: var(--ink); font-size: 40px; }
+      .cap { margin-top: 6px; font-size: 32px; color: var(--mute); }
+      .right { position: absolute; left: 860px; top: 0; width: 740px; }
+      .right h3 { font-size: 46px; font-weight: 700; line-height: 1.1; letter-spacing: -0.02em; }
+      .right h3 em { font-style: normal; color: var(--amber); }
+      .bar { position: relative; margin-top: 90px; height: 64px; border-radius: 14px; background: var(--panel2); border: 2px solid var(--line); }
+      .seg { position: absolute; top: 0; bottom: 0; display: grid; place-items: center; font-size: 28px; font-weight: 600; white-space: nowrap; }
+      .w { position: absolute; top: -8px; bottom: -8px; width: 26px; border-radius: 8px; }
+      #wEnd { background: var(--red); } #wNew { background: var(--palm); }
+      .lab { position: absolute; font-size: 30px; font-weight: 600; white-space: nowrap; }
+      #lEnd { color: var(--red); top: 150px; right: 0; text-align: right; }
+      #lNew { color: var(--palm); top: -56px; }
+      .ax { display: flex; justify-content: space-between; margin-top: 16px; font-family: var(--mono); font-size: 28px; color: var(--mute); }
+      .stop { margin-top: 120px; font-size: 36px; font-weight: 600; }
+      .stop b { color: var(--amber); }
+      .tc, .cap, .right, #wNew, #lNew, #stop, #lEnd { visibility: hidden; opacity: 0; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="14.83" data-fps="30" data-width="1920" data-height="1080">
+      <div class="stage clip" id="stage" data-start="0" data-duration="14.83" data-track-index="0">
+        <div class="glow"></div>
+        <div class="grid"></div>
+        <div class="topbar"><svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="var(--palm-deep)"/><path d="M16 27V14" stroke="var(--ink)" stroke-width="2.4" stroke-linecap="round"/><path d="M16 14c-3-4-7-4-10-2 4-.5 7 .5 10 2zm0 0c3-4 7-4 10-2-4-.5-7 .5-10 2zm0 0c-1-4-4-7-8-7 3 1.5 6 4 8 7zm0 0c1-4 4-7 8-7-3 1.5-6 4-8 7z" fill="var(--ink)"/><circle cx="25" cy="7" r="2.5" fill="var(--amber)"/></svg><div class="eyebrow">Real people · online tests · consent, no names</div><div class="rule"></div></div>
+        <div class="safe">
+          <div class="cards">
+            <div class="tc"><div class="lg">English</div><div class="ticks"><i>✓</i><i>✓</i><i>✓</i></div><div class="sc">clear<br/><b>5/5</b></div></div>
+            <div class="tc"><div class="lg" style="font-family: var(--arabic)">العربية</div><div class="ticks"><i>✓</i><i>✓</i><i>✓</i></div><div class="sc">clear<br/><b>5/5</b></div></div>
+            <div class="tc"><div class="lg">বাংলা</div><div class="ticks"><i>✓</i><i>✓</i><i>✓</i></div><div class="sc">clear<br/><b>5/5</b></div></div>
+            <div class="cap" id="cap">✓ drippers · white salt · photo to the owner</div>
+          </div>
+          <div class="right" id="right">
+            <h3>The water warning came <em>last</em>.</h3>
+            <div class="bar" id="bar">
+              <div class="lab" id="lNew">now said first, too</div>
+              <div class="seg" style="left: 2%; width: 44%">what the satellite saw</div>
+              <div class="seg" style="left: 52%; width: 40%">three actions</div>
+              <div class="w" id="wNew" style="left: 47%"></div>
+              <div class="w" id="wEnd" style="left: 93%"></div>
+              <div class="lab" id="lEnd">“no extra water before you check”</div>
+            </div>
+            <div class="ax"><span>start</span><span>the voice note</span><span>end</span></div>
+            <div class="stop" id="stop"><b>2 of 3</b> stopped listening before the end.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <script>
+      window.__timelines = window.__timelines || {};
+      const tl = gsap.timeline({ paused: true });
+      // "Then we asked real people. Three testers, each in their first language,"
+      tl.fromTo(".tc", { autoAlpha: 0, x: -40 }, { autoAlpha: 1, x: 0, duration: 0.5, ease: "power3.out", stagger: 0.35 }, 0.4);
+      // "heard the voice note and named all three actions."
+      tl.fromTo(".ticks i", { scale: 0 }, { scale: 1, duration: 0.3, ease: "back.out(2.6)", stagger: 0.12 }, 5.3);
+      tl.fromTo("#cap", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.5, ease: "sine.out" }, 6.6);
+      // "Two stopped before the end, where the water warning was,"
+      tl.fromTo("#right", { autoAlpha: 0, y: 30 }, { autoAlpha: 1, y: 0, duration: 0.5, ease: "power3.out" }, 8.6);
+      tl.fromTo("#stop", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.4, ease: "sine.out" }, 9.0);
+      tl.fromTo("#lEnd", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.4, ease: "sine.out" }, 10.3);
+      tl.fromTo("#wEnd", { scale: 1 }, { scale: 1.4, duration: 0.25, yoyo: true, repeat: 3, ease: "power1.inOut" }, 10.3);
+      // "so now it comes first as well."
+      tl.fromTo("#wNew", { autoAlpha: 0, x: 300 }, { autoAlpha: 1, x: 0, duration: 0.7, ease: "power3.out" }, 11.8);
+      tl.fromTo("#lNew", { autoAlpha: 0, y: 10 }, { autoAlpha: 1, y: 0, duration: 0.4, ease: "power3.out" }, 12.3);
+      window.__timelines["main"] = tl;
+      tl.seek(0);
+    </script>
+  </body>
+</html>

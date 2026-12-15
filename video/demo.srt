@@ -139,25 +139,29 @@ Today, two hundred and fifty-six blocks are on alert.
 Extension officers get them as a ranked visit-first list, with directions.
 
 36
-00:02:25,560 --> 00:02:27,698
-Next comes the ground truth.
+00:02:25,560 --> 00:02:30,671
+Then we asked real people. Three testers, each in their first language,
 
 37
-00:02:27,698 --> 00:02:33,044
-This week we visit flagged and healthy farms blind, measure soil salt,
+00:02:30,671 --> 00:02:34,199
+heard the voice note and named all three actions.
 
 38
-00:02:33,044 --> 00:02:35,870
-and test the voice note with workers.
+00:02:34,199 --> 00:02:38,230
+Two stopped before the end, where the water warning was,
 
 39
-00:02:35,870 --> 00:02:39,374
-Free data, a laptop and a static website.
+00:02:38,230 --> 00:02:40,390
+so now it comes first as well.
 
 40
-00:02:39,374 --> 00:02:44,415
-WAHA can watch every farm in Al Dhafra, for almost nothing,
+00:02:40,390 --> 00:02:43,894
+Free data, a laptop and a static website.
 
 41
-00:02:44,415 --> 00:02:46,210
+00:02:43,894 --> 00:02:48,935
+WAHA can watch every farm in Al Dhafra, for almost nothing,
+
+42
+00:02:48,935 --> 00:02:50,730
 starting this season.
