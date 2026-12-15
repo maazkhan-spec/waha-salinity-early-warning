@@ -60,6 +60,8 @@ pre{white-space:pre-wrap;background:var(--paper);border:1px solid var(--line);bo
       <h2><i>4</i>What did it ask you to do?</h2>
       <label class="q">Tick everything the voice note asked you to do today.</label>
       <div class="opts" id="acts"></div>
+      <label class="q">What did it say about water?</label>
+      <div class="opts" id="water"></div>
       <label class="q">How well did you understand it? (1 = not at all, 5 = completely)</label>
       <div class="opts scale" id="und"></div>
       <label class="q">Did the voice and words sound natural? (1 = very strange, 5 = like a person from home)</label>
@@ -98,6 +100,7 @@ pre{white-space:pre-wrap;background:var(--paper);border:1px solid var(--line);bo
   radios("#und", "und", ["1", "2", "3", "4", "5"]);
   radios("#nat", "nat", ["1", "2", "3", "4", "5"]);
   radios("#act", "act", ["Yes", "Maybe", "No"]);
+  radios("#water", "water", ["Give more water", "Do not add water before checking", "It did not mention water", "I don't remember"]);
   // three things the message asks for, mixed with three it does not
   const ACTS = [
     ["Check that every dripper gives water", true], ["Add more water straight away", false],
@@ -109,13 +112,16 @@ pre{white-space:pre-wrap;background:var(--paper);border:1px solid var(--line);bo
   const code = "T-" + Math.random().toString(36).slice(2, 6).toUpperCase(); // a fresh code for every test, even on a shared phone
 
   $("#consent").addEventListener("change", e => { $("#rest").hidden = !e.target.checked; });
-  let plays = 0, ended = false;
+  let plays = 0, ended = false, reach = 0;
   fetch("data/messages.json").then(r => r.json()).then(m => {
     $("#lang").innerHTML = Object.entries(m.voices).map(([k, v]) => `<option value="${k}">${Wh.esc(v[1])}</option>`).join("");
-    const setSrc = () => { $("#au").src = `data/voice/alert_${$("#lang").value}.mp3`; plays = 0; ended = false; $("#heard").textContent = "Not played yet."; };
+    const setSrc = () => { $("#au").src = `data/voice/alert_${$("#lang").value}.mp3`; plays = 0; ended = false; reach = 0; last = 0; $("#heard").textContent = "Not played yet."; };
     $("#lang").addEventListener("change", setSrc); setSrc();
   });
   $("#au").addEventListener("play", () => { plays++; $("#heard").textContent = plays > 1 ? `Played ${plays} times.` : "Playing…"; });
+  let last = 0; // count seconds actually played, so skipping ahead does not count as listening
+  $("#au").addEventListener("seeking", e => { last = e.target.currentTime; });
+  $("#au").addEventListener("timeupdate", e => { const a = e.target, d = a.currentTime - last; if (d > 0 && d < 1.5 && a.duration) reach = Math.min(1, reach + d / a.duration); last = a.currentTime; });
   $("#au").addEventListener("ended", () => { ended = true; $("#heard").innerHTML = `<span class="ok">Heard to the end.</span>`; });
 
   $("#make").onclick = () => {
@@ -126,8 +132,9 @@ pre{white-space:pre-wrap;background:var(--paper);border:1px solid var(--line);bo
       "WAHA voice-note test result",
       `Tester: ${code} · ${day} · consent: yes`,
       `Role: ${val("role")} · language: ${$("#lang").value} · first language: ${val("first")}`,
-      `Heard to the end: ${ended ? "yes" : "no"} · plays: ${plays}`,
+      `Heard to the end: ${ended ? "yes" : "no"} · listened to ${Math.round(reach * 100)}% · plays: ${plays}`,
       `Actions recalled: ${right} of 3 right, ${wrong} wrong (${picked.map(k => ACTS[k][0]).join("; ") || "none"})`,
+      `Water: ${val("water")}`,
       `Understood (1-5): ${val("und")} · natural (1-5): ${val("nat")} · would act today: ${val("act")}`,
       `Strange words: ${$("#words").value.trim() || "-"}`,
       `Other: ${$("#say").value.trim() || "-"}`
