@@ -45,7 +45,7 @@ SUMMARY = {
 }
 
 
-def test_page(browser, leaflet, series="pending", hold_summary=None):
+def test_page(browser, leaflet, series="pending", hold_summary=None, map_available=True):
     page = browser.new_page(viewport={"width": 1100, "height": 800}, reduced_motion="reduce")
     errors, requests = [], []
     page.on("pageerror", lambda error: errors.append(str(error)))
@@ -54,8 +54,12 @@ def test_page(browser, leaflet, series="pending", hold_summary=None):
         url = route.request.url
         path = urlparse(url).path
         if url == LEAFLET_URL:
+            if not map_available:
+                return route.abort()
             return route.fulfill(body=leaflet[0], content_type="application/javascript")
         if url == CSS:
+            if not map_available:
+                return route.abort()
             return route.fulfill(body=leaflet[1], content_type="text/css")
         if not url.startswith(BASE + "/"):
             return route.abort()
@@ -183,7 +187,7 @@ def test_retry_and_shortcut(browser, leaflet, series):
         page.goto(BASE + "/index.html")
         shortcut = page.get_by_role("button", name="Show a farm that died")
         shortcut.press("Enter")
-        expect(page.get_by_role("status")).to_contain_text("Choose a farm again to retry")
+        expect(page.locator("#farmStatus")).to_contain_text("Choose a farm again to retry")
         expect(shortcut).to_be_focused()
         shortcut.press("Space")
         target = heading(page, 103)
@@ -191,6 +195,52 @@ def test_retry_and_shortcut(browser, leaflet, series):
         page.keyboard.press("Tab")
         expect(page.get_by_role("link", name="Send this card on WhatsApp")).to_be_focused()
         assert len(requests) == 2 and not errors, errors
+    finally:
+        page.close()
+
+
+def test_read_only_fallback_without_leaflet(browser, leaflet):
+    page, requests, errors = test_page(browser, leaflet, series="ready", map_available=False)
+    try:
+        page.set_viewport_size({"width": 390, "height": 844})
+        # Keep map-only deep-link parameters present as well as a valid block.
+        page.goto(BASE + "/index.html?view=veg&c=23.05,53.85,12#b103")
+        expect(page.locator("#mapStatus")).to_have_role("status")
+        expect(page.locator("#mapStatus")).to_contain_text("Interactive map unavailable")
+        expect(page.locator("#map")).to_be_hidden()
+        expect(page.locator("#mapControls")).to_be_hidden()
+        expect(page.get_by_role("button", name="Play time-lapse")).to_have_count(0)
+        expect(page.locator("#kpis")).to_contain_text("farm blocks watched")
+        expect(page.locator("#vt tbody tr")).to_have_count(2)
+        expect(heading(page, 103)).not_to_be_focused()
+        expect(page.locator("#vt tbody a").first).to_have_attribute("target", "_blank")
+        page.locator('#vt button[data-id="101"]').press("Enter")
+        expect(heading(page, 101)).to_be_focused()
+        page.keyboard.press("Tab")
+        expect(page.locator('#tabs button[data-l="ur"]')).to_be_focused()
+        with page.expect_download() as pending:
+            page.get_by_role("button", name="Download all as CSV").press("Enter")
+        assert pending.value.suggested_filename == "waha_visit_first_latest.csv"
+
+        page.evaluate("""() => {
+            window.scrollTargets = [];
+            const scroll = Element.prototype.scrollIntoView;
+            Element.prototype.scrollIntoView = function(...args) {
+                window.scrollTargets.push(this.id);
+                return scroll.apply(this, args);
+            };
+        }""")
+        page.locator('#vt button[data-id="102"]').click()
+        expect(heading(page, 102)).not_to_be_focused()
+        targets = page.evaluate("window.scrollTargets")
+        assert "panel" in targets and "map" not in targets
+        assert len(requests) == 1
+
+        page.goto(BASE + "/index.html?view=change&c=23.05,53.85,12#b103")
+        expect(page.locator("#mapStatus")).to_contain_text("Interactive map unavailable")
+        expect(heading(page, 103)).not_to_be_focused()
+        expect(page.locator("#vt tbody tr")).to_have_count(2)
+        assert not errors, errors
     finally:
         page.close()
 
@@ -207,6 +257,7 @@ if __name__ == "__main__":
             for series in ("failure", "incomplete"):
                 test_retry_and_shortcut(browser, leaflet, series)
             test_player_waits(browser, leaflet)
+            test_read_only_fallback_without_leaflet(browser, leaflet)
         finally:
             browser.close()
-    print("PASS: Enter/Space focus and next Tab, no boot/map/pointer/stale focus shift, single series load and retry, and synchronized play/pause.")
+    print("PASS: Enter/Space focus and next Tab, no boot/map/pointer/stale focus shift, single series load and retry, synchronized play/pause, and read-only dashboard under Leaflet outage.")

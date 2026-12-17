@@ -29,6 +29,7 @@
 audio{width:100%;margin-top:6px}
 .leaflet-container{font:inherit}
 .hint{font-size:14px;color:var(--mute)}
+#mapStatus:empty{margin:0}
 @media(max-width:980px){.stage{grid-template-columns:minmax(0,1fr)}.intro{grid-template-columns:minmax(0,1fr)}#map{height:58vh;min-height:360px}}
 @media print{.top,footer,.intro,.stage,#csv,#prt{display:none!important}#visit{border:0}body{background:#fff;color:#000}}
 </style>
@@ -46,15 +47,18 @@ audio{width:100%;margin-top:6px}
   <div class="stage">
     <div>
       <div id="map" aria-label="Satellite map of Liwa farm blocks"></div>
-      <div class="ctl">
-        <button class="btn" id="play" type="button" aria-label="Play time-lapse" disabled>▶ Play</button>
-        <input type="range" id="yr" min="2017" max="2026" step="1" value="2026" aria-label="Year">
-        <b id="yrl">2026</b>
-      </div>
-      <div class="row" style="margin-top:8px">
-        <button class="btn" id="tBlocks" type="button" aria-pressed="true">Farm blocks</button>
-        <button class="btn" id="tVeg" type="button" aria-pressed="false">Green cover by year</button>
-        <button class="btn" id="tChange" type="button" aria-pressed="false">Change 2017–18 → now</button>
+      <p class="hint" id="mapStatus" role="status"></p>
+      <div id="mapControls">
+        <div class="ctl">
+          <button class="btn" id="play" type="button" aria-label="Play time-lapse" disabled>▶ Play</button>
+          <input type="range" id="yr" min="2017" max="2026" step="1" value="2026" aria-label="Year">
+          <b id="yrl">2026</b>
+        </div>
+        <div class="row" style="margin-top:8px">
+          <button class="btn" id="tBlocks" type="button" aria-pressed="true">Farm blocks</button>
+          <button class="btn" id="tVeg" type="button" aria-pressed="false">Green cover by year</button>
+          <button class="btn" id="tChange" type="button" aria-pressed="false">Change 2017–18 → now</button>
+        </div>
       </div>
       <div class="legend" id="legend" style="margin-top:10px"></div>
     </div>
@@ -63,7 +67,7 @@ audio{width:100%;margin-top:6px}
         <div id="farmStatus" class="small muted" role="status"></div>
         <div id="farmDetails">
           <h3>Pick a farm</h3>
-          <p class="muted">Click your farm on the map (WAHA finds the nearest block), or let WAHA show you one that is on alert today.</p>
+          <p class="muted" id="pickHint">Click your farm on the map (WAHA finds the nearest block), or let WAHA show you one that is on alert today.</p>
           <div class="row"><button class="btn go" id="pickAlert" type="button" aria-controls="farmDetails">Show a farm on alert</button><button class="btn" id="pickCol" type="button" aria-controls="farmDetails">Show a farm that died</button></div>
         </div>
       </div>
@@ -88,10 +92,20 @@ audio{width:100%;margin-top:6px}
   const Wh = window.WAHA, $ = s => document.querySelector(s);
   Wh.shell();
   const AOI = [[22.92, 53.30], [23.22, 54.32]];
-  const map = L.map("map", { preferCanvas: true, zoomControl: true, attributionControl: true }).fitBounds(AOI);
-  L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", {
-    maxZoom: 18, attribution: "Imagery © Esri, Maxar, Earthstar Geographics · Analysis: Copernicus Sentinel-2 (2017–2026)"
-  }).addTo(map);
+  // The visit list and records use same-origin project data, not the map library.
+  const map = typeof window.L?.map === "function"
+    ? L.map("map", { preferCanvas: true, zoomControl: true, attributionControl: true }).fitBounds(AOI)
+    : null;
+  if (map) {
+    L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", {
+      maxZoom: 18, attribution: "Imagery © Esri, Maxar, Earthstar Geographics · Analysis: Copernicus Sentinel-2 (2017–2026)"
+    }).addTo(map);
+  } else {
+    $("#map").hidden = true;
+    $("#mapControls").hidden = true;
+    $("#mapStatus").textContent = "Interactive map unavailable. Use the visit-first list or sample farm buttons if project data is available.";
+    $("#pickHint").textContent = "Choose a sample farm here, or use the visit-first list below.";
+  }
   let gj = null, blocks = null, series = null, summary = null, veg = null, change = null, years = [];
   let seriesLoad = null, selectionRequest = 0;
   const layers = { blocks: true, veg: false, change: false };
@@ -119,10 +133,12 @@ audio{width:100%;margin-top:6px}
   }
   function setYear(y) {
     $("#yr").value = y; $("#yrl").textContent = y;
+    if (!map) return;
     if (veg) map.removeLayer(veg);
     if (layers.veg && years.includes(+y)) veg = L.imageOverlay(`data/img/veg_${y}.png`, AOI, { opacity: 1, interactive: false }).addTo(map);
   }
   function toggle(k) {
+    if (!map) return;
     layers[k] = !layers[k];
     if (k === "veg" && layers.veg) layers.change = false;
     if (k === "change" && layers.change) layers.veg = false;
@@ -146,7 +162,7 @@ audio{width:100%;margin-top:6px}
   }
   $("#play").onclick = () => {
     if (timer !== null) { clearInterval(timer); timer = null; setPlayLabel(false); return; }
-    if (years.length < 2) return;
+    if (!map || years.length < 2) return;
     if (!layers.veg) toggle("veg");
     let index = 0; setYear(years[index]); setPlayLabel(true);
     timer = setInterval(() => { index = (index + 1) % years.length; setYear(years[index]); }, 900);
@@ -219,7 +235,7 @@ audio{width:100%;margin-top:6px}
     for (const f of gj.features) { const p = f.properties, d = ((p.lat - lat) * 111) ** 2 + ((p.lon - lon) * 102.5) ** 2; if (d < bd) { bd = d; best = f; } }
     return bd <= 1 ? best : null;
   }
-  map.on("click", e => {
+  map?.on("click", e => {
     if (!gj) return;
     const f = nearest(e.latlng.lat, e.latlng.lng);
     if (f) select(f); else L.popup().setLatLng(e.latlng).setContent("No farm block from 2017–18 within 1 km of here.").openOn(map);
@@ -240,7 +256,7 @@ audio{width:100%;margin-top:6px}
       const f = gj.features.find(x => x.properties.id === +b.dataset.id);
       if (!f) return;
       select(f, keyboardOrigin(e));
-      if (e.detail !== 0) $("#map").scrollIntoView({ behavior: "smooth", block: "start" });
+      if (e.detail !== 0) $(map ? "#map" : "#panel").scrollIntoView({ behavior: "smooth", block: "start" });
     });
     $("#csv").onclick = () => {
       const cols = ["rank", "block", "ha", "vigour_now", "alert_since", "at_stake_ha", "lat", "lon"];
@@ -256,15 +272,15 @@ audio{width:100%;margin-top:6px}
   Promise.all([Wh.json("data/units.geojson"), Wh.json("data/summary.json")]).then(([g, s]) => {
     gj = g; summary = s;
     years = Array.isArray(s.years) ? [...new Set(s.years.filter(Number.isInteger))].sort((a, b) => a - b) : [];
-    $("#play").disabled = years.length < 2;
+    $("#play").disabled = !map || years.length < 2;
     if (years.length) {
       $("#yr").min = years[0]; $("#yr").max = years[years.length - 1]; setYear(years[years.length - 1]);
     }
-    blocks = L.geoJSON(gj, { style, onEachFeature: (f, l) => l.on("click", e => { L.DomEvent.stopPropagation(e); select(f); }) }).addTo(map);
+    if (map) blocks = L.geoJSON(gj, { style, onEachFeature: (f, l) => l.on("click", e => { L.DomEvent.stopPropagation(e); select(f); }) }).addTo(map);
     kpis(); legend(); visitList();
     const q = new URLSearchParams(location.search), v = q.get("view"), c = (q.get("c") || "").split(",").map(Number);
     if (v === "change" || v === "veg") toggle(v);
-    if (c.length === 3 && c.every(Number.isFinite)) map.setView([c[0], c[1]], c[2]);
+    if (map && c.length === 3 && c.every(Number.isFinite)) map.setView([c[0], c[1]], c[2]);
     const m = location.hash.match(/^#b(\d+)$/);
     if (m) { const f = gj.features.find(x => x.properties.id === +m[1]); if (f) select(f); }
   }).catch(e => { $("#panel").innerHTML = `<p>Could not load data: ${Wh.esc(e.message)}</p>`; });
