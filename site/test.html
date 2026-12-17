@@ -173,8 +173,13 @@ pre{direction:ltr;text-align:left}
     const setLang = k => { L = UI[k] ? k : "en"; if ($("#lang").value !== k) { $("#lang").value = k; setSrc(); } applyUI(); };
     $("#pick").addEventListener("click", e => { const b = e.target.closest("button"); if (b) setLang(b.dataset.l); });
     $("#lang").addEventListener("change", () => { setSrc(); setLang($("#lang").value); });
-    const start = (navigator.language || "en").slice(0, 2);
-    $("#lang").value = UI[start] ? start : "en"; setSrc(); setLang($("#lang").value);
+    // Only allow languages with both a recording and localised questions.
+    // The link contains a language preference, never a participant identifier.
+    const supported = new Set(opts.map(([k]) => k).filter(k => Object.hasOwn(UI, k)));
+    const requested = new URLSearchParams(location.search).get("lang");
+    const locale = (navigator.language || "en").split("-")[0].toLowerCase();
+    const start = [requested, locale, "en"].find(k => supported.has(k));
+    $("#lang").value = start; setSrc(); setLang(start);
   });
   $("#au").addEventListener("play", () => { discardResult(); plays++; heard = plays > 1 ? ["played", plays] : ["playing"]; showHeard(); });
   $("#au").addEventListener("ended", e => {

@@ -56,6 +56,42 @@ class Files(SimpleHTTPRequestHandler):
         self.wfile.write(audio[start:end + 1])
 
 
+def check_language_links(browser, base):
+    english_phone = browser.new_page(locale="en-GB")
+    local_phone = browser.new_page(locale="bn-BD")
+    try:
+        for page in (english_phone, local_phone):
+            page.route("**/*", lambda route: route.continue_() if route.request.url.startswith(base + "/") else route.abort())
+
+        def verify(page, query, language, direction):
+            page.goto(base + "/test.html" + query)
+            page.wait_for_selector("#pick button[aria-pressed=true]")
+            assert page.locator("main").get_attribute("lang") == language
+            assert page.locator("main").get_attribute("dir") == direction
+            assert page.locator("#lang").input_value() == language
+            assert page.locator("#pick button[aria-pressed=true]").get_attribute("data-l") == language
+            assert page.locator("#au").get_attribute("src") == f"data/voice/alert_{language}.mp3"
+            assert not page.locator("#consent").is_checked()
+            assert page.locator("#rest").is_hidden()
+            assert page.locator("#au").evaluate("(a) => a.paused && a.currentTime === 0")
+
+        for language in ("ar", "ur", "hi", "ml", "bn", "ps", "en"):
+            verify(english_phone, f"?lang={language}", language, "rtl" if language in ("ar", "ur", "ps") else "ltr")
+        verify(local_phone, "?lang=xx", "bn", "ltr")
+        verify(local_phone, "", "bn", "ltr")
+        verify(english_phone, "?lang=en-GB", "en", "ltr")
+        verify(english_phone, "?lang=ur", "ur", "rtl")
+        english_phone.locator("#pick button[data-l=hi]").click()
+        assert english_phone.locator("main").get_attribute("lang") == "hi"
+        assert english_phone.locator("#lang").input_value() == "hi"
+        assert english_phone.locator("#au").get_attribute("src") == "data/voice/alert_hi.mp3"
+        assert english_phone.locator("#rest").is_hidden()
+        print("PASS: seven explicit language links, locale/English fallback, manual override, no automatic play or consent.")
+    finally:
+        english_phone.close()
+        local_phone.close()
+
+
 def check(page, base):
     errors = []
     page.on("pageerror", lambda error: errors.append(str(error)))
@@ -133,7 +169,9 @@ if __name__ == "__main__":
         with sync_playwright() as pw:
             browser = pw.chromium.launch(executable_path=os.environ.get("CHROMIUM_BIN"))
             try:
-                check(browser.new_page(locale="en", viewport={"width": 390, "height": 844}), f"http://127.0.0.1:{server.server_port}")
+                base = f"http://127.0.0.1:{server.server_port}"
+                check_language_links(browser, base)
+                check(browser.new_page(locale="en", viewport={"width": 390, "height": 844}), base)
             finally:
                 browser.close()
     finally:
