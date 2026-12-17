@@ -6,11 +6,13 @@ All inputs, stored rows, audio metadata and recipients are synthetic. No browser
 requests go to the live site or to an external service.
 """
 import csv
-from io import StringIO
+from io import BytesIO, StringIO
 import json
 import os
 from pathlib import Path
+import re
 from urllib.parse import urlparse
+import wave
 
 from playwright.sync_api import expect, sync_playwright
 
@@ -30,7 +32,28 @@ LEGACY = json.dumps([
 ], indent=2)
 
 
-def new_page(browser, catalogue=MESSAGES, legacy=LEGACY, stored=None, site=SITE):
+def synthetic_audio():
+    stream = BytesIO()
+    with wave.open(stream, "wb") as audio:
+        audio.setparams((1, 2, 8000, 0, "NONE", "not compressed"))
+        audio.writeframes(b"\0\0" * 8000 * 7)
+    return stream.getvalue()
+
+
+def serve_audio(route, audio):
+    headers = {"accept-ranges": "bytes", "content-type": "audio/wav", "cache-control": "no-store"}
+    match = re.fullmatch(r"bytes=(\d+)-(\d*)", route.request.headers.get("range", ""))
+    if not match:
+        return route.fulfill(status=200, headers=headers, body=audio)
+    start = int(match[1])
+    end = min(int(match[2]), len(audio) - 1) if match[2] else len(audio) - 1
+    if start > end:
+        return route.fulfill(status=416, headers={**headers, "content-range": f"bytes */{len(audio)}"})
+    headers["content-range"] = f"bytes {start}-{end}/{len(audio)}"
+    return route.fulfill(status=206, headers=headers, body=audio[start:end + 1])
+
+
+def new_page(browser, catalogue=MESSAGES, legacy=LEGACY, stored=None, site=SITE, voice_fixture=False):
     page = browser.new_page(locale="en-US", viewport={"width": 420, "height": 860})
     errors, pending = [], []
     page.on("pageerror", lambda error: errors.append(str(error)))
@@ -41,12 +64,25 @@ def new_page(browser, catalogue=MESSAGES, legacy=LEGACY, stored=None, site=SITE)
       Object.defineProperty(navigator, "clipboard", {{value: {{writeText: async value => window.copied.push(value)}}}});
     """
     page.add_init_script(script)
+    audio = synthetic_audio() if voice_fixture else None
+    if voice_fixture:
+        page.add_init_script("""
+            window.previewPlayers = [];
+            const NativeAudio = window.Audio;
+            window.Audio = function (...args) {
+                const media = new NativeAudio(...args);
+                window.previewPlayers.push(media);
+                return media;
+            };
+        """)
 
     def serve(route):
         url = route.request.url
         path = urlparse(url).path
         if not url.startswith(BASE + "/"):
             return route.abort()
+        if audio and path.startswith("/data/voice/"):
+            return serve_audio(route, audio)
         if path == "/data/messages.json":
             if callable(catalogue):
                 return catalogue(route)
@@ -321,6 +357,90 @@ def check_keyboard_result_status(browser):
         page.close()
 
 
+def check_one_voice_at_a_time(browser):
+    page, errors, _ = new_page(browser, voice_fixture=True)
+    try:
+        consent = page.locator("#tc")
+        expect(consent).to_be_enabled()
+        expect(consent).to_have_value("")
+        assert page.locator("#langs audio").evaluate_all("els => els.every(a => a.paused && a.currentTime === 0)")
+        assert page.evaluate("previewPlayers.length") == 0
+
+        def media(lang):
+            return page.locator(f'#langs audio[lang="{lang}"]')
+
+        def at_least(lang, position):
+            page.wait_for_function(
+                "([lang, position]) => document.querySelector('#langs audio[lang=' + lang + ']').currentTime > position",
+                arg=[lang, position],
+            )
+
+        ur, hi = media("ur"), media("hi")
+        ur.press("Space")
+        at_least("ur", .35)
+        hi.press("Space")
+        at_least("hi", .35)
+        ur_position = ur.evaluate("a => a.currentTime")
+        assert ur.evaluate("a => a.paused") and ur_position >= .35
+        assert hi.evaluate("a => a === document.activeElement")
+
+        ur.press("Space")
+        at_least("ur", ur_position + .20)
+        hi_position = hi.evaluate("a => a.currentTime")
+        assert hi.evaluate("a => a.paused") and hi_position >= .35
+        ur.press("Space")  # Manual pause cannot seek or start another player.
+        ur_paused = ur.evaluate("a => a.currentTime")
+        assert ur.evaluate("a => a.paused") and ur_paused >= ur_position
+        assert hi.evaluate("a => a.paused && a.currentTime === " + str(hi_position))
+
+        hi.press("Space")
+        at_least("hi", hi_position + .15)
+        play_demo = page.get_by_role("button", name="Play recovery voice note", exact=True)
+        play_demo.press("Enter")
+        pause_demo = page.get_by_role("button", name="Pause recovery voice note", exact=True)
+        expect(pause_demo).to_be_focused()
+        page.wait_for_function("previewPlayers[0].currentTime > .35")
+        assert hi.evaluate("a => a.paused") and ur.evaluate("a => a.paused")
+        demo_position = page.evaluate("previewPlayers[0].currentTime")
+
+        # The native library also pauses the phone preview, leaving it resumable.
+        hi.press("Space")
+        at_least("hi", hi_position + .25)
+        expect(play_demo).to_be_visible()
+        assert page.evaluate("previewPlayers[0].paused && previewPlayers[0].currentTime >= " + str(demo_position))
+        play_demo.press("Space")
+        page.wait_for_function("t => previewPlayers[0].currentTime > t", arg=demo_position + .15)
+        assert page.evaluate("previewPlayers.length") == 1 and hi.evaluate("a => a.paused")
+        pause_demo.press("Space")
+        expect(play_demo).to_be_focused()
+        assert page.evaluate("previewPlayers[0].paused")
+        recovery_position = page.evaluate("previewPlayers[0].currentTime")
+
+        play_urdu_demo = page.get_by_role("button", name="Play Urdu voice note", exact=True)
+        play_urdu_demo.press("Enter")
+        pause_urdu_demo = page.get_by_role("button", name="Pause Urdu voice note", exact=True)
+        expect(pause_urdu_demo).to_be_visible()
+        page.wait_for_function("previewPlayers[1].currentTime > .25")
+        assert page.evaluate("previewPlayers[0].paused && previewPlayers[0].currentTime === " + str(recovery_position))
+        play_demo.press("Space")
+        page.wait_for_function("t => previewPlayers[0].currentTime > t", arg=recovery_position + .10)
+        expect(play_urdu_demo).to_be_visible()
+        urdu_demo_position = page.evaluate("previewPlayers[1].currentTime")
+        assert page.evaluate("previewPlayers[1].paused") and urdu_demo_position >= .25
+        play_urdu_demo.press("Space")
+        page.wait_for_function("t => previewPlayers[1].currentTime > t", arg=urdu_demo_position + .10)
+        expect(play_demo).to_be_visible()
+        pause_urdu_demo.press("Space")
+        assert page.evaluate("previewPlayers.length === 2 && previewPlayers.every(a => a.paused)")
+        nodes = accessibility_nodes(page, "#langs audio")
+        assert [n["name"]["value"] for n in nodes] == [f"Synthetic {k}" for k in LOCALES]
+        expect(consent).to_have_value("")
+        assert raw(page) is None and raw(page, OLD) == LEGACY
+        assert page.evaluate("window.copied.length") == 0 and not errors
+    finally:
+        page.close()
+
+
 if __name__ == "__main__":
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=os.environ.get("CHROMIUM_BIN"))
@@ -331,6 +451,7 @@ if __name__ == "__main__":
             check_unreadable_records(browser)
             check_accessible_retry(browser)
             check_keyboard_result_status(browser)
+            check_one_voice_at_a_time(browser)
         finally:
             browser.close()
-    print("PASS: deliberate consent, loaded locale, answers, decline/draft clearing, consent-only CSV, catalogue failure, legacy storage, labelled players, keyboard retry/focus and live result statuses.")
+    print("PASS: deliberate consent, loaded locale, answers, decline/draft clearing, consent-only CSV, catalogue failure, legacy storage, labelled players, keyboard retry/focus, live result statuses and one active voice with position preserved.")

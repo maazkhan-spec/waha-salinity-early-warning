@@ -95,12 +95,43 @@ section{margin-top:clamp(30px,5vw,56px)}
   Wh.shell();
   const CLS = { ur: "ur", ml: "ml", bn: "bn", hi: "hi" };
   const RTL = { ar: 1, ur: 1, ps: 1 };
-  let cur = null;
-  function play(src, btn) {
-    if (cur) { cur.pause(); if (cur._btn) cur._btn.textContent = "▶"; if (cur.src.endsWith(src)) { cur = null; return; } }
-    cur = new Audio(src); cur._btn = btn; btn.textContent = "❚❚";
-    cur.onended = () => { btn.textContent = "▶"; cur = null; };
-    cur.play().catch(() => { btn.textContent = "▶"; });
+  let activeVoice = null;
+  function registerVoice(player, update = () => {}) {
+    player.addEventListener("play", () => {
+      if (player.paused) return;
+      // Pause the previous owner without seeking it or changing its source.
+      // Only act on the previous owner: a newer Play event may already be queued.
+      const previous = activeVoice;
+      activeVoice = player;
+      if (previous && previous !== player) previous.pause();
+      update();
+    });
+    for (const event of ["pause", "ended", "error"]) {
+      player.addEventListener(event, () => {
+        if (activeVoice === player && (player.paused || player.ended || player.error)) activeVoice = null;
+        update();
+      });
+    }
+  }
+  function bindPreview(button) {
+    let player = null;
+    const name = button.getAttribute("aria-label").replace(/^Play /, "");
+    const update = () => {
+      const playing = player && !player.paused && !player.ended && !player.error;
+      button.textContent = playing ? "❚❚" : "▶";
+      button.setAttribute("aria-label", (playing ? "Pause " : "Play ") + name);
+    };
+    button.onclick = () => {
+      // Create this preview only on request and reuse it when resumed.
+      if (!player) {
+        player = new Audio();
+        player.preload = "none";
+        registerVoice(player, update);
+        player.src = button.dataset.src;
+      }
+      if (player.paused || player.ended) player.play().catch(update);
+      else player.pause();
+    };
   }
   const LANG_CODES = ["ar", "bn", "en", "hi", "ml", "ps", "ur"];
   const text = value => typeof value === "string" && value.trim().length > 0;
@@ -160,10 +191,11 @@ section{margin-top:clamp(30px,5vw,56px)}
         <div class="msg">${Wh.esc(card.en)}<small>07:02</small></div>
         <div class="msg"><div class="vn"><button type="button" data-src="data/voice/alert_ur.mp3" aria-label="Play Urdu voice note">▶</button><div class="wave"></div></div><small>voice note · اردو · 07:03</small></div>
         <div class="msg"><div class="vn"><button type="button" data-src="data/voice/recovered_ur.mp3" aria-label="Play recovery voice note">▶</button><div class="wave"></div></div><small>3 months later · recovered · 10:15</small></div>`;
-      $("#chat").querySelectorAll("button").forEach(b => b.onclick = () => play(b.dataset.src, b));
+      $("#chat").querySelectorAll("button").forEach(bindPreview);
       $("#langs").innerHTML = available.map(k => `<div class="card lg"><h3><span id="voice-language-${k}" lang="${k}">${Wh.esc(voices[k][1])}</span><span class="small muted">${k}</span></h3>
         <audio controls preload="none" lang="${k}" aria-labelledby="voice-language-${k}" src="data/voice/alert_${k}.mp3"></audio>
         <p class="${CLS[k] || ""}" dir="${RTL[k] ? "rtl" : "ltr"}" lang="${k}">${Wh.esc(m.alert[k])}</p></div>`).join("");
+      $("#langs").querySelectorAll("audio").forEach(player => registerVoice(player));
       $("#tlang").options.length = 1;
       $("#tlang").insertAdjacentHTML("beforeend", available.map(k => `<option value="${k}" lang="${k}">${Wh.esc(voices[k][1])}</option>`).join(""));
       loadedLanguages = new Set(available);
