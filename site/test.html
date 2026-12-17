@@ -134,27 +134,61 @@ pre{direction:ltr;text-align:left}
   const val = n => { const e = document.querySelector(`input[name="${n}"]:checked`); return e ? e.value : "-"; };
   const code = "T-" + Math.random().toString(36).slice(2, 6).toUpperCase(); // a fresh code for every test, even on a shared phone
 
-  $("#consent").addEventListener("change", e => { $("#rest").hidden = !e.target.checked; });
-  let plays = 0, ended = false, reach = 0;
+  // A generated result is a snapshot. Never offer a stale one for sharing.
+  const discardResult = () => {
+    $("#out").hidden = true; $("#txt").textContent = "";
+    $("#wa").removeAttribute("href"); $("#mail").removeAttribute("href");
+    $("#copy").textContent = tr("copy");
+  };
+  $("#rest").addEventListener("input", discardResult);
+  $("#consent").addEventListener("change", e => {
+    $("#rest").hidden = !e.target.checked; discardResult();
+    if (!e.target.checked) $("#au").pause();
+  });
+  let plays = 0, ended = false;
+  // Native played ranges are disjoint and exclude skipped time. Replaying the
+  // same interval must not increase coverage. This measures playback, not attention.
+  const coverage = a => {
+    if (!Number.isFinite(a.duration) || a.duration <= 0) return null;
+    const ranges = a.played;
+    let seconds = 0;
+    for (let i = 0; i < ranges.length; i++) seconds += ranges.end(i) - ranges.start(i);
+    // Allow a small media-clock rounding difference at the clip boundaries.
+    const full = seconds > 0 && a.duration - seconds <= Math.min(0.05, a.duration * 0.01);
+    return { full, percent: full ? 100 : Math.min(99, Math.round(100 * seconds / a.duration)) };
+  };
   Promise.all([fetch("data/messages.json").then(r => r.json()), fetch("data/test_ui.json").then(r => r.json())]).then(([m, ui]) => {
     UI = ui;
     const opts = Object.entries(m.voices).map(([k, v]) => [k, v[1]]);
     $("#lang").innerHTML = opts.map(([k, n]) => `<option value="${k}" lang="${k}">${Wh.esc(n)}</option>`).join("");
     $("#pick").innerHTML = opts.map(([k, n]) => `<button type="button" data-l="${k}" lang="${k}">${Wh.esc(n)}</button>`).join("");
-    const setSrc = () => { $("#au").src = `data/voice/alert_${$("#lang").value}.mp3`; plays = 0; ended = false; reach = 0; last = 0; heard = ["not_played"]; showHeard(); };
+    const setSrc = () => {
+      const a = $("#au");
+      a.src = `data/voice/alert_${$("#lang").value}.mp3`; a.load();
+      plays = 0; ended = false; heard = ["not_played"]; showHeard();
+      // Keep the participant's role, but do not attach another clip's responses.
+      document.querySelectorAll('#first input,#acts input,#water input,#und input,#nat input,#act input').forEach(el => { el.checked = false; });
+      $("#words").value = ""; $("#say").value = ""; discardResult();
+    };
     const setLang = k => { L = UI[k] ? k : "en"; if ($("#lang").value !== k) { $("#lang").value = k; setSrc(); } applyUI(); };
     $("#pick").addEventListener("click", e => { const b = e.target.closest("button"); if (b) setLang(b.dataset.l); });
     $("#lang").addEventListener("change", () => { setSrc(); setLang($("#lang").value); });
     const start = (navigator.language || "en").slice(0, 2);
     $("#lang").value = UI[start] ? start : "en"; setSrc(); setLang($("#lang").value);
   });
-  $("#au").addEventListener("play", () => { plays++; heard = plays > 1 ? ["played", plays] : ["playing"]; showHeard(); });
-  let last = 0; // count seconds actually played, so skipping ahead does not count as listening
-  $("#au").addEventListener("seeking", e => { last = e.target.currentTime; });
-  $("#au").addEventListener("timeupdate", e => { const a = e.target, d = a.currentTime - last; if (d > 0 && d < 1.5 && a.duration) reach = Math.min(1, reach + d / a.duration); last = a.currentTime; });
-  $("#au").addEventListener("ended", () => { ended = true; heard = ["heard"]; showHeard(); });
+  $("#au").addEventListener("play", () => { discardResult(); plays++; heard = plays > 1 ? ["played", plays] : ["playing"]; showHeard(); });
+  $("#au").addEventListener("ended", e => {
+    ended = true;
+    heard = coverage(e.target)?.full ? ["heard"] : ["played", plays];
+    showHeard();
+  });
 
   $("#make").onclick = () => {
+    if (!$("#consent").checked || !UI) return;
+    // Freeze the playback snapshot before measuring it; resuming discards the share links.
+    $("#au").pause();
+    const measured = coverage($("#au"));
+    const percent = measured ? measured.percent + "%" : (plays === 0 ? "0%" : "unknown");
     const picked = [...document.querySelectorAll("#acts input:checked")].map(e => +e.value);
     const right = picked.filter(k => ACTS[k][1]).length, wrong = picked.length - right;
     const d = new Date(), day = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
@@ -162,7 +196,7 @@ pre{direction:ltr;text-align:left}
       "WAHA voice-note test result",
       `Tester: ${code} · ${day} · consent: yes`,
       `Role: ${val("role")} · language: ${$("#lang").value} · first language: ${val("first")}`,
-      `Heard to the end: ${ended ? "yes" : "no"} · listened to ${Math.round(reach * 100)}% · plays: ${plays}`,
+      `Playback reached the end: ${ended ? "yes" : "no"} · unique audio played: ${percent} · starts/resumes: ${plays}`,
       `Actions recalled: ${right} of 3 right, ${wrong} wrong (${picked.map(k => ACTS[k][0]).join("; ") || "none"})`,
       `Water: ${val("water")}`,
       `Understood (1-5): ${val("und")} · natural (1-5): ${val("nat")} · would act today: ${val("act")}`,
