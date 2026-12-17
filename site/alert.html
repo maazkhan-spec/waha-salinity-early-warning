@@ -68,6 +68,7 @@ section{margin-top:clamp(30px,5vw,56px)}
         <option value="" selected disabled>Choose consent</option><option value="yes">Yes, they agreed to save and share</option><option value="no">No, they did not agree</option>
       </select></div>
       <p id="tstatus" class="small muted" role="status">Loading the voice-note languages…</p>
+      <button class="btn" id="tretry" type="button" aria-describedby="tstatus" hidden>Retry loading languages</button>
       <fieldset class="form" id="tfields" disabled>
         <legend>Worker responses</legend>
         <div><label for="tid">Tester code (no name)</label><input id="tid" placeholder="T01" maxlength="32" required></div>
@@ -140,31 +141,50 @@ section{margin-top:clamp(30px,5vw,56px)}
   form.addEventListener("input", syncForm);
   form.addEventListener("change", syncForm);
 
-  Wh.json("data/messages.json").then(m => {
-    const voices = m?.voices || {};
-    const available = Object.keys(voices)
-      .filter(k => LANG_CODES.includes(k) && Array.isArray(voices[k]) &&
-        text(voices[k][0]) && text(voices[k][1]) && text(m.alert?.[k]));
-    if (!available.length) throw new Error("No valid voice-note language");
-    const card = Wh.ownerCard({ status: "declining", active: true, lat: 23.1182, lon: 53.6544, ha: 3.2, recent: 0.62 });
-    $("#chat").innerHTML = `<div class="msg" dir="rtl">${Wh.esc(card.ar)}<small>07:02</small></div>
-      <div class="msg">${Wh.esc(card.en)}<small>07:02</small></div>
-      <div class="msg"><div class="vn"><button type="button" data-src="data/voice/alert_ur.mp3" aria-label="Play Urdu voice note">▶</button><div class="wave"></div></div><small>voice note · اردو · 07:03</small></div>
-      <div class="msg"><div class="vn"><button type="button" data-src="data/voice/recovered_ur.mp3" aria-label="Play recovery voice note">▶</button><div class="wave"></div></div><small>3 months later · recovered · 10:15</small></div>`;
-    $("#chat").querySelectorAll("button").forEach(b => b.onclick = () => play(b.dataset.src, b));
-    $("#langs").innerHTML = available.map(k => `<div class="card lg"><h3><span lang="${k}">${Wh.esc(voices[k][1])}</span><span class="small muted">${k}</span></h3>
-      <audio controls preload="none" src="data/voice/alert_${k}.mp3"></audio>
-      <p class="${CLS[k] || ""}" dir="${RTL[k] ? "rtl" : "ltr"}" lang="${k}">${Wh.esc(m.alert[k])}</p></div>`).join("");
-    $("#tlang").insertAdjacentHTML("beforeend", available.map(k => `<option value="${k}" lang="${k}">${Wh.esc(voices[k][1])}</option>`).join(""));
-    loadedLanguages = new Set(available);
-    form.reset(); consentChosen = false;
-    formStatus.textContent = "";
-    syncForm();
-  }).catch(() => {
-    formStatus.textContent = "Could not load the voice-note languages. Reload the page before saving a test.";
-    $("#langs").textContent = "The voice-note languages are unavailable.";
-    syncForm();
-  });
+  const retry = $("#tretry");
+  let loadingLanguages = false;
+  async function loadLanguages() {
+    if (loadingLanguages || loadedLanguages.size) return;
+    loadingLanguages = true;
+    retry.setAttribute("aria-disabled", "true");
+    formStatus.textContent = "Loading the voice-note languages…";
+    try {
+      const m = await Wh.json("data/messages.json");
+      const voices = m?.voices || {};
+      const available = Object.keys(voices)
+        .filter(k => LANG_CODES.includes(k) && Array.isArray(voices[k]) &&
+          text(voices[k][0]) && text(voices[k][1]) && text(m.alert?.[k]));
+      if (!available.length) throw new Error("No valid voice-note language");
+      const card = Wh.ownerCard({ status: "declining", active: true, lat: 23.1182, lon: 53.6544, ha: 3.2, recent: 0.62 });
+      $("#chat").innerHTML = `<div class="msg" dir="rtl">${Wh.esc(card.ar)}<small>07:02</small></div>
+        <div class="msg">${Wh.esc(card.en)}<small>07:02</small></div>
+        <div class="msg"><div class="vn"><button type="button" data-src="data/voice/alert_ur.mp3" aria-label="Play Urdu voice note">▶</button><div class="wave"></div></div><small>voice note · اردو · 07:03</small></div>
+        <div class="msg"><div class="vn"><button type="button" data-src="data/voice/recovered_ur.mp3" aria-label="Play recovery voice note">▶</button><div class="wave"></div></div><small>3 months later · recovered · 10:15</small></div>`;
+      $("#chat").querySelectorAll("button").forEach(b => b.onclick = () => play(b.dataset.src, b));
+      $("#langs").innerHTML = available.map(k => `<div class="card lg"><h3><span id="voice-language-${k}" lang="${k}">${Wh.esc(voices[k][1])}</span><span class="small muted">${k}</span></h3>
+        <audio controls preload="none" lang="${k}" aria-labelledby="voice-language-${k}" src="data/voice/alert_${k}.mp3"></audio>
+        <p class="${CLS[k] || ""}" dir="${RTL[k] ? "rtl" : "ltr"}" lang="${k}">${Wh.esc(m.alert[k])}</p></div>`).join("");
+      $("#tlang").options.length = 1;
+      $("#tlang").insertAdjacentHTML("beforeend", available.map(k => `<option value="${k}" lang="${k}">${Wh.esc(voices[k][1])}</option>`).join(""));
+      loadedLanguages = new Set(available);
+      form.reset(); consentChosen = false;
+      const focusConsent = document.activeElement === retry;
+      retry.hidden = true;
+      formStatus.textContent = "Voice-note languages are ready.";
+      syncForm();
+      if (focusConsent) consent.focus();
+    } catch {
+      formStatus.textContent = "Could not load the voice-note languages. Retry before saving a test.";
+      $("#langs").textContent = "The voice-note languages are unavailable.";
+      retry.hidden = false;
+      syncForm();
+    } finally {
+      loadingLanguages = false;
+      retry.removeAttribute("aria-disabled");
+    }
+  }
+  retry.addEventListener("click", loadLanguages);
+  loadLanguages();
 
   // Legacy records are not proof of an affirmative choice: the older form
   // selected Yes by default. Never rewrite them or include them in this export.

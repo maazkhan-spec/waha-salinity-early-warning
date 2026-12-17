@@ -48,6 +48,8 @@ def new_page(browser, catalogue=MESSAGES, legacy=LEGACY, stored=None, site=SITE)
         if not url.startswith(BASE + "/"):
             return route.abort()
         if path == "/data/messages.json":
+            if callable(catalogue):
+                return catalogue(route)
             if catalogue is None:
                 return route.fulfill(status=503, body="synthetic outage")
             if catalogue == "pending":
@@ -231,6 +233,94 @@ def check_unreadable_records(browser):
         page.close()
 
 
+def accessibility_nodes(page, selector):
+    cdp = page.context.new_cdp_session(page)
+    try:
+        root = cdp.send("DOM.getDocument")["root"]["nodeId"]
+        ids = cdp.send("DOM.querySelectorAll", {"nodeId": root, "selector": selector})["nodeIds"]
+        return [
+            cdp.send("Accessibility.getPartialAXTree", {"nodeId": node_id, "fetchRelatives": False})["nodes"][0]
+            for node_id in ids
+        ]
+    finally:
+        cdp.detach()
+
+
+def expect_status(page, selector, message):
+    expect(page.locator(selector)).to_have_text(message)
+    node, = accessibility_nodes(page, selector)
+    properties = {p["name"]: p["value"].get("value") for p in node["properties"]}
+    assert node["role"]["value"] == "status"
+    assert properties["live"] == "polite" and properties["atomic"] is True
+
+
+def check_accessible_retry(browser):
+    for stay_on_retry in (True, False):
+        requests = []
+
+        def fake_catalogue(route):
+            requests.append(route)
+            if len(requests) == 1:
+                route.fulfill(status=503, body="synthetic outage")
+            # Keep the retry pending until the test returns its response.
+
+        page, errors, _ = new_page(browser, catalogue=fake_catalogue, legacy=None)
+        try:
+            consent = page.locator("#tc")
+            retry = page.get_by_role("button", name="Retry loading languages")
+            expect_status(page, "#tstatus", "Could not load the voice-note languages. Retry before saving a test.")
+            expect(retry).to_be_enabled()
+            expect(consent).to_be_disabled()
+            retry.press("Enter")
+            expect(retry).to_be_focused()
+            expect(retry).to_have_attribute("aria-disabled", "true")
+            expect_status(page, "#tstatus", "Loading the voice-note languages…")
+            retry.press("Space")
+            assert len(requests) == 2
+            if not stay_on_retry:
+                page.keyboard.press("Tab")
+                next_focus = page.get_by_role("link", name="Open source code")
+                expect(next_focus).to_be_focused()
+            requests[1].fulfill(json=MESSAGES)
+            expect_status(page, "#tstatus", "Voice-note languages are ready.")
+            expect(retry).to_be_hidden()
+            expect(consent).to_be_enabled()
+            expect(consent).to_have_value("")
+            expect(page.locator("#tsave")).to_be_disabled()
+            expect(consent if stay_on_retry else next_focus).to_be_focused()
+            nodes = accessibility_nodes(page, "#langs audio")
+            assert [n["role"]["value"] for n in nodes] == ["Audio"] * len(LOCALES)
+            assert [n["name"]["value"] for n in nodes] == [f"Synthetic {k}" for k in LOCALES]
+            assert page.locator("#langs audio").evaluate_all("els => els.every(a => a.paused)")
+            assert page.locator("#tlang option").count() == len(LOCALES) + 1, "no duplicate language options"
+            assert raw(page) is None and not errors
+        finally:
+            page.close()
+
+
+def check_keyboard_result_status(browser):
+    page, errors, _ = new_page(browser, legacy=None)
+    try:
+        expect(page.locator("#tc")).to_be_enabled()
+        choose_consent(page, "yes")
+        fill_response(page, "QA-STATUS")
+        page.locator("#tsave").press("Enter")
+        expect_status(page, "#trstatus", "Test saved on this device.")
+        expect(page.locator("#tc")).to_be_focused()
+
+        copy = page.get_by_role("button", name="Copy consented tests as CSV")
+        copy.press("Enter")
+        expect_status(page, "#trstatus", "Copied consented tests.")
+        expect(copy).to_be_focused()
+        page.evaluate("() => { navigator.clipboard.writeText = async () => { throw Error('synthetic denial'); }; }")
+        copy.press("Space")
+        expect_status(page, "#trstatus", "Could not copy the tests.")
+        expect(copy).to_be_focused()
+        assert not errors
+    finally:
+        page.close()
+
+
 if __name__ == "__main__":
     with sync_playwright() as pw:
         browser = pw.chromium.launch(executable_path=os.environ.get("CHROMIUM_BIN"))
@@ -239,6 +329,8 @@ if __name__ == "__main__":
             check_prefilled_yes_is_not_consent(browser)
             check_catalogue_fail_closed(browser)
             check_unreadable_records(browser)
+            check_accessible_retry(browser)
+            check_keyboard_result_status(browser)
         finally:
             browser.close()
-    print("PASS: deliberate consent, loaded locale, answers, decline/draft clearing, consent-only CSV, catalogue failure, and preserved legacy/unreadable storage.")
+    print("PASS: deliberate consent, loaded locale, answers, decline/draft clearing, consent-only CSV, catalogue failure, legacy storage, labelled players, keyboard retry/focus and live result statuses.")
