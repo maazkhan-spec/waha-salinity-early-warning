@@ -7,6 +7,7 @@ No tester responses, production audio, or outgoing messages are used.
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from io import BytesIO
+import json
 import os
 from pathlib import Path
 import re
@@ -92,6 +93,92 @@ def check_language_links(browser, base):
         local_phone.close()
 
 
+def check_startup_recovery(browser, base):
+    cases = [
+        ("ur", "rtl", "دوبارہ کوشش کریں", "test_ui.json", "503"),
+        ("hi", "ltr", "पुनः प्रयास करें", "messages.json", "broken JSON"),
+        ("ur", "rtl", "دوبارہ کوشش کریں", "messages.json", "bad voice metadata"),
+        ("ml", "ltr", "വീണ്ടും ശ്രമിക്കുക", "test_ui.json", "missing chosen locale"),
+        ("ps", "rtl", "بيا هڅه کول", "messages.json", "timeout"),
+        ("ur", "rtl", "دوبارہ کوشش کریں", "messages.json", "network failure"),
+    ]
+    for lang, direction, label, filename, fault in cases:
+        page = browser.new_page(locale="en-GB")
+        errors, calls, held = [], [], []
+        try:
+            page.on("pageerror", lambda error: errors.append(str(error)))
+            if fault == "timeout":
+                page.clock.install()
+
+            def serve(route):
+                url = route.request.url
+                if not url.startswith(base + "/"):
+                    route.abort()
+                    return
+                if url != f"{base}/data/{filename}":
+                    route.continue_()
+                    return
+                calls.append(url)
+                if len(calls) > 1:
+                    route.continue_()
+                elif fault == "503":
+                    route.fulfill(status=503, body="outage")
+                elif fault == "broken JSON":
+                    route.fulfill(status=200, body="{", content_type="application/json")
+                elif fault == "bad voice metadata":
+                    messages = json.loads((SITE / "data/messages.json").read_text(encoding="utf-8"))
+                    messages["voices"][lang] = "xx"
+                    route.fulfill(json=messages)
+                elif fault == "missing chosen locale":
+                    ui = json.loads((SITE / "data/test_ui.json").read_text(encoding="utf-8"))
+                    del ui[lang]["water"]
+                    route.fulfill(json=ui)
+                elif fault == "timeout":
+                    held.append(route)  # Old request is intentionally left pending.
+                else:
+                    route.abort()
+
+            page.route("**/*", serve)
+            page.goto(base + "/test.html?lang=" + lang)
+            if fault == "timeout":
+                assert page.locator("#bootStatus").inner_text() == "WAHA…"
+                assert page.locator("#retry").is_hidden()
+                assert page.locator("#consent").is_disabled() and page.locator("#intro").is_hidden()
+                page.clock.fast_forward(13_000)
+
+            page.locator("#retry").wait_for()
+            assert page.locator("#boot").get_attribute("lang") == lang
+            assert page.locator("#boot").get_attribute("dir") == direction
+            assert page.locator("#bootStatus").inner_text().startswith("WAHA · ")
+            assert page.locator("#retry").inner_text() == label
+            assert page.locator("#consent").is_disabled() and page.locator("#rest").is_hidden()
+            assert page.locator("#au").get_attribute("src") is None
+
+            page.locator("#retry").click()
+            page.locator("#intro").wait_for()
+            assert len(calls) == 2, calls
+            assert page.locator("#boot").is_hidden()
+            assert page.locator("main").get_attribute("lang") == lang
+            assert page.locator("#lang").input_value() == lang
+            assert page.locator("#consent").is_enabled() and not page.locator("#consent").is_checked()
+            assert page.locator("#consent").evaluate("el => el === document.activeElement")
+            assert page.locator("#rest").is_hidden()
+            assert page.locator("#au").evaluate("a => a.paused && a.currentTime === 0")
+            if held:
+                # Even a late bad reply to the old request must not reset the form.
+                held[0].fulfill(status=500, body="late failure")
+                assert page.locator("#intro").is_visible() and page.locator("#boot").is_hidden()
+
+            page.locator("#consent").check()
+            page.locator("#make").click()
+            assert f"language: {lang}" in page.locator("#txt").inner_text()
+            assert "unique audio played: 0% · starts/resumes: 0" in page.locator("#txt").inner_text()
+            assert not errors, errors
+        finally:
+            page.close()
+    print("PASS: blocked startup and localized retry recovery for HTTP 503, bad JSON, bad voice metadata, missing language data, timeout and network failure.")
+
+
 def check(page, base):
     errors = []
     page.on("pageerror", lambda error: errors.append(str(error)))
@@ -171,6 +258,7 @@ if __name__ == "__main__":
             try:
                 base = f"http://127.0.0.1:{server.server_port}"
                 check_language_links(browser, base)
+                check_startup_recovery(browser, base)
                 check(browser.new_page(locale="en", viewport={"width": 390, "height": 844}), base)
             finally:
                 browser.close()

@@ -35,16 +35,23 @@ pre{direction:ltr;text-align:left}
 </head>
 <body>
 <main>
-  <p class="small muted" data-t="pick" style="margin:0">Choose your language</p>
-  <div class="pick" id="pick" role="group" aria-label="Language"></div>
-  <h1 data-t="title">Listen to a WAHA voice note and tell us what it says</h1>
-  <p class="lead" data-t="lead">WAHA sends farm workers in Liwa a short voice note in their own language when satellite images show their palms getting weaker. We want to know if the message is clear. It takes about 3 minutes. At the end you get a short message to send back to the team. It never includes your name.</p>
+  <div class="card step" id="boot">
+    <p class="lead" id="bootStatus" role="status">WAHA…</p>
+    <button class="btn" id="retry" type="button" hidden>Retry</button>
+    <noscript><p lang="en">Turn on JavaScript and reload the page to take the test.</p></noscript>
+  </div>
+  <div id="intro" hidden>
+    <p class="small muted" data-t="pick" style="margin:0">Choose your language</p>
+    <div class="pick" id="pick" role="group" aria-label="Language"></div>
+    <h1 data-t="title">Listen to a WAHA voice note and tell us what it says</h1>
+    <p class="lead" data-t="lead">WAHA sends farm workers in Liwa a short voice note in their own language when satellite images show their palms getting weaker. We want to know if the message is clear. It takes about 3 minutes. At the end you get a short message to send back to the team. It never includes your name.</p>
 
-  <div class="card step">
-    <h2><i>1</i><span data-t="consent_h">Your consent</span></h2>
-    <p data-t="consent_p">We are taking part in the Tatweer Hackathon and building WAHA for the farms of Al Dhafra. We would like you to listen to a voice note and answer a few questions. Your answers are saved without your name. You can stop at any time.</p>
-    <p dir="rtl" lang="ar" id="consentAr" style="font-family:'IBM Plex Sans Arabic',sans-serif">نحن مشاركون في هاكاثون تطوير ونبني «واحة» لمزارع الظفرة. نود أن تستمع إلى رسالة صوتية وتجيب عن بعض الأسئلة. تُحفظ إجاباتك بدون اسمك، ويمكنك التوقف في أي وقت.</p>
-    <div class="opts"><label><input type="checkbox" id="consent"> <span data-t="agree">I agree to take part</span></label></div>
+    <div class="card step">
+      <h2><i>1</i><span data-t="consent_h">Your consent</span></h2>
+      <p data-t="consent_p">We are taking part in the Tatweer Hackathon and building WAHA for the farms of Al Dhafra. We would like you to listen to a voice note and answer a few questions. Your answers are saved without your name. You can stop at any time.</p>
+      <p dir="rtl" lang="ar" id="consentAr" style="font-family:'IBM Plex Sans Arabic',sans-serif">نحن مشاركون في هاكاثون تطوير ونبني «واحة» لمزارع الظفرة. نود أن تستمع إلى رسالة صوتية وتجيب عن بعض الأسئلة. تُحفظ إجاباتك بدون اسمك، ويمكنك التوقف في أي وقت.</p>
+      <div class="opts"><label><input type="checkbox" id="consent" disabled> <span data-t="agree">I agree to take part</span></label></div>
+    </div>
   </div>
 
   <div id="rest" hidden>
@@ -119,12 +126,12 @@ pre{direction:ltr;text-align:left}
   ];
   $("#acts").innerHTML = ACTS.map((a, k) => `<label><input type="checkbox" value="${k}"> <span data-r="acts:${k}">${a[0]}</span></label>`).join("");
 
-  let UI = null, L = "en", heard = ["not_played"];
+  let UI = null, L = "en", heard = ["not_played"], ready = false;
+  const rtl = k => ["ar", "ur", "ps"].includes(k);
   const tr = (k, n) => { const d = (UI && UI[L]) || {}, e = (UI && UI.en) || {}; return String(d[k] ?? e[k] ?? k).replace("{n}", n); };
   const showHeard = () => { $("#heard").innerHTML = heard[0] === "heard" ? `<span class="ok">${Wh.esc(tr("heard"))}</span>` : Wh.esc(tr(heard[0], heard[1])); };
   const applyUI = () => {
-    const rtl = ["ar", "ur", "ps"].includes(L);
-    document.querySelector("main").lang = L; document.querySelector("main").dir = rtl ? "rtl" : "ltr";
+    $("main").lang = L; $("main").dir = rtl(L) ? "rtl" : "ltr";
     document.querySelectorAll("[data-t]").forEach(el => { el.textContent = tr(el.dataset.t); });
     document.querySelectorAll("[data-r]").forEach(el => { const [k, i] = el.dataset.r.split(":"); const v = (UI[L] || UI.en)[k]; el.textContent = i === undefined ? v : v[+i]; });
     $("#consentAr").hidden = L !== "en";
@@ -142,6 +149,7 @@ pre{direction:ltr;text-align:left}
   };
   $("#rest").addEventListener("input", discardResult);
   $("#consent").addEventListener("change", e => {
+    if (!ready) e.target.checked = false;
     $("#rest").hidden = !e.target.checked; discardResult();
     if (!e.target.checked) $("#au").pause();
   });
@@ -157,30 +165,90 @@ pre{direction:ltr;text-align:left}
     const full = seconds > 0 && a.duration - seconds <= Math.min(0.05, a.duration * 0.01);
     return { full, percent: full ? 100 : Math.min(99, Math.round(100 * seconds / a.duration)) };
   };
-  Promise.all([fetch("data/messages.json").then(r => r.json()), fetch("data/test_ui.json").then(r => r.json())]).then(([m, ui]) => {
-    UI = ui;
-    const opts = Object.entries(m.voices).map(([k, v]) => [k, v[1]]);
-    $("#lang").innerHTML = opts.map(([k, n]) => `<option value="${k}" lang="${k}">${Wh.esc(n)}</option>`).join("");
-    $("#pick").innerHTML = opts.map(([k, n]) => `<button type="button" data-l="${k}" lang="${k}">${Wh.esc(n)}</button>`).join("");
-    const setSrc = () => {
-      const a = $("#au");
-      a.src = `data/voice/alert_${$("#lang").value}.mp3`; a.load();
-      plays = 0; ended = false; heard = ["not_played"]; showHeard();
-      // Keep the participant's role, but do not attach another clip's responses.
-      document.querySelectorAll('#first input,#acts input,#water input,#und input,#nat input,#act input').forEach(el => { el.checked = false; });
-      $("#words").value = ""; $("#say").value = ""; discardResult();
-    };
-    const setLang = k => { L = UI[k] ? k : "en"; if ($("#lang").value !== k) { $("#lang").value = k; setSrc(); } applyUI(); };
-    $("#pick").addEventListener("click", e => { const b = e.target.closest("button"); if (b) setLang(b.dataset.l); });
-    $("#lang").addEventListener("change", () => { setSrc(); setLang($("#lang").value); });
-    // Only allow languages with both a recording and localised questions.
-    // The link contains a language preference, never a participant identifier.
-    const supported = new Set(opts.map(([k]) => k).filter(k => Object.hasOwn(UI, k)));
-    const requested = new URLSearchParams(location.search).get("lang");
-    const locale = (navigator.language || "en").split("-")[0].toLowerCase();
-    const start = [requested, locale, "en"].find(k => supported.has(k));
-    $("#lang").value = start; setSrc(); setLang(start);
-  });
+  const setSrc = () => {
+    const a = $("#au");
+    a.src = `data/voice/alert_${$("#lang").value}.mp3`; a.load();
+    plays = 0; ended = false; heard = ["not_played"]; showHeard();
+    // Keep the participant's role, but do not attach another clip's responses.
+    document.querySelectorAll('#first input,#acts input,#water input,#und input,#nat input,#act input').forEach(el => { el.checked = false; });
+    $("#words").value = ""; $("#say").value = ""; discardResult();
+  };
+  const setLang = (k, changedSelect = false) => {
+    if (!ready || ![...$("#lang").options].some(o => o.value === k)) return;
+    if (L !== k || changedSelect) {
+      L = k; $("#lang").value = k; setSrc(); applyUI();
+    }
+  };
+  $("#pick").addEventListener("click", e => { const b = e.target.closest("button"); if (b) setLang(b.dataset.l); });
+  $("#lang").addEventListener("change", () => setLang($("#lang").value, true));
+
+  // These two common UI labels were checked against MediaWiki's "error" and
+  // "apisandbox-retry" localizations (wikimedia/mediawiki, languages/i18n).
+  // Keep the small recovery screen in this page: either JSON can be unavailable.
+  const bootCopy = {
+    ar: ["خطأ","إعادة المحاولة"],
+    ur: ["نقص","دوبارہ کوشش کریں"],
+    hi: ["त्रुटि","पुनः प्रयास करें"],
+    ml: ["പിഴവ്","വീണ്ടും ശ്രമിക്കുക"],
+    bn: ["ত্রুটি","পুনঃচেষ্টা করুন"],
+    ps: ["تېروتنه","بيا هڅه کول"],
+    en: ["Error","Retry"]
+  };
+  const languages = Object.keys(bootCopy);
+  const requested = new URLSearchParams(location.search).get("lang");
+  const locale = (navigator.language || "en").split("-")[0].toLowerCase();
+  const preferred = [requested, locale, "en"].find(k => languages.includes(k));
+  const boot = $("#boot"), bootStatus = $("#bootStatus"), retry = $("#retry");
+  boot.lang = preferred; boot.dir = rtl(preferred) ? "rtl" : "ltr";
+  retry.textContent = bootCopy[preferred][1];
+
+  const layoutKeys = [...document.querySelectorAll("[data-t]")].map(el => el.dataset.t);
+  const uiKeys = [...layoutKeys, "yes", "no", "maybe", "not_played", "playing", "played", "heard", "copied", "selcopy"];
+  const usableString = s => typeof s === "string" && s.trim().length > 0;
+  const completeUI = d => d && uiKeys.every(k => usableString(d[k])) &&
+    Object.entries({role: 3, acts: 6, water: 4}).every(([key, count]) =>
+      Array.isArray(d[key]) && d[key].length === count && d[key].every(usableString));
+
+  const readJSON = async (path, signal) => {
+    const response = await fetch(path, {signal, cache: "no-cache"});
+    if (!response.ok) throw new Error("Questionnaire data unavailable");
+    return response.json();
+  };
+  let loading = false;
+  async function loadQuestionnaire(fromRetry = false) {
+    if (loading || ready) return;
+    loading = true; retry.hidden = true; retry.disabled = true;
+    bootStatus.textContent = "WAHA…";
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 12000);
+    try {
+      const [m, ui] = await Promise.all([
+        readJSON("data/messages.json", controller.signal),
+        readJSON("data/test_ui.json", controller.signal)
+      ]);
+      const voices = m?.voices || {};
+      const opts = Object.keys(voices)
+        .filter(k => languages.includes(k) && Array.isArray(voices[k]) &&
+          usableString(voices[k][0]) && usableString(voices[k][1]) && completeUI(ui?.[k]))
+        .map(k => [k, voices[k][1]]);
+      if (!opts.some(([k]) => k === preferred)) throw new Error("Selected language unavailable");
+      UI = ui; L = preferred;
+      $("#lang").innerHTML = opts.map(([k, n]) => `<option value="${k}" lang="${k}">${Wh.esc(n)}</option>`).join("");
+      $("#pick").innerHTML = opts.map(([k, n]) => `<button type="button" data-l="${k}" lang="${k}">${Wh.esc(n)}</button>`).join("");
+      $("#lang").value = L; setSrc(); applyUI();
+      ready = true; $("#consent").checked = false; $("#consent").disabled = false;
+      $("#intro").hidden = false; boot.hidden = true;
+      if (fromRetry) $("#consent").focus();
+    } catch {
+      bootStatus.textContent = "WAHA · " + bootCopy[preferred][0];
+      retry.hidden = false; retry.disabled = false;
+      if (fromRetry) retry.focus();
+    } finally {
+      clearTimeout(timeout); controller.abort(); loading = false;
+    }
+  }
+  retry.addEventListener("click", () => loadQuestionnaire(true));
+  loadQuestionnaire();
   $("#au").addEventListener("play", () => { discardResult(); plays++; heard = plays > 1 ? ["played", plays] : ["playing"]; showHeard(); });
   $("#au").addEventListener("ended", e => {
     ended = true;
@@ -189,7 +257,7 @@ pre{direction:ltr;text-align:left}
   });
 
   $("#make").onclick = () => {
-    if (!$("#consent").checked || !UI) return;
+    if (!ready || !$("#consent").checked) return;
     // Freeze the playback snapshot before measuring it; resuming discards the share links.
     $("#au").pause();
     const measured = coverage($("#au"));
