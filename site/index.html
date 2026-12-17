@@ -19,6 +19,8 @@
 .ctl b{font-variant-numeric:tabular-nums;font-size:20px;min-width:3.2em;text-align:center}
 .side{display:grid;gap:12px}
 .panel h3{display:flex;justify-content:space-between;gap:8px;align-items:center}
+#farmDetailsTitle:focus-visible{outline:3px solid var(--amber);outline-offset:4px}
+#farmStatus:not(:empty){margin-bottom:8px}
 .fig.ch{height:230px}
 .wa{background:light-dark(#e7f6ea,#14261b);border-radius:12px;padding:12px 14px;white-space:pre-wrap;font-size:14.5px;line-height:1.5;border:1px solid var(--line)}
 .wa[dir=rtl]{font-family:"IBM Plex Sans Arabic",sans-serif}
@@ -45,7 +47,7 @@ audio{width:100%;margin-top:6px}
     <div>
       <div id="map" aria-label="Satellite map of Liwa farm blocks"></div>
       <div class="ctl">
-        <button class="btn" id="play" type="button" aria-label="Play time-lapse">▶ Play</button>
+        <button class="btn" id="play" type="button" aria-label="Play time-lapse" disabled>▶ Play</button>
         <input type="range" id="yr" min="2017" max="2026" step="1" value="2026" aria-label="Year">
         <b id="yrl">2026</b>
       </div>
@@ -58,9 +60,12 @@ audio{width:100%;margin-top:6px}
     </div>
     <div class="side">
       <div class="card panel" id="panel">
-        <h3>Pick a farm</h3>
-        <p class="muted">Click your farm on the map (WAHA finds the nearest block), or let WAHA show you one that is on alert today.</p>
-        <div class="row"><button class="btn go" id="pickAlert" type="button">Show a farm on alert</button><button class="btn" id="pickCol" type="button">Show a farm that died</button></div>
+        <div id="farmStatus" class="small muted" role="status"></div>
+        <div id="farmDetails">
+          <h3>Pick a farm</h3>
+          <p class="muted">Click your farm on the map (WAHA finds the nearest block), or let WAHA show you one that is on alert today.</p>
+          <div class="row"><button class="btn go" id="pickAlert" type="button" aria-controls="farmDetails">Show a farm on alert</button><button class="btn" id="pickCol" type="button" aria-controls="farmDetails">Show a farm that died</button></div>
+        </div>
       </div>
       <div class="card small muted" id="note">Every number here is computed from Sentinel-2 satellite images of the Liwa crescent, quarterly from 2017 to 2026, by the open-source pipeline in this project. <a href="proof.html">See the backtest</a>.</div>
     </div>
@@ -87,7 +92,8 @@ audio{width:100%;margin-top:6px}
   L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", {
     maxZoom: 18, attribution: "Imagery © Esri, Maxar, Earthstar Geographics · Analysis: Copernicus Sentinel-2 (2017–2026)"
   }).addTo(map);
-  let gj = null, blocks = null, series = null, summary = null, veg = null, change = null, sel = null, years = [];
+  let gj = null, blocks = null, series = null, summary = null, veg = null, change = null, years = [];
+  let seriesLoad = null, selectionRequest = 0;
   const layers = { blocks: true, veg: false, change: false };
 
   function style(f) {
@@ -133,22 +139,54 @@ audio{width:100%;margin-top:6px}
   $("#tChange").onclick = () => toggle("change");
   $("#yr").addEventListener("input", e => { if (!layers.veg) toggle("veg"); setYear(e.target.value); });
   let timer = null;
+  function setPlayLabel(playing) {
+    const action = playing ? "Pause" : "Play";
+    $("#play").textContent = (playing ? "❚❚ " : "▶ ") + action;
+    $("#play").setAttribute("aria-label", action + " time-lapse");
+  }
   $("#play").onclick = () => {
-    if (timer) { clearInterval(timer); timer = null; $("#play").textContent = "▶ Play"; return; }
+    if (timer !== null) { clearInterval(timer); timer = null; setPlayLabel(false); return; }
+    if (years.length < 2) return;
     if (!layers.veg) toggle("veg");
-    let y = years[0]; setYear(y); $("#play").textContent = "❚❚ Pause";
-    timer = setInterval(() => { y = y >= years[years.length - 1] ? years[0] : y + 1; setYear(y); }, 900);
+    let index = 0; setYear(years[index]); setPlayLabel(true);
+    timer = setInterval(() => { index = (index + 1) % years.length; setYear(years[index]); }, 900);
   };
 
-  async function select(f) {
-    sel = f; const p = f.properties, st = Wh.statusOf(p), S = Wh.STATUS[st];
-    if (!series) { $("#panel").innerHTML = "<p class='muted'>Loading the 10-year record…</p>"; series = await Wh.json("data/series.json"); }
-    const row = series.units[String(p.id)];
+  // Native keyboard and assistive-technology button activation have no pointer click count.
+  // Remember the focus only for that explicit activation; never for map selection or boot.
+  const keyboardOrigin = e => e.detail === 0 ? document.activeElement : null;
+  async function select(f, origin = null) {
+    const request = ++selectionRequest, details = $("#farmDetails"), notice = $("#farmStatus");
+    const p = f.properties, st = Wh.statusOf(p), S = Wh.STATUS[st];
+    const failed = () => {
+      if (request !== selectionRequest) return;
+      series = null; seriesLoad = null;
+      details.removeAttribute("aria-busy");
+      notice.textContent = "Could not load the 10-year record. Choose a farm again to retry.";
+    };
+    let record = series;
+    if (!record) {
+      details.setAttribute("aria-busy", "true");
+      notice.textContent = "Loading the 10-year record…";
+      try { record = await (seriesLoad || (seriesLoad = Wh.json("data/series.json"))); }
+      catch { failed(); return; }
+    }
+    if (request !== selectionRequest) return;
+    const row = record?.units?.[String(p.id)], dates = record?.dates;
+    if (!Array.isArray(dates) || dates.length < 2 ||
+        !(Date.parse(dates[0]) < Date.parse(dates[dates.length - 1])) ||
+        !Array.isArray(row?.v) || row.v.length !== dates.length) {
+      failed(); return;
+    }
+    series = record;
+    // Don't steal focus back if the user moved on while the record was loading.
+    const focusHeading = origin && document.activeElement === origin;
+    details.removeAttribute("aria-busy"); notice.textContent = "";
     const card = Wh.ownerCard(p);
     const langs = [["ur", "اردو"], ["hi", "हिन्दी"], ["ml", "മലയാളം"], ["bn", "বাংলা"], ["ps", "پښتو"], ["ar", "العربية"], ["en", "English"]];
     const kind = st === "healthy" ? null : (st === "collapsed" ? null : "alert");
-    $("#panel").innerHTML = `
-      <h3><span>Farm block #${p.id}</span><span class="small" style="color:${S.hex};font-weight:700">● ${S.en}</span></h3>
+    details.innerHTML = `
+      <h3 id="farmDetailsTitle" tabindex="-1"><span>Farm block #${p.id}</span><span class="small" style="color:${S.hex};font-weight:700">● ${S.en}</span></h3>
       <div class="small muted">${p.ha} ha · ${p.lat.toFixed(4)}°N ${p.lon.toFixed(4)}°E · vigour now ${p.recent == null ? "–" : Math.round(p.recent * 100) + "%"} of 2017–18</div>
       <div class="fig ch" id="ch"></div>
       <div class="small muted">${p.alert ? `First WAHA alert: <b>${Wh.mon(p.alert)}</b>. ` : "No sustained decline detected. "}${p.collapse ? `Collapsed: <b>${Wh.mon(p.collapse)}</b>${p.lead != null ? ` — warned <b>${p.lead} months</b> ${p.lead >= 0 ? "before" : "after"}.` : "."}` : ""}</div>
@@ -159,7 +197,7 @@ audio{width:100%;margin-top:6px}
       <div class="tabs" id="tabs">${langs.map(([k, n], i) => `<button class="btn" type="button" data-l="${k}" aria-pressed="${i === 0}">${n}</button>`).join("")}</div>
       <audio id="au" controls preload="none" src="data/voice/${kind}_ur.mp3"></audio>` : ""}
       <div class="row" style="margin-top:12px"><a class="btn wa" id="send" target="_blank" rel="noopener">Send this card on WhatsApp</a></div>`;
-    Wh.chart($("#ch"), series.dates, row, p);
+    Wh.chart($("#ch"), dates, row, p);
     const tabs = document.querySelectorAll("#tabs button");
     tabs.forEach(b => b.onclick = () => { tabs.forEach(x => x.setAttribute("aria-pressed", x === b)); const a = $("#au"); a.src = `data/voice/${kind}_${b.dataset.l}.mp3`; a.play().catch(() => {}); });
     $("#send").href = "https://wa.me/?text=" + encodeURIComponent(card.ar + "\n\n" + card.en + "\n\n" + location.href.split("#")[0] + "#b" + p.id);
@@ -167,11 +205,13 @@ audio{width:100%;margin-top:6px}
     if (blocks) blocks.setStyle(style);
     const lyr = blocks && blocks.getLayers().find(l => l.feature.properties.id === p.id);
     if (lyr) { lyr.setStyle({ weight: 4, color: "#ffffff" }); map.fitBounds(lyr.getBounds(), { maxZoom: 16, padding: [40, 40] }); }
+    if (focusHeading) $("#farmDetailsTitle").focus();
   }
-  function pick(pred, fallback) {
+  function pick(pred, fallback, origin) {
+    if (!gj) return;
     let c = gj.features.filter(f => pred(f.properties)).sort((a, b) => b.properties.ha - a.properties.ha);
     if (!c.length && fallback) c = gj.features.filter(f => fallback(f.properties)).sort((a, b) => b.properties.ha - a.properties.ha);
-    if (c.length) select(c[Math.floor(Math.random() * Math.min(12, c.length))]);
+    if (c.length) select(c[Math.floor(Math.random() * Math.min(12, c.length))], origin);
   }
   // "Find my farm": click anywhere (or use your location) and WAHA picks the nearest block within 1 km
   function nearest(lat, lon) {
@@ -184,19 +224,24 @@ audio{width:100%;margin-top:6px}
     const f = nearest(e.latlng.lat, e.latlng.lng);
     if (f) select(f); else L.popup().setLatLng(e.latlng).setContent("No farm block from 2017–18 within 1 km of here.").openOn(map);
   });
-  $("#pickAlert").onclick = () => pick(p => p.active && p.ha >= 1, p => p.active || p.status === "declining");
-  $("#pickCol").onclick = () => pick(p => p.status === "collapsed" && p.lead != null && p.lead >= 6 && p.ha >= 1, p => p.status === "collapsed");
+  $("#pickAlert").onclick = e => pick(p => p.active && p.ha >= 1, p => p.active || p.status === "declining", keyboardOrigin(e));
+  $("#pickCol").onclick = e => pick(p => p.status === "collapsed" && p.lead != null && p.lead >= 6 && p.ha >= 1, p => p.status === "collapsed", keyboardOrigin(e));
 
   // Visit-first list: active alerts ranked by palm cover at stake
   function visitList() {
     const act = gj.features.map(f => f.properties).filter(p => p.active)
       .map(p => ({ ...p, stake: p.ha * Math.max(0, 1 - (p.recent ?? 1)) })).sort((a, b) => b.stake - a.stake);
     const top = act.slice(0, 20);
-    $("#vt tbody").innerHTML = top.map((p, i) => `<tr><td class="n">${i + 1}</td><td><button class="btn" type="button" data-id="${p.id}" style="min-height:34px;padding:4px 10px">#${p.id}</button></td>
+    $("#vt tbody").innerHTML = top.map((p, i) => `<tr><td class="n">${i + 1}</td><td><button class="btn" type="button" data-id="${p.id}" aria-controls="farmDetails" style="min-height:34px;padding:4px 10px">#${p.id}</button></td>
       <td class="n">${p.ha} ha</td><td class="n">${p.recent == null ? "–" : Math.round(p.recent * 100) + "%"}</td><td>${Wh.mon(p.alert)}</td><td class="n">${p.stake.toFixed(1)} ha</td>
       <td><a href="https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lon}" target="_blank" rel="noopener">Directions</a></td></tr>`).join("");
     $("#vmore").textContent = `${Wh.num(act.length)} blocks on alert in total, ${act.reduce((a, p) => a + p.ha, 0).toFixed(0)} ha. The CSV has all of them with coordinates.`;
-    document.querySelectorAll("#vt button[data-id]").forEach(b => b.onclick = () => { const f = gj.features.find(x => x.properties.id === +b.dataset.id); if (f) { select(f); $("#map").scrollIntoView({ behavior: "smooth", block: "start" }); } });
+    document.querySelectorAll("#vt button[data-id]").forEach(b => b.onclick = e => {
+      const f = gj.features.find(x => x.properties.id === +b.dataset.id);
+      if (!f) return;
+      select(f, keyboardOrigin(e));
+      if (e.detail !== 0) $("#map").scrollIntoView({ behavior: "smooth", block: "start" });
+    });
     $("#csv").onclick = () => {
       const cols = ["rank", "block", "ha", "vigour_now", "alert_since", "at_stake_ha", "lat", "lon"];
       const rows = act.map((p, i) => [i + 1, p.id, p.ha, p.recent, p.alert, p.stake.toFixed(2), p.lat, p.lon].join(","));
@@ -209,8 +254,12 @@ audio{width:100%;margin-top:6px}
   }
 
   Promise.all([Wh.json("data/units.geojson"), Wh.json("data/summary.json")]).then(([g, s]) => {
-    gj = g; summary = s; years = s.years || [];
-    $("#yr").min = years[0]; $("#yr").max = years[years.length - 1]; setYear(years[years.length - 1]);
+    gj = g; summary = s;
+    years = Array.isArray(s.years) ? [...new Set(s.years.filter(Number.isInteger))].sort((a, b) => a - b) : [];
+    $("#play").disabled = years.length < 2;
+    if (years.length) {
+      $("#yr").min = years[0]; $("#yr").max = years[years.length - 1]; setYear(years[years.length - 1]);
+    }
     blocks = L.geoJSON(gj, { style, onEachFeature: (f, l) => l.on("click", e => { L.DomEvent.stopPropagation(e); select(f); }) }).addTo(map);
     kpis(); legend(); visitList();
     const q = new URLSearchParams(location.search), v = q.get("view"), c = (q.get("c") || "").split(",").map(Number);
