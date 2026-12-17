@@ -97,6 +97,7 @@ python -m http.server 8412 --directory site
 ```
 
 The `site/` folder is published to GitHub Pages from the `gh-pages` branch (`scripts/deploy.ps1`).
+For a read-only check of a reviewed commit and an optional local Pages commit, see the [Pages preflight](docs/PAGES_PREFLIGHT.md).
 
 ## 9. Repository map
 
