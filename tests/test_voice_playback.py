@@ -179,6 +179,99 @@ def check_startup_recovery(browser, base):
     print("PASS: blocked startup and localized retry recovery for HTTP 503, bad JSON, bad voice metadata, missing language data, timeout and network failure.")
 
 
+def check_audio_file_retry(browser, base):
+    for lang, error_text, retry_text in [
+        ("ar", "خطأ", "إعادة المحاولة"),
+        ("ur", "نقص", "دوبارہ کوشش کریں"),
+    ]:
+        page = browser.new_page(locale="en-GB", viewport={"width": 390, "height": 844})
+        errors, pending = [], []
+        mode = "available"
+        page.on("pageerror", lambda error: errors.append(str(error)))
+
+        def route_request(route):
+            url = route.request.url
+            if not url.startswith(base + "/"):
+                return route.abort()
+            if url == f"{base}/data/voice/alert_{lang}.mp3":
+                if mode == "failed":
+                    return route.fulfill(status=503, body="synthetic audio outage")
+                if mode == "hold":
+                    pending.append(route)
+                    return  # Hold the same-source retry to test pending behaviour.
+            return route.continue_()
+
+        try:
+            page.route("**/*", route_request)
+            page.goto(f"{base}/test.html?lang={lang}")
+            page.locator("#consent").check()
+            a, retry = page.locator("#au"), page.get_by_role("button", name=retry_text, exact=True)
+            a_src = a.get_attribute("src")
+            assert a_src == f"data/voice/alert_{lang}.mp3"
+            page.locator("#role input").first.check()
+            page.locator("#water input").nth(1).check()
+            page.locator("#words").fill("synthetic draft")
+
+            a.evaluate("el => { el.preload = 'metadata'; el.load(); }")
+            page.wait_for_function("document.querySelector('#au').readyState >= 1")
+            page.locator("#make").click()
+            assert page.locator("#out").is_visible() and page.locator("#wa").get_attribute("href")
+            # Force a failing request without Play so a report exists when the error arrives.
+            mode = "failed"
+            a.evaluate("el => { el.preload = 'metadata'; el.load(); }")
+            retry.wait_for()
+            assert page.locator("#heard").inner_text() == error_text
+            assert page.locator("#heard").get_attribute("role") == "status"
+            assert a.evaluate("el => Boolean(el.error)")
+            assert page.locator("#out").is_hidden() and page.locator("#txt").inner_text() == ""
+            assert not page.locator("#wa").get_attribute("href") and not page.locator("#mail").get_attribute("href")
+            page.locator("#make").evaluate("el => el.click()")
+            assert page.locator("#out").is_hidden()
+
+            page.locator("#lang").focus()
+            for _ in range(12):
+                page.keyboard.press("Tab")
+                if retry.evaluate("el => el === document.activeElement"):
+                    break
+            assert retry.evaluate("el => el === document.activeElement")
+            mode = "hold"
+            page.keyboard.press("Enter")
+            assert retry.evaluate("el => el === document.activeElement")
+            assert retry.get_attribute("aria-disabled") == "true"
+            retry.press("Space")
+            assert len(pending) == 1
+            page.locator("#make").evaluate("el => el.click()")
+            assert page.locator("#out").is_hidden()
+            assert page.locator("#consent").is_checked()
+            assert page.locator("#lang").input_value() == lang
+            assert page.locator("#role input").first.is_checked() and page.locator("#water input").nth(1).is_checked()
+            assert page.locator("#words").input_value() == "synthetic draft"
+            mode = "available"
+            pending[0].continue_()
+            retry.wait_for(state="hidden")
+            assert a.get_attribute("src") == a_src
+            assert a.evaluate("el => el === document.activeElement")
+            assert a.evaluate("el => el.paused && el.currentTime === 0 && el.played.length === 0")
+            assert page.locator("#out").is_hidden()
+
+            page.locator("#make").click()
+            report = page.locator("#txt").inner_text()
+            assert "unique audio played: 0% · starts/resumes: 0" in report
+            assert "Playback measurements restart after an audio load error." in report
+            # This separate, explicit Play action, unlike Retry, starts recording playback.
+            a.evaluate("el => el.play()")
+            page.wait_for_function("document.querySelector('#au').currentTime >= .3")
+            assert page.locator("#out").is_hidden()
+            page.locator("#make").click()
+            report = page.locator("#txt").inner_text()
+            assert "starts/resumes: 1" in report
+            assert int(re.search(r"unique audio played: (\d+)%", report)[1]) > 0
+            assert f"language: {lang}" in report and "synthetic draft" in report and not errors
+        finally:
+            page.close()
+    print("PASS: Arabic and Urdu audio failures and keyboard retry, same clip/no autoplay, retained consent/draft, invalid shares cleared, real playback only.")
+
+
 def check(page, base):
     errors = []
     page.on("pageerror", lambda error: errors.append(str(error)))
@@ -259,6 +352,7 @@ if __name__ == "__main__":
                 base = f"http://127.0.0.1:{server.server_port}"
                 check_language_links(browser, base)
                 check_startup_recovery(browser, base)
+                check_audio_file_retry(browser, base)
                 check(browser.new_page(locale="en", viewport={"width": 390, "height": 844}), base)
             finally:
                 browser.close()

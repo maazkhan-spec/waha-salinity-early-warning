@@ -69,7 +69,8 @@ pre{direction:ltr;text-align:left}
       <h2><i>3</i><span data-t="listen_h">Listen once, like a real message</span></h2>
       <p data-t="listen_p">Imagine you work on a date farm in Liwa and this arrives on WhatsApp. Listen to the end. Try not to replay it.</p>
       <audio id="au" controls preload="none"></audio>
-      <p class="small muted" id="heard">Not played yet.</p>
+      <p class="small muted" id="heard" role="status">Not played yet.</p>
+      <button class="btn" id="audioRetry" type="button" aria-describedby="heard" hidden>Retry</button>
     </div>
 
     <div class="card step">
@@ -129,7 +130,19 @@ pre{direction:ltr;text-align:left}
   let UI = null, L = "en", heard = ["not_played"], ready = false;
   const rtl = k => ["ar", "ur", "ps"].includes(k);
   const tr = (k, n) => { const d = (UI && UI[L]) || {}, e = (UI && UI.en) || {}; return String(d[k] ?? e[k] ?? k).replace("{n}", n); };
-  const showHeard = () => { $("#heard").innerHTML = heard[0] === "heard" ? `<span class="ok">${Wh.esc(tr("heard"))}</span>` : Wh.esc(tr(heard[0], heard[1])); };
+  const player = $("#au"), audioRetry = $("#audioRetry");
+  let audioState = "ready", retriedAudio = false;
+  const showHeard = () => {
+    const [errorLabel, retryLabel] = bootCopy[L] || bootCopy.en;
+    audioRetry.textContent = retryLabel;
+    audioRetry.hidden = audioState === "ready";
+    audioRetry.setAttribute("aria-disabled", String(audioState === "retrying"));
+    if (audioState !== "ready") {
+      $("#heard").textContent = audioState === "failed" ? errorLabel : retryLabel + "…";
+    } else {
+      $("#heard").innerHTML = heard[0] === "heard" ? `<span class="ok">${Wh.esc(tr("heard"))}</span>` : Wh.esc(tr(heard[0], heard[1]));
+    }
+  };
   const applyUI = () => {
     $("main").lang = L; $("main").dir = rtl(L) ? "rtl" : "ltr";
     document.querySelectorAll("[data-t]").forEach(el => { el.textContent = tr(el.dataset.t); });
@@ -166,8 +179,9 @@ pre{direction:ltr;text-align:left}
     return { full, percent: full ? 100 : Math.min(99, Math.round(100 * seconds / a.duration)) };
   };
   const setSrc = () => {
-    const a = $("#au");
-    a.src = `data/voice/alert_${$("#lang").value}.mp3`; a.load();
+    audioState = "ready"; retriedAudio = false;
+    player.preload = "none";
+    player.src = `data/voice/alert_${$("#lang").value}.mp3`; player.load();
     plays = 0; ended = false; heard = ["not_played"]; showHeard();
     // Keep the participant's role, but do not attach another clip's responses.
     document.querySelectorAll('#first input,#acts input,#water input,#und input,#nat input,#act input').forEach(el => { el.checked = false; });
@@ -249,15 +263,42 @@ pre{direction:ltr;text-align:left}
   }
   retry.addEventListener("click", () => loadQuestionnaire(true));
   loadQuestionnaire();
-  $("#au").addEventListener("play", () => { discardResult(); plays++; heard = plays > 1 ? ["played", plays] : ["playing"]; showHeard(); });
-  $("#au").addEventListener("ended", e => {
+  player.addEventListener("error", () => {
+    if (!player.error) return;
+    audioState = "failed";
+    discardResult(); showHeard();
+  });
+  audioRetry.addEventListener("click", () => {
+    if (audioState !== "failed" || !ready || !$("#consent").checked) return;
+    audioState = "retrying"; retriedAudio = true;
+    // Loading the same source starts a new playback timeline, not a play.
+    // Keep consent, language and draft answers intact.
+    plays = 0; ended = false; heard = ["not_played"];
+    discardResult(); showHeard();
+    player.preload = "metadata";
+    player.load();
+  });
+  player.addEventListener("loadedmetadata", () => {
+    if (audioState !== "retrying" || player.error || player.readyState < 1) return;
+    const focusPlayer = document.activeElement === audioRetry;
+    audioState = "ready"; player.preload = "none";
+    showHeard();
+    if (focusPlayer) player.focus();
+  });
+  player.addEventListener("play", () => {
+    discardResult();
+    if (audioState === "failed") return;
+    plays++; heard = plays > 1 ? ["played", plays] : ["playing"]; showHeard();
+  });
+  player.addEventListener("ended", e => {
+    if (audioState !== "ready") return;
     ended = true;
     heard = coverage(e.target)?.full ? ["heard"] : ["played", plays];
     showHeard();
   });
 
   $("#make").onclick = () => {
-    if (!ready || !$("#consent").checked) return;
+    if (!ready || !$("#consent").checked || audioState !== "ready") return;
     // Freeze the playback snapshot before measuring it; resuming discards the share links.
     $("#au").pause();
     const measured = coverage($("#au"));
@@ -270,6 +311,7 @@ pre{direction:ltr;text-align:left}
       `Tester: ${code} · ${day} · consent: yes`,
       `Role: ${val("role")} · language: ${$("#lang").value} · first language: ${val("first")}`,
       `Playback reached the end: ${ended ? "yes" : "no"} · unique audio played: ${percent} · starts/resumes: ${plays}`,
+      ...(retriedAudio ? ["Playback measurements restart after an audio load error."] : []),
       `Actions recalled: ${right} of 3 right, ${wrong} wrong (${picked.map(k => ACTS[k][0]).join("; ") || "none"})`,
       `Water: ${val("water")}`,
       `Understood (1-5): ${val("und")} · natural (1-5): ${val("nat")} · would act today: ${val("act")}`,
@@ -281,7 +323,14 @@ pre{direction:ltr;text-align:left}
     $("#mail").href = "mailto:?subject=" + encodeURIComponent("WAHA test result " + code) + "&body=" + encodeURIComponent(t);
     $("#out").scrollIntoView({ behavior: "smooth" });
   };
-  $("#copy").onclick = async () => { try { await navigator.clipboard.writeText($("#txt").textContent); $("#copy").textContent = tr("copied"); } catch (e) { $("#copy").textContent = tr("selcopy"); } };
+  $("#copy").onclick = async () => {
+    const snapshot = $("#txt").textContent;
+    if ($("#out").hidden || !snapshot) return;
+    let label = "copied";
+    try { await navigator.clipboard.writeText(snapshot); }
+    catch { label = "selcopy"; }
+    if (!$("#out").hidden && $("#txt").textContent === snapshot) $("#copy").textContent = tr(label);
+  };
 }
 </script>
 </body>
