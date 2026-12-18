@@ -66,8 +66,8 @@
     const vig = p.recent == null ? "–" : Math.round(p.recent * 100) + "%";
     if (st === "alert" || st === "declining") {
       return {
-        ar: `🌴 واحة · تنبيه مزرعة\nالموقع: ${where} (${p.ha} هكتار)\nقوة النخيل: ${vig} من مستواها في ٢٠١٧–٢٠١٨، وأضعف من المزارع المجاورة.\nالإجراء: تفقّد النقاطات وابحث عن الملح الأبيض في الجزء المحدد. أُرسلت رسالة صوتية للعامل بلغته.\nإن احتجت مساعدة: مركز الإرشاد الزراعي في أبوظبي (أدافسا).`,
-        en: `🌴 WAHA · farm alert\nLocation: ${where} (${p.ha} ha)\nPalm vigour: ${vig} of its 2017–18 level, weaker than neighbouring farms.\nAction: check drippers and look for white salt in the marked block. A voice note went to your worker in their language.\nNeed help: ADAFSA agricultural extension.`
+        ar: `🌴 واحة · تنبيه مزرعة\nالموقع: ${where} (${p.ha} هكتار)\nقوة النخيل: ${vig} من مستواها في ٢٠١٧–٢٠١٨، وأضعف من المزارع المجاورة.\nالإجراء: تفقّد النقاطات وابحث عن الملح الأبيض في الجزء المحدد. تتوفر رسالة صوتية بلغة العامل يمكن مشاركتها معه.\nإن احتجت مساعدة: مركز الإرشاد الزراعي في أبوظبي (أدافسا).`,
+        en: `🌴 WAHA · farm alert\nLocation: ${where} (${p.ha} ha)\nPalm vigour: ${vig} of its 2017–18 level, weaker than neighbouring farms.\nAction: check drippers and look for white salt in the marked block. A voice note in your worker's language is available to share.\nNeed help: ADAFSA agricultural extension.`
       };
     }
     if (st === "collapsed") {
