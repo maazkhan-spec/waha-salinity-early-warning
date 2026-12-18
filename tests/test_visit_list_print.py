@@ -60,6 +60,10 @@ def check(browser):
         rows = page.locator("#vt tbody tr")
         top = RANKED[:20]
         expect(rows).to_have_count(len(top))
+        expect(page.get_by_role("columnheader",name="First replay alert")).to_be_visible()
+        expect(page.locator("#visitTiming")).to_contain_text("not how long an alert stayed active")
+        expect(page.locator("#visitTiming code")).to_have_text("alert_since")
+        expect(rows.filter(has_text="#650")).to_contain_text("Jul 2021")
         expect(rows.first.get_by_role("button",name=f"#{top[0]['id']}",exact=True)).to_be_visible()
         expect(rows.first.get_by_role("link",name="Directions",exact=True)).to_have_attribute(
             "href",f"https://www.google.com/maps/dir/?api=1&destination={top[0]['lat']},{top[0]['lon']}")
@@ -73,6 +77,7 @@ def check(browser):
         assert csv_text.splitlines()[0]=="rank,block,ha,vigour_now,alert_since,at_stake_ha,lat,lon"
         parsed = list(csv.DictReader(StringIO(csv_text)))
         assert [int(row["block"]) for row in parsed] == [b["id"] for b in RANKED]
+        assert [row["alert_since"] for row in parsed] == [b.get("alert") or "" for b in RANKED]
         assert [float(row["lat"]) for row in parsed] == [b["lat"] for b in RANKED]
         assert [float(row["lon"]) for row in parsed] == [b["lon"] for b in RANKED]
         page.locator("#prt").press("Enter")
@@ -88,6 +93,9 @@ def check(browser):
             assert f"mosaic label {SUMMARY['last']}" in flattened and "not a live feed" in flattened
             assert f"top {len(top)} of {len(RANKED)} flagged blocks" in flattened
             assert "Latitude, longitude" in flattened
+            assert "First replay alert" in flattened and "On alert since" not in flattened
+            assert "not how long an alert stayed active" in flattened
+            assert re.search(r"#650\b[^\n]*Jul 2021",txt)
             assert "Ask the owner or manager for permission" in flattened
             assert "Directions" not in txt and "Download all as CSV" not in txt
             for b in top:

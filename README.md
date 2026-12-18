@@ -30,6 +30,8 @@ In the archived narration, “today” refers to the **256 alerts in the Q4 2026
 | Flagged **3+ months** ahead, by collapse classification | **85 of 93 gradual** (91%); **1 of 9 sudden** |
 | Blocks on alert in the Q4 2026 satellite snapshot | **256** — ranked on the satellite map's [visit-first list](https://maazkhan-spec.github.io/waha-salinity-early-warning/#visit) |
 
+The visit-first list ranks blocks flagged in the shipped satellite snapshot. “First replay alert” shows the first historical flag, not how long the block stayed on alert. The CSV column `alert_since` keeps its existing name and contains that first date.
+
 The sudden classification means the last available canopy observation before collapse was at or above the alert threshold. An earlier flag does not identify what caused the loss.
 
 The rule was written into [`pipeline/config.py`](pipeline/config.py) before the test ran; at each date WAHA saw only the past. The [proof page](https://maazkhan-spec.github.io/waha-salinity-early-warning/proof.html) shows all 18 settings tested, the lead-time distribution and what became of every alerted block.

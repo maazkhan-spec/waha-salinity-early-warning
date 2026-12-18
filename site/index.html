@@ -105,12 +105,14 @@ audio{width:100%;margin-top:6px}
       <p class="muted visit-screen" style="margin:6px 0 0">Blocks flagged in the satellite snapshot, ranked by palm cover at stake (area × how far vigour has fallen).</p></div>
       <div class="row"><button class="btn" type="button" id="csv">Download all as CSV</button><button class="btn" type="button" id="prt">Print</button></div>
     </div>
+    <p class="small muted visit-screen" id="visitTiming" style="margin:10px 0 0">Dates mark the first flag in the historical replay, not how long an alert stayed active. The CSV keeps the name <code>alert_since</code> for that same first date.</p>
     <div class="visit-paper">
       <p id="visitPrintDate"><b>Historical satellite snapshot unavailable.</b> No visit ranking printed.</p>
       <p id="visitPrintCount"></p>
+      <p class="small">Dates mark the first flag in the historical replay, not how long an alert stayed active.</p>
       <p class="small">Inspection priority is not a salinity diagnosis. Coordinates are rounded public block locations, not access directions. Ask the owner or manager for permission before entering or recording measurements.</p>
     </div>
-    <div class="scroll" style="margin-top:12px"><table id="vt"><thead><tr><th class="n">#</th><th>Block</th><th class="n">Area</th><th class="n">Vigour in snapshot</th><th>On alert since</th><th class="n">At stake</th><th class="visit-screen"></th><th class="visit-paper">Latitude, longitude</th></tr></thead><tbody></tbody></table></div>
+    <div class="scroll" style="margin-top:12px"><table id="vt"><thead><tr><th class="n">#</th><th>Block</th><th class="n">Area</th><th class="n">Vigour in snapshot</th><th>First replay alert</th><th class="n">At stake</th><th class="visit-screen"></th><th class="visit-paper">Latitude, longitude</th></tr></thead><tbody></tbody></table></div>
     <p class="small muted" id="vmore" style="margin-top:8px"></p>
   </section>
 </main>
