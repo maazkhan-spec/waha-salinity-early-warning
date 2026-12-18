@@ -177,8 +177,15 @@ audio{width:100%;margin-top:6px}
   // Native keyboard and assistive-technology button activation have no pointer click count.
   // Remember the focus only for that explicit activation; never for map selection or boot.
   const keyboardOrigin = e => e.detail === 0 ? document.activeElement : null;
+  function clearVoiceDownload(link) {
+    link.hidden = true;
+    link.removeAttribute("href");
+    link.removeAttribute("download");
+  }
   async function select(f, origin = null) {
     const request = ++selectionRequest, details = $("#farmDetails"), notice = $("#farmStatus");
+    const oldDownload = $("#workerDownload");
+    if (oldDownload) clearVoiceDownload(oldDownload);
     const p = f.properties, st = Wh.statusOf(p), S = Wh.STATUS[st];
     const failed = () => {
       if (request !== selectionRequest) return;
@@ -205,8 +212,8 @@ audio{width:100%;margin-top:6px}
     const focusHeading = origin && document.activeElement === origin;
     details.removeAttribute("aria-busy"); notice.textContent = "";
     const card = Wh.ownerCard(p);
-    const langs = [["ur", "اردو"], ["hi", "हिन्दी"], ["ml", "മലയാളം"], ["bn", "বাংলা"], ["ps", "پښتو"], ["ar", "العربية"], ["en", "English"]];
-    const kind = st === "healthy" ? null : (st === "collapsed" ? null : "alert");
+    const langs = [["ur", "اردو", "Urdu"], ["hi", "हिन्दी", "Hindi"], ["ml", "മലയാളം", "Malayalam"], ["bn", "বাংলা", "Bengali"], ["ps", "پښتو", "Pashto"], ["ar", "العربية", "Arabic"], ["en", "English", "English"]];
+    const workerNote = st === "alert" || st === "declining";
     details.innerHTML = `
       <h3 id="farmDetailsTitle" tabindex="-1"><span>Farm block #${p.id}</span><span class="small" style="color:${S.hex};font-weight:700">● ${S.en}</span></h3>
       <div class="small muted">${p.ha} ha · ${p.lat.toFixed(4)}°N ${p.lon.toFixed(4)}°E · snapshot vigour ${p.recent == null ? "–" : Math.round(p.recent * 100) + "%"} of 2017–18</div>
@@ -215,13 +222,57 @@ audio{width:100%;margin-top:6px}
       <h3 style="margin-top:14px">Message to the owner</h3>
       <div class="wa" dir="rtl">${Wh.esc(card.ar)}</div>
       <div class="wa" style="margin-top:6px">${Wh.esc(card.en)}</div>
-      ${kind ? `<h3 style="margin-top:14px">Voice note to the worker</h3>
-      <div class="tabs" id="tabs">${langs.map(([k, n], i) => `<button class="btn" type="button" data-l="${k}" aria-pressed="${i === 0}">${n}</button>`).join("")}</div>
-      <audio id="au" controls preload="none" src="data/voice/${kind}_ur.mp3"></audio>` : ""}
-      <div class="row" style="margin-top:12px"><a class="btn wa" id="send" target="_blank" rel="noopener">Send this card on WhatsApp</a></div>`;
+      ${workerNote ? `<h3 style="margin-top:14px">Voice note for the worker</h3>
+      <div class="tabs" id="tabs">${langs.map(([k, n], i) => `<button class="btn" type="button" lang="${k}" data-l="${k}" aria-pressed="${i === 0}">${n}</button>`).join("")}</div>
+      <audio id="au" controls preload="metadata" aria-labelledby="workerAudioLang"></audio>
+      <span class="small muted" id="workerAudioLang"></span>
+      <p class="small muted" id="workerAudioNote">Generic example, not a farm-specific recording. Download to forward it yourself; nothing is sent automatically.</p>
+      <a class="btn" id="workerDownload" aria-describedby="workerAudioNote" hidden></a>
+      <p class="small muted" id="workerAudioStatus" role="status"></p>` : ""}
+      <div class="row" style="margin-top:12px"><a class="btn wa" id="send" target="_blank" rel="noopener">Send this card on WhatsApp</a><span class="small muted">Owner text only</span></div>`;
     Wh.chart($("#ch"), dates, row, p);
-    const tabs = document.querySelectorAll("#tabs button");
-    tabs.forEach(b => b.onclick = () => { tabs.forEach(x => x.setAttribute("aria-pressed", x === b)); const a = $("#au"); a.src = `data/voice/${kind}_${b.dataset.l}.mp3`; a.play().catch(() => {}); });
+    if (workerNote) {
+      const audio = $("#au"), download = $("#workerDownload");
+      const label = $("#workerAudioLang"), status = $("#workerAudioStatus");
+      const tabs = document.querySelectorAll("#tabs button");
+      let voice = null;
+      const current = () => request === selectionRequest && voice &&
+        audio.currentSrc === voice.url;
+      audio.addEventListener("loadedmetadata", () => {
+        if (!current() || audio.error || audio.readyState < audio.HAVE_METADATA) return;
+        download.href = voice.url;
+        download.download = "WAHA-worker-alert-" + voice.code + ".mp3";
+        download.textContent = "Download worker voice note (" + voice.name + ")";
+        download.hidden = false;
+        status.textContent = "";
+      });
+      audio.addEventListener("error", () => {
+        if (request !== selectionRequest || !voice ||
+            (audio.currentSrc || audio.src) !== voice.url) return;
+        clearVoiceDownload(download);
+        status.textContent = "Worker audio unavailable. Retry this language or choose another.";
+      });
+      function chooseVoice(code, play) {
+        clearVoiceDownload(download);
+        voice = null;
+        const language = langs.find(k => k[0] === code);
+        if (!language) {
+          status.textContent = "Worker audio unavailable for this language.";
+          return;
+        }
+        const path = "data/voice/alert_" + code + ".mp3";
+        const target = new URL(path, location.href);
+        if (target.origin !== location.origin) return;
+        voice = {code, name: language[2], url: target.href};
+        tabs.forEach(b => b.setAttribute("aria-pressed", b.dataset.l === code));
+        label.textContent = "Worker voice note: " + voice.name;
+        status.textContent = "Checking the selected audio…";
+        audio.src = path;
+        if (play) audio.play().catch(() => {});
+      }
+      tabs.forEach(b => b.onclick = () => chooseVoice(b.dataset.l, true));
+      chooseVoice("ur", false);
+    }
     $("#send").href = "https://wa.me/?text=" + encodeURIComponent(card.ar + "\n\n" + card.en + "\n\n" + location.href.split("#")[0] + "#b" + p.id);
     history.replaceState(null, "", "#b" + p.id);
     if (blocks) blocks.setStyle(style);
