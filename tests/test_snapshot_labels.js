@@ -15,7 +15,7 @@ const feature = id => ({ properties: { id, active: true, status: "declining", re
 
 async function render(page, summary) {
   const nodes = new Map();
-  const makeNode = () => ({ innerHTML:"", textContent:"", style:{}, setAttribute() {}, addEventListener() {} });
+  const makeNode = () => ({ innerHTML:"", textContent:"", style:{}, setAttribute() {}, removeAttribute() {}, addEventListener() {} });
   function node(key) {
     if (!nodes.has(key)) nodes.set(key, makeNode());
     return nodes.get(key);
@@ -58,7 +58,7 @@ async function render(page, summary) {
   assert.equal(r.requests.length, 2);
 
   r = await render("pitch.html", shipped);
-  assert.ok(r.nodes.get("#nums").innerHTML.includes("blocks on alert · " + expectedQuarter + " snapshot"));
+  assert.ok(r.nodes.get("#nums").innerHTML.includes("blocks on alert · " + expectedQuarter + " satellite snapshot"));
   assert.equal(r.nodes.get("#pdfSnapshot").textContent, "Site snapshot · " + expectedQuarter);
   assert.match(read("pitch.html"), /href="deck\.pdf" download[^>]*>Static PDF</);
   assert.match(read("pitch.html"), /@media print[^\n]+\.nav\{display:none\}/);
