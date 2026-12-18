@@ -83,5 +83,19 @@
     return { ar: `🌴 واحة · مزرعتك سليمة. قوة النخيل ${vig} من مستواها في ٢٠١٧–٢٠١٨.`, en: `🌴 WAHA · your farm looks healthy. Palm vigour ${vig} of its 2017–18 level.` };
   }
 
-  window.WAHA = { STATUS, esc, json, pct, num, mon, monAr, snapshotQuarter, statusOf, shell, chart, ownerCard, REPO };
+  // Map cards can leave the dashboard. Keep their date context in the actual shareable text.
+  function withOwnerSnapshot(card, date) {
+    const quarter = snapshotQuarter(date);
+    let en = "Historical satellite record; snapshot date unavailable. Not a live alert.";
+    let ar = "سجل تاريخي من الأقمار الصناعية؛ تاريخ اللقطة غير متاح. ليس تنبيهًا مباشرًا.";
+    if (quarter) {
+      const arQuarters = ["الأول", "الثاني", "الثالث", "الرابع"];
+      const year = quarter.slice(3).replace(/\d/g, d => "٠١٢٣٤٥٦٧٨٩"[Number(d)]);
+      en = `Historical satellite snapshot: ${quarter}. Not a live alert.`;
+      ar = `لقطة تاريخية من الأقمار الصناعية: الربع ${arQuarters[Number(quarter[1]) - 1]} ${year}. ليست تنبيهًا مباشرًا.`;
+    }
+    return {ar: ar + "\n\n" + card.ar, en: en + "\n\n" + card.en};
+  }
+
+  window.WAHA = { STATUS, esc, json, pct, num, mon, monAr, snapshotQuarter, statusOf, shell, chart, ownerCard, withOwnerSnapshot, REPO };
 })();

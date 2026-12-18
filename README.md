@@ -5,11 +5,13 @@
 > Satellites see a Liwa farm weakening years before the palms die.
 > WAHA turns that signal into a voice note, in the language of the person holding the hose.
 
-**Live map:** https://maazkhan-spec.github.io/waha-salinity-early-warning/ ·
+**Satellite map:** https://maazkhan-spec.github.io/waha-salinity-early-warning/ ·
 **Backtest proof:** [proof.html](https://maazkhan-spec.github.io/waha-salinity-early-warning/proof.html) ·
 **Hear the alert in 7 languages:** [alert.html](https://maazkhan-spec.github.io/waha-salinity-early-warning/alert.html) ·
 **Pitch deck:** [pitch.html](https://maazkhan-spec.github.io/waha-salinity-early-warning/pitch.html) ([PDF](docs/deck.pdf)) ·
-**Demo video:** [video/demo.mp4](video/demo.mp4) (2:56, captions: [video/demo.srt](video/demo.srt))
+**Archived demo video:** [video/demo.mp4](video/demo.mp4) (2:56, captions: [video/demo.srt](video/demo.srt))
+
+In the archived narration, “today” refers to the **256 alerts in the Q4 2026 satellite snapshot**, not current conditions. The WhatsApp scenes illustrate manual sharing, not verified delivery. Three online participants, none of them farm workers, tried the voice note; no retest or on-farm outcome has been verified.
 
 [![A Liwa farm block that WAHA flagged in April 2022, 48 months before it collapsed](docs/img/hero.jpg)](https://maazkhan-spec.github.io/waha-salinity-early-warning/#b413)
 
@@ -20,13 +22,15 @@
 | | |
 |---|---|
 | Farm blocks watched | **1,563** blocks, 8,779 ha of 2017–18 farmland, 40 quarterly Sentinel-2 mosaics |
-| Blocks that collapsed (fell below half their own green cover, for good) | **102** blocks, 200 ha |
+| Satellite-defined collapses (below half their own baseline through the remaining observations) | **102** blocks, 200 ha |
 | Collapses warned **3+ months** ahead | **84%** (86 of 102) |
 | Collapses warned **6+ months** / **12+ months** ahead | **77%** / **70%** |
 | Median warning | **21 months** before collapse |
-| Healthy blocks that ever raised an alert | **10%** (97 of 980; all recovered later) |
-| Sudden losses (normal one quarter, gone the next) | 9 of 102; of the 93 gradual collapses WAHA warned **91%** 3+ months ahead (median 27 months) |
+| Blocks that ended the record healthy and ever raised an alert | **10%** (97 of 980) |
+| Flagged **3+ months** ahead, by collapse classification | **85 of 93 gradual** (91%); **1 of 9 sudden** |
 | Blocks on alert in the Q4 2026 satellite snapshot | **256** — ranked on the satellite map's [visit-first list](https://maazkhan-spec.github.io/waha-salinity-early-warning/#visit) |
+
+The sudden classification means the last available canopy observation before collapse was at or above the alert threshold. An earlier flag does not identify what caused the loss.
 
 The rule was written into [`pipeline/config.py`](pipeline/config.py) before the test ran; at each date WAHA saw only the past. The [proof page](https://maazkhan-spec.github.io/waha-salinity-early-warning/proof.html) shows all 18 settings tested, the lead-time distribution and what became of every alerted block.
 

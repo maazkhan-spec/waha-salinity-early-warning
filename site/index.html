@@ -232,6 +232,7 @@ audio{width:100%;margin-top:6px}
     const focusHeading = origin && document.activeElement === origin;
     details.removeAttribute("aria-busy"); notice.textContent = "";
     const card = Wh.ownerCard(p);
+    const datedCard = Wh.withOwnerSnapshot(card, summary?.last);
     const langs = [["ur", "اردو", "Urdu"], ["hi", "हिन्दी", "Hindi"], ["ml", "മലയാളം", "Malayalam"], ["bn", "বাংলা", "Bengali"], ["ps", "پښتو", "Pashto"], ["ar", "العربية", "Arabic"], ["en", "English", "English"]];
     const workerNote = st === "alert" || st === "declining";
     details.innerHTML = `
@@ -240,8 +241,8 @@ audio{width:100%;margin-top:6px}
       <div class="fig ch" id="ch"></div>
       <div class="small muted">${p.alert ? `First WAHA alert: <b>${Wh.mon(p.alert)}</b>. ` : "No sustained decline detected. "}${p.collapse ? `Collapsed: <b>${Wh.mon(p.collapse)}</b>${p.lead != null ? ` — warned <b>${p.lead} months</b> ${p.lead >= 0 ? "before" : "after"}.` : "."}` : ""}</div>
       <h3 style="margin-top:14px">Message to the owner</h3>
-      <div class="wa" dir="rtl">${Wh.esc(card.ar)}</div>
-      <div class="wa" style="margin-top:6px">${Wh.esc(card.en)}</div>
+      <div class="wa" dir="rtl">${Wh.esc(datedCard.ar)}</div>
+      <div class="wa" style="margin-top:6px">${Wh.esc(datedCard.en)}</div>
       ${workerNote ? `<h3 style="margin-top:14px">Voice note for the worker</h3>
       <div class="tabs" id="tabs">${langs.map(([k, n], i) => `<button class="btn" type="button" lang="${k}" data-l="${k}" aria-pressed="${i === 0}">${n}</button>`).join("")}</div>
       <audio id="au" controls preload="metadata" aria-labelledby="workerAudioLang"></audio>
@@ -293,7 +294,7 @@ audio{width:100%;margin-top:6px}
       tabs.forEach(b => b.onclick = () => chooseVoice(b.dataset.l, true));
       chooseVoice("ur", false);
     }
-    $("#send").href = "https://wa.me/?text=" + encodeURIComponent(card.ar + "\n\n" + card.en + "\n\n" + location.href.split("#")[0] + "#b" + p.id);
+    $("#send").href = "https://wa.me/?text=" + encodeURIComponent(datedCard.ar + "\n\n" + datedCard.en + "\n\n" + location.href.split("#")[0] + "#b" + p.id);
     history.replaceState(null, "", "#b" + p.id);
     if (blocks) blocks.setStyle(style);
     const lyr = blocks && blocks.getLayers().find(l => l.feature.properties.id === p.id);

@@ -22,14 +22,33 @@ for (const status of [{status:"declining", active:true},{status:"declining", act
   assert.doesNotMatch(card.en, /went to your worker|was sent/i);
   assert.doesNotMatch(card.ar, /أُرسلت رسالة صوتية/);
 }
+for (const status of [
+  {status:"declining", active:true}, {status:"declining", active:false},
+  {status:"healthy", active:false}, {status:"collapsed", active:false, collapse:"2025-10-15"},
+]) {
+  const original = window.WAHA.ownerCard({...block, ...status});
+  const dated = window.WAHA.withOwnerSnapshot(original, "2026-10-15");
+  assert.match(dated.en, /^Historical satellite snapshot: Q4 2026\. Not a live alert\./);
+  assert.match(dated.ar, /الربع الرابع ٢٠٢٦\. ليست تنبيهًا مباشرًا/);
+  assert.ok(dated.en.endsWith(original.en) && dated.ar.endsWith(original.ar));
+  assert.doesNotMatch(original.en, /Historical satellite snapshot/); // generic demos remain unchanged
+  for (const unavailable of [undefined, null, "2026-02-31", "bad"]) {
+    const noDate = window.WAHA.withOwnerSnapshot(original, unavailable);
+    assert.match(noDate.en, /^Historical satellite record; snapshot date unavailable\. Not a live alert\./);
+    assert.match(noDate.ar, /تاريخ اللقطة غير متاح/);
+    assert.doesNotMatch(noDate.en, /Q\d \d{4}/); // no invented date
+  }
+}
 assert.equal(calls.length, 0);
 
 const index = read("index.html");
 assert.match(index, /content="[^"]*with shareable voice guidance[^"]*"/);
 assert.ok(index.indexOf("const card = Wh.ownerCard(p);") >= 0);
 assert.ok(index.indexOf("const card = Wh.ownerCard(p);") < index.indexOf('$("#send").href ='));
+assert.match(index, /Wh\.withOwnerSnapshot\(card, summary\?\.last\)/);
+assert.match(index, /encodeURIComponent\(datedCard\.ar .* datedCard\.en/);
 const preview = read("alert.html");
 assert.match(preview, /The demo prepares both; it does not send them automatically/);
 assert.match(preview, /<b>Recovery example:<\/b>/);
 
-console.log("Owner-card EN/AR, share metadata and alert preview wording pass.");
+console.log("Owner-card EN/AR, dated shared text, invalid date and generic previews pass.");
