@@ -29,6 +29,7 @@
 .ml{font-family:"Noto Sans Malayalam",sans-serif}.bn{font-family:"Noto Sans Bengali",sans-serif}.hi{font-family:"Noto Sans Devanagari",sans-serif}
 audio{width:100%;margin-top:8px}
 section{margin-top:clamp(30px,5vw,56px)}
+#tfields{border:0;margin:10px 0 0;padding:0;min-inline-size:0}
 .form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:0 14px}
 @media(max-width:860px){.grid2{grid-template-columns:minmax(0,1fr)}.screen{height:560px}}
 </style>
@@ -61,19 +62,29 @@ section{margin-top:clamp(30px,5vw,56px)}
 
   <section class="card" id="test">
     <h2>Test with a worker: did they understand?</h2>
-    <p class="muted">Use this during farm visits. Get consent first, play the voice note in the worker's language, then ask the three questions. Results are kept on this device only. Copy them into <code>proof/user-tests/test_log.csv</code>. No names.</p>
-    <form id="tf" class="form">
-      <div><label for="tid">Tester code</label><input id="tid" placeholder="T01" required></div>
-      <div><label for="trole">Role</label><select id="trole"><option>farm worker</option><option>farm owner</option><option>farm manager</option><option>extension officer</option><option>other</option></select></div>
-      <div><label for="tlang">Language played</label><select id="tlang"></select></div>
-      <div><label for="ttown">Town</label><input id="ttown" placeholder="Liwa"></div>
-      <div><label for="tq1">Understood (1 = not at all, 5 = fully)</label><select id="tq1"><option>5</option><option>4</option><option>3</option><option>2</option><option>1</option></select></div>
-      <div><label for="tq2">Could repeat the 3 actions?</label><select id="tq2"><option>all 3</option><option>2</option><option>1</option><option>none</option></select></div>
-      <div><label for="tq3">Would act on it?</label><select id="tq3"><option>yes</option><option>maybe</option><option>no</option></select></div>
-      <div><label for="tc">Consent given</label><select id="tc"><option>yes</option><option>no</option></select></div>
-      <div style="grid-column:1/-1"><label for="tquote">What they said (no names)</label><input id="tquote"></div>
-      <div class="row" style="grid-column:1/-1;margin-top:12px"><button class="btn go" type="submit">Save test</button><button class="btn" type="button" id="tcopy">Copy all as CSV</button></div>
+    <p class="muted" id="tc-scope">Before choosing Yes, explain that taking part is voluntary. Their answers and any quote they agree to include can be saved on this device and copied to the test log without names, contact details or identifying farm details. Nothing is sent automatically. If they agree, play the voice note in their language and record what they actually answered.</p>
+    <form id="tf" autocomplete="off">
+      <div><label for="tc">Did the worker agree to save and share their responses?</label><select id="tc" aria-describedby="tc-scope" required disabled>
+        <option value="" selected disabled>Choose consent</option><option value="yes">Yes, they agreed to save and share</option><option value="no">No, they did not agree</option>
+      </select></div>
+      <p id="tstatus" class="small muted" role="status">Loading the voice-note languages…</p>
+      <button class="btn" id="tretry" type="button" aria-describedby="tstatus" hidden>Retry loading languages</button>
+      <fieldset class="form" id="tfields" disabled>
+        <legend>Worker responses</legend>
+        <div><label for="tid">Tester code (no name)</label><input id="tid" placeholder="T01" maxlength="32" required></div>
+        <div><label for="trole">Role</label><select id="trole" required><option value="" selected disabled>Choose role</option><option>farm worker</option><option>farm owner</option><option>farm manager</option><option>extension officer</option><option>other</option></select></div>
+        <div><label for="tlang">Language played</label><select id="tlang" required><option value="" selected disabled>Choose language</option></select></div>
+        <div><label for="ttown">Town (optional)</label><input id="ttown" placeholder="Liwa"></div>
+        <div><label for="tq1">Understood (1 = not at all, 5 = fully)</label><select id="tq1" required><option value="" selected disabled>Choose rating</option><option>5</option><option>4</option><option>3</option><option>2</option><option>1</option></select></div>
+        <div><label for="tq2">Could repeat the 3 actions?</label><select id="tq2" required><option value="" selected disabled>Choose answer</option><option>all 3</option><option>2</option><option>1</option><option>none</option></select></div>
+        <div><label for="tq3">Would act on it?</label><select id="tq3" required><option value="" selected disabled>Choose answer</option><option>yes</option><option>maybe</option><option>no</option></select></div>
+        <div style="grid-column:1/-1"><label for="tquote">Optional quote (only if they agree to include it)</label><input id="tquote" maxlength="160"></div>
+      </fieldset>
+      <div class="row" style="margin-top:12px"><button class="btn go" type="submit" id="tsave" disabled>Save test</button><button class="btn" type="button" id="tcopy" disabled>Copy consented tests as CSV</button></div>
     </form>
+    <p id="trstatus" class="small muted" role="status"></p>
+    <p id="tlegacy" class="small muted" hidden>Records from the older form are unchanged on this device. They are not shown or copied here because the older form preselected consent.</p>
+    <p class="small muted">After checking the records for identifying details, copy consented results into <code>proof/user-tests/test_log.csv</code>.</p>
     <div class="scroll" style="margin-top:12px"><table id="tt"></table></div>
   </section>
 </main>
@@ -84,50 +95,185 @@ section{margin-top:clamp(30px,5vw,56px)}
   Wh.shell();
   const CLS = { ur: "ur", ml: "ml", bn: "bn", hi: "hi" };
   const RTL = { ar: 1, ur: 1, ps: 1 };
-  let M = null, cur = null;
-  function play(src, btn) {
-    if (cur) { cur.pause(); if (cur._btn) cur._btn.textContent = "▶"; if (cur.src.endsWith(src)) { cur = null; return; } }
-    cur = new Audio(src); cur._btn = btn; btn.textContent = "❚❚";
-    cur.onended = () => { btn.textContent = "▶"; cur = null; };
-    cur.play().catch(() => { btn.textContent = "▶"; });
+  let activeVoice = null;
+  function registerVoice(player, update = () => {}) {
+    player.addEventListener("play", () => {
+      if (player.paused) return;
+      // Pause the previous owner without seeking it or changing its source.
+      // Only act on the previous owner: a newer Play event may already be queued.
+      const previous = activeVoice;
+      activeVoice = player;
+      if (previous && previous !== player) previous.pause();
+      update();
+    });
+    for (const event of ["pause", "ended", "error"]) {
+      player.addEventListener(event, () => {
+        if (activeVoice === player && (player.paused || player.ended || player.error)) activeVoice = null;
+        update();
+      });
+    }
   }
-  Wh.json("data/messages.json").then(m => {
-    M = m;
-    const card = Wh.ownerCard({ status: "declining", active: true, lat: 23.1182, lon: 53.6544, ha: 3.2, recent: 0.62 });
-    $("#chat").innerHTML = `<div class="msg" dir="rtl">${Wh.esc(card.ar)}<small>07:02</small></div>
-      <div class="msg">${Wh.esc(card.en)}<small>07:02</small></div>
-      <div class="msg"><div class="vn"><button type="button" data-src="data/voice/alert_ur.mp3" aria-label="Play Urdu voice note">▶</button><div class="wave"></div></div><small>voice note · اردو · 07:03</small></div>
-      <div class="msg"><div class="vn"><button type="button" data-src="data/voice/recovered_ur.mp3" aria-label="Play recovery voice note">▶</button><div class="wave"></div></div><small>3 months later · recovered · 10:15</small></div>`;
-    $("#chat").querySelectorAll("button").forEach(b => b.onclick = () => play(b.dataset.src, b));
-    $("#langs").innerHTML = Object.entries(m.voices).map(([k, v]) => `<div class="card lg"><h3><span>${Wh.esc(v[1])}</span><span class="small muted">${k}</span></h3>
-      <audio controls preload="none" src="data/voice/alert_${k}.mp3"></audio>
-      <p class="${CLS[k] || ""}" dir="${RTL[k] ? "rtl" : "ltr"}">${Wh.esc(m.alert[k])}</p></div>`).join("");
-    $("#tlang").innerHTML = Object.entries(m.voices).map(([k, v]) => `<option value="${k}">${Wh.esc(v[1])}</option>`).join("");
-  });
+  function bindPreview(button) {
+    let player = null;
+    const name = button.getAttribute("aria-label").replace(/^Play /, "");
+    const update = () => {
+      const playing = player && !player.paused && !player.ended && !player.error;
+      button.textContent = playing ? "❚❚" : "▶";
+      button.setAttribute("aria-label", (playing ? "Pause " : "Play ") + name);
+    };
+    button.onclick = () => {
+      // Create this preview only on request and reuse it when resumed.
+      if (!player) {
+        player = new Audio();
+        player.preload = "none";
+        registerVoice(player, update);
+        player.src = button.dataset.src;
+      }
+      if (player.paused || player.ended) player.play().catch(update);
+      else player.pause();
+    };
+  }
+  const LANG_CODES = ["ar", "bn", "en", "hi", "ml", "ps", "ur"];
+  const text = value => typeof value === "string" && value.trim().length > 0;
+  const form = $("#tf"), consent = $("#tc"), fields = $("#tfields"), saveButton = $("#tsave"), copyButton = $("#tcopy");
+  const formStatus = $("#tstatus"), resultStatus = $("#trstatus");
+  const answers = Object.fromEntries(["trole", "tq1", "tq2", "tq3"].map(id =>
+    [id, new Set([...$("#" + id).options].map(option => option.value).filter(Boolean))]));
+  let loadedLanguages = new Set(), consentChosen = false;
 
-  const KEY = "waha.tests";
-  const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch (e) { return []; } };
-  const save = r => { try { localStorage.setItem(KEY, JSON.stringify(r)); } catch (e) {} };
-  const cols = ["id", "date", "town", "role", "what_they_tried", "understood(1-5)", "repeat_actions", "would_act", "quote", "consent"];
-  function table() {
-    const r = load();
-    $("#tt").innerHTML = r.length ? `<thead><tr>${cols.map(c => `<th>${c}</th>`).join("")}</tr></thead><tbody>${r.map(x => `<tr>${cols.map(c => `<td>${Wh.esc(x[c])}</td>`).join("")}</tr>`).join("")}</tbody>` : "";
+  function currentResponse() {
+    if (!consentChosen || consent.value !== "yes" || !loadedLanguages.has($("#tlang").value) ||
+        !$("#tid").value.trim() || !Object.keys(answers).every(id => answers[id].has($("#" + id).value))) return null;
+    const now = new Date();
+    return {
+      id: $("#tid").value.trim(),
+      date: `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`,
+      town: $("#ttown").value.trim(), role: $("#trole").value,
+      what_they_tried: "alert voice note (" + $("#tlang").value + ")",
+      "understood(1-5)": $("#tq1").value, repeat_actions: $("#tq2").value, would_act: $("#tq3").value,
+      quote: $("#tquote").value.trim(), consent: "yes"
+    };
   }
-  $("#tf").addEventListener("submit", e => {
-    e.preventDefault();
-    const now = new Date(), r = load();
-    r.push({ id: $("#tid").value.trim(), date: `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`, town: $("#ttown").value.trim(), role: $("#trole").value,
-      what_they_tried: "alert voice note (" + $("#tlang").value + ")", "understood(1-5)": $("#tq1").value, repeat_actions: $("#tq2").value, would_act: $("#tq3").value, quote: $("#tquote").value.trim(), consent: $("#tc").value });
-    save(r); table(); $("#tquote").value = ""; $("#tid").value = "T" + String(r.length + 1).padStart(2, "0");
+  function syncForm() {
+    consent.disabled = !loadedLanguages.size;
+    fields.disabled = !loadedLanguages.size || !consentChosen || consent.value !== "yes";
+    saveButton.disabled = !currentResponse();
+  }
+  consent.addEventListener("change", event => {
+    consentChosen = event.isTrusted && consent.value === "yes" && loadedLanguages.size > 0;
+    if (consent.value !== "yes") {
+      const choice = consent.value;
+      form.reset();
+      consent.value = choice;
+    }
+    formStatus.textContent = consent.value === "no" ? "No consent. Unsaved answers were cleared." : "";
+    syncForm();
   });
-  $("#tcopy").onclick = async () => {
-    const q = v => /[",\n]/.test(v) ? '"' + String(v).replace(/"/g, '""') + '"' : v;
-    const csv = [cols.join(","), ...load().map(x => cols.map(c => q(x[c] ?? "")).join(","))].join("\n");
-    try { await navigator.clipboard.writeText(csv); $("#tcopy").textContent = "Copied"; } catch (e) { $("#tcopy").textContent = "Copy failed"; }
-    setTimeout(() => $("#tcopy").textContent = "Copy all as CSV", 2000);
-  };
-  $("#tid").value = "T" + String(load().length + 1).padStart(2, "0");
-  table();
+  form.addEventListener("input", syncForm);
+  form.addEventListener("change", syncForm);
+
+  const retry = $("#tretry");
+  let loadingLanguages = false;
+  async function loadLanguages() {
+    if (loadingLanguages || loadedLanguages.size) return;
+    loadingLanguages = true;
+    retry.setAttribute("aria-disabled", "true");
+    formStatus.textContent = "Loading the voice-note languages…";
+    try {
+      const m = await Wh.json("data/messages.json");
+      const voices = m?.voices || {};
+      const available = Object.keys(voices)
+        .filter(k => LANG_CODES.includes(k) && Array.isArray(voices[k]) &&
+          text(voices[k][0]) && text(voices[k][1]) && text(m.alert?.[k]));
+      if (!available.length) throw new Error("No valid voice-note language");
+      const card = Wh.ownerCard({ status: "declining", active: true, lat: 23.1182, lon: 53.6544, ha: 3.2, recent: 0.62 });
+      $("#chat").innerHTML = `<div class="msg" dir="rtl">${Wh.esc(card.ar)}<small>07:02</small></div>
+        <div class="msg">${Wh.esc(card.en)}<small>07:02</small></div>
+        <div class="msg"><div class="vn"><button type="button" data-src="data/voice/alert_ur.mp3" aria-label="Play Urdu voice note">▶</button><div class="wave"></div></div><small>voice note · اردو · 07:03</small></div>
+        <div class="msg"><div class="vn"><button type="button" data-src="data/voice/recovered_ur.mp3" aria-label="Play recovery voice note">▶</button><div class="wave"></div></div><small>3 months later · recovered · 10:15</small></div>`;
+      $("#chat").querySelectorAll("button").forEach(bindPreview);
+      $("#langs").innerHTML = available.map(k => `<div class="card lg"><h3><span id="voice-language-${k}" lang="${k}">${Wh.esc(voices[k][1])}</span><span class="small muted">${k}</span></h3>
+        <audio controls preload="none" lang="${k}" aria-labelledby="voice-language-${k}" src="data/voice/alert_${k}.mp3"></audio>
+        <p class="${CLS[k] || ""}" dir="${RTL[k] ? "rtl" : "ltr"}" lang="${k}">${Wh.esc(m.alert[k])}</p></div>`).join("");
+      $("#langs").querySelectorAll("audio").forEach(player => registerVoice(player));
+      $("#tlang").options.length = 1;
+      $("#tlang").insertAdjacentHTML("beforeend", available.map(k => `<option value="${k}" lang="${k}">${Wh.esc(voices[k][1])}</option>`).join(""));
+      loadedLanguages = new Set(available);
+      form.reset(); consentChosen = false;
+      const focusConsent = document.activeElement === retry;
+      retry.hidden = true;
+      formStatus.textContent = "Voice-note languages are ready.";
+      syncForm();
+      if (focusConsent) consent.focus();
+    } catch {
+      formStatus.textContent = "Could not load the voice-note languages. Retry before saving a test.";
+      $("#langs").textContent = "The voice-note languages are unavailable.";
+      retry.hidden = false;
+      syncForm();
+    } finally {
+      loadingLanguages = false;
+      retry.removeAttribute("aria-disabled");
+    }
+  }
+  retry.addEventListener("click", loadLanguages);
+  loadLanguages();
+
+  // Legacy records are not proof of an affirmative choice: the older form
+  // selected Yes by default. Never rewrite them or include them in this export.
+  const KEY = "waha.tests.consent.v2", LEGACY = "waha.tests";
+  const cols = ["id", "date", "town", "role", "what_they_tried", "understood(1-5)", "repeat_actions", "would_act", "quote", "consent"];
+  function load() {
+    const raw = localStorage.getItem(KEY);
+    if (raw === null) return [];
+    const rows = JSON.parse(raw);
+    if (!Array.isArray(rows)) throw new Error("Stored tests are not a list");
+    return rows;
+  }
+  const eligible = row => row && row.consent === "yes" && text(row.id) &&
+    LANG_CODES.some(k => row.what_they_tried === "alert voice note (" + k + ")") &&
+    answers.trole.has(row.role) && answers.tq1.has(row["understood(1-5)"]) &&
+    answers.tq2.has(row.repeat_actions) && answers.tq3.has(row.would_act);
+  function table(rows) {
+    const r = rows.filter(eligible);
+    $("#tt").innerHTML = r.length ? `<thead><tr>${cols.map(c => `<th>${c}</th>`).join("")}</tr></thead><tbody>${r.map(x => `<tr>${cols.map(c => `<td>${Wh.esc(x[c])}</td>`).join("")}</tr>`).join("")}</tbody>` : "";
+    copyButton.disabled = !r.length;
+  }
+  form.addEventListener("submit", e => {
+    e.preventDefault();
+    const row = currentResponse();
+    if (!row) return;
+    try {
+      const next = [...load(), row];
+      localStorage.setItem(KEY, JSON.stringify(next));
+      table(next);
+      consentChosen = false; form.reset(); syncForm(); consent.focus();
+      resultStatus.textContent = "Test saved on this device.";
+    } catch {
+      resultStatus.textContent = "Could not save the test. Existing records were not replaced.";
+    }
+  });
+  copyButton.addEventListener("click", async () => {
+    try {
+      const rows = load().filter(eligible);
+      if (!rows.length) return;
+      const cell = value => {
+        const s = String(value ?? "");
+        const literal = /^\s*[=+@-]/.test(s) ? "'" + s : s;
+        return /[",\r\n]/.test(literal) ? '"' + literal.replace(/"/g, '""') + '"' : literal;
+      };
+      const csv = [cols.join(","), ...rows.map(row => cols.map(c => cell(row[c])).join(","))].join("\n");
+      await navigator.clipboard.writeText(csv);
+      resultStatus.textContent = "Copied consented tests.";
+    } catch {
+      resultStatus.textContent = "Could not copy the tests.";
+    }
+  });
+  try {
+    $("#tlegacy").hidden = localStorage.getItem(LEGACY) === null;
+    table(load());
+  } catch {
+    resultStatus.textContent = "Existing tests could not be read. No stored records were changed.";
+  }
 }
 </script>
 </body>
