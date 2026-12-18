@@ -26,7 +26,7 @@
 | Median warning | **21 months** before collapse |
 | Healthy blocks that ever raised an alert | **10%** (97 of 980; all recovered later) |
 | Sudden losses (normal one quarter, gone the next) | 9 of 102; of the 93 gradual collapses WAHA warned **91%** 3+ months ahead (median 27 months) |
-| Blocks on alert today | **256** — ranked on the live map's [visit-first list](https://maazkhan-spec.github.io/waha-salinity-early-warning/#visit) |
+| Blocks on alert in the Q4 2026 satellite snapshot | **256** — ranked on the satellite map's [visit-first list](https://maazkhan-spec.github.io/waha-salinity-early-warning/#visit) |
 
 The rule was written into [`pipeline/config.py`](pipeline/config.py) before the test ran; at each date WAHA saw only the past. The [proof page](https://maazkhan-spec.github.io/waha-salinity-early-warning/proof.html) shows all 18 settings tested, the lead-time distribution and what became of every alerted block.
 
@@ -105,7 +105,7 @@ For a read-only check of a reviewed commit and an optional local Pages commit, s
 waha/
   README.md            this file
   pipeline/            fetch.py, analyze.py, voice.py, config.py (pre-registered thresholds), messages.json
-  site/                live map, proof page, alert page, field check, method, pitch deck (GitHub Pages)
+  site/                satellite map, proof page, alert page, field check, method, pitch deck (GitHub Pages)
   proof/backtest/      summary.json, charts
   proof/user-tests/    voice-note comprehension tests (no names)
   proof/ground-truth/  blind soil checks on flagged and healthy blocks
@@ -114,7 +114,7 @@ waha/
   video/               demo video and how it is built
 ```
 
-Contains modified Copernicus Sentinel-2 data (2017–2026). Basemap imagery on the live map © Esri.
+Contains modified Copernicus Sentinel-2 data (2017–2026). Basemap imagery on the satellite map © Esri.
 
 ## Team
 
