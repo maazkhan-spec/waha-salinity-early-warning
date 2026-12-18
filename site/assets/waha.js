@@ -22,6 +22,26 @@
     return "Q" + (Math.floor(d.getUTCMonth() / 3) + 1) + " " + iso.slice(0, 4);
   }
   function statusOf(p) { return p.active ? "alert" : p.status; }
+  function firstAlertTiming(p) {
+    const {alert, collapse, lead} = p;
+    if (!snapshotQuarter(alert) || !snapshotQuarter(collapse) || !Number.isSafeInteger(lead)) return null;
+    const month = date => Number(date.slice(0, 4)) * 12 + Number(date.slice(5, 7));
+    if (month(collapse) - month(alert) !== lead) return null;
+    if (lead === 0) {
+      return alert === collapse
+        ? {en:"First replay alert and collapse threshold in the same satellite observation.",
+           ar:"ظهر أول تنبيه وبلوغ عتبة انهيار الغطاء النباتي في الرصد نفسه بالأقمار الصناعية."}
+        : {en:"First replay alert and collapse threshold in the same calendar month.",
+           ar:"ظهر أول تنبيه وبلوغ عتبة انهيار الغطاء النباتي في الشهر التقويمي نفسه."};
+    }
+    const n = Math.abs(lead);
+    const arN = String(n).replace(/\d/g, d => "٠١٢٣٤٥٦٧٨٩"[Number(d)]);
+    const arMonths = n === 1 ? "شهر واحد" : n === 2 ? "شهرين" : arN + (n <= 10 ? " أشهر" : " شهرًا");
+    return {
+      en: `First replay alert ${n} ${n === 1 ? "month" : "months"} ${lead > 0 ? "before" : "after"} the collapse threshold.`,
+      ar: `ظهر أول تنبيه ${lead > 0 ? "قبل" : "بعد"} بلوغ عتبة انهيار الغطاء النباتي بـ${arMonths}.`
+    };
+  }
 
   function shell() {
     const here = location.pathname.split("/").pop() || "index.html";
@@ -97,5 +117,5 @@
     return {ar: ar + "\n\n" + card.ar, en: en + "\n\n" + card.en};
   }
 
-  window.WAHA = { STATUS, esc, json, pct, num, mon, monAr, snapshotQuarter, statusOf, shell, chart, ownerCard, withOwnerSnapshot, REPO };
+  window.WAHA = { STATUS, esc, json, pct, num, mon, monAr, snapshotQuarter, statusOf, firstAlertTiming, shell, chart, ownerCard, withOwnerSnapshot, REPO };
 })();

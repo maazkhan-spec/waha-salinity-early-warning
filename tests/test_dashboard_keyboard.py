@@ -185,7 +185,7 @@ def test_retry_and_shortcut(browser, leaflet, series):
     page, requests, errors = test_page(browser, leaflet, series=series)
     try:
         page.goto(BASE + "/index.html")
-        shortcut = page.get_by_role("button", name="Show a farm that died")
+        shortcut = page.get_by_role("button", name="Show a selected early-warning example")
         shortcut.press("Enter")
         expect(page.locator("#farmStatus")).to_contain_text("Choose a farm again to retry")
         expect(shortcut).to_be_focused()

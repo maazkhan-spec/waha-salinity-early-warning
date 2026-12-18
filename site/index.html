@@ -85,7 +85,14 @@ audio{width:100%;margin-top:6px}
         <div id="farmDetails">
           <h3>Pick a farm</h3>
           <p class="muted" id="pickHint">Click your farm on the map (WAHA finds the nearest block), or see a block flagged in the satellite snapshot.</p>
-          <div class="row"><button class="btn go" id="pickAlert" type="button" aria-controls="farmDetails">Show a farm on alert</button><button class="btn" id="pickCol" type="button" aria-controls="farmDetails">Show a farm that died</button></div>
+          <div class="row"><button class="btn go" id="pickAlert" type="button" aria-controls="farmDetails">Show a farm on alert</button><button class="btn" id="pickCol" type="button" aria-controls="farmDetails">Show a selected early-warning example</button></div>
+        </div>
+        <div id="replayExamples" style="margin-top:14px">
+          <p class="small muted">Selected historical replay examples, not a representative sample. These are satellite observations, not delivered alerts or a salinity diagnosis.</p>
+          <div class="row">
+            <a class="btn" href="#b413">Early alert example (#413)</a>
+            <a class="btn" href="#b50">Late alert example (#50)</a>
+          </div>
         </div>
       </div>
       <div class="card small muted" id="note">Every number here is computed from Sentinel-2 satellite images of the Liwa crescent, quarterly from 2017 to 2026, by the open-source pipeline in this project. <a href="proof.html">See the backtest</a>.</div>
@@ -233,13 +240,15 @@ audio{width:100%;margin-top:6px}
     details.removeAttribute("aria-busy"); notice.textContent = "";
     const card = Wh.ownerCard(p);
     const datedCard = Wh.withOwnerSnapshot(card, summary?.last);
+    const timing = Wh.firstAlertTiming(p);
     const langs = [["ur", "اردو", "Urdu"], ["hi", "हिन्दी", "Hindi"], ["ml", "മലയാളം", "Malayalam"], ["bn", "বাংলা", "Bengali"], ["ps", "پښتو", "Pashto"], ["ar", "العربية", "Arabic"], ["en", "English", "English"]];
     const workerNote = st === "alert" || st === "declining";
     details.innerHTML = `
       <h3 id="farmDetailsTitle" tabindex="-1"><span>Farm block #${p.id}</span><span class="small" style="color:${S.hex};font-weight:700">● ${S.en}</span></h3>
       <div class="small muted">${p.ha} ha · ${p.lat.toFixed(4)}°N ${p.lon.toFixed(4)}°E · snapshot vigour ${p.recent == null ? "–" : Math.round(p.recent * 100) + "%"} of 2017–18</div>
       <div class="fig ch" id="ch"></div>
-      <div class="small muted">${p.alert ? `First WAHA alert: <b>${Wh.mon(p.alert)}</b>. ` : "No sustained decline detected. "}${p.collapse ? `Collapsed: <b>${Wh.mon(p.collapse)}</b>${p.lead != null ? ` — warned <b>${p.lead} months</b> ${p.lead >= 0 ? "before" : "after"}.` : "."}` : ""}</div>
+      <div class="small muted">${Wh.snapshotQuarter(p.alert) ? `First replay alert: <b>${Wh.mon(p.alert)}</b>. ` : "No alert date is available. "}${Wh.snapshotQuarter(p.collapse) ? `Satellite-defined collapse: <b>${Wh.mon(p.collapse)}</b>.` : ""}</div>
+      ${timing ? `<div class="small muted" id="collapseTiming">${Wh.esc(timing.en)}</div><div id="collapseTimingAr" class="small muted" lang="ar" dir="rtl">${Wh.esc(timing.ar)}</div>` : ""}
       <h3 style="margin-top:14px">Message to the owner</h3>
       <div class="wa" lang="ar" dir="rtl">${Wh.esc(datedCard.ar)}</div>
       <div class="wa" style="margin-top:6px">${Wh.esc(datedCard.en)}</div>
@@ -305,7 +314,9 @@ audio{width:100%;margin-top:6px}
     if (!gj) return;
     let c = gj.features.filter(f => pred(f.properties)).sort((a, b) => b.properties.ha - a.properties.ha);
     if (!c.length && fallback) c = gj.features.filter(f => fallback(f.properties)).sort((a, b) => b.properties.ha - a.properties.ha);
-    if (c.length) select(c[Math.floor(Math.random() * Math.min(12, c.length))], origin);
+    if (!c.length) return false;
+    select(c[Math.floor(Math.random() * Math.min(12, c.length))], origin);
+    return true;
   }
   // "Find my farm": click anywhere (or use your location) and WAHA picks the nearest block within 1 km
   function nearest(lat, lon) {
@@ -318,8 +329,47 @@ audio{width:100%;margin-top:6px}
     const f = nearest(e.latlng.lat, e.latlng.lng);
     if (f) select(f); else L.popup().setLatLng(e.latlng).setContent("No farm block from 2017–18 within 1 km of here.").openOn(map);
   });
-  $("#pickAlert").onclick = e => pick(p => p.active && p.ha >= 1, p => p.active || p.status === "declining", keyboardOrigin(e));
-  $("#pickCol").onclick = e => pick(p => p.status === "collapsed" && p.lead != null && p.lead >= 6 && p.ha >= 1, p => p.status === "collapsed", keyboardOrigin(e));
+  const initialDetails = $("#farmDetails").innerHTML;
+  function bindSampleButtons() {
+    $("#pickAlert").onclick = e => pick(p => p.active && p.ha >= 1, p => p.active || p.status === "declining", keyboardOrigin(e));
+    $("#pickCol").onclick = e => {
+      if (!pick(p => p.status === "collapsed" && Number.isSafeInteger(p.lead) && p.lead >= 6 &&
+          p.ha >= 1 && Wh.firstAlertTiming(p), null, keyboardOrigin(e))) {
+        $("#farmStatus").textContent = "No selected early-warning example is available from the loaded data.";
+      }
+    };
+  }
+  bindSampleButtons();
+  function blockFromHash(hash) {
+    const match = hash.match(/^#b(\d+)$/);
+    return match && gj ? gj.features.find(f => f.properties.id === Number(match[1])) : null;
+  }
+  function selectHashBlock() {
+    const f = blockFromHash(location.hash);
+    if (f) select(f);
+    else if (!location.hash) {
+      selectionRequest++;
+      const details = $("#farmDetails");
+      details.removeAttribute("aria-busy");
+      if (!$("#pickCol")) {
+        details.innerHTML = initialDetails;
+        bindSampleButtons();
+      }
+      $("#farmStatus").textContent = "";
+      if (blocks) blocks.setStyle(style);
+    }
+  }
+  window.addEventListener?.("hashchange", selectHashBlock);
+  document.querySelectorAll("#replayExamples a").forEach(link => {
+    link.onclick = e => {
+      if (e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || !gj) return;
+      const hash = link.hash, f = blockFromHash(hash);
+      if (!f) return;
+      e.preventDefault();
+      if (location.hash !== hash) history.pushState(null, "", hash);
+      select(f, keyboardOrigin(e));
+    };
+  });
 
   function visitPrintCaption(total, shown) {
     const visit = $("#visit"), dateLine = $("#visitPrintDate"), countLine = $("#visitPrintCount");
@@ -388,8 +438,7 @@ audio{width:100%;margin-top:6px}
     const q = new URLSearchParams(location.search), v = q.get("view"), c = (q.get("c") || "").split(",").map(Number);
     if (v === "change" || v === "veg") toggle(v);
     if (map && c.length === 3 && c.every(Number.isFinite)) map.setView([c[0], c[1]], c[2]);
-    const m = location.hash.match(/^#b(\d+)$/);
-    if (m) { const f = gj.features.find(x => x.properties.id === +m[1]); if (f) select(f); }
+    selectHashBlock();
   }).catch(e => {
     $("#snapshot").textContent = "Historical satellite snapshot unavailable.";
     $("#visit").removeAttribute("data-print-ready");
