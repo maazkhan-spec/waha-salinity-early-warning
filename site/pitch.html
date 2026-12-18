@@ -51,7 +51,8 @@ body{background:#070b09}
 <section class="slide"><div class="s dark"><div class="in g2">
   <div><p class="sm">Tatweer Hackathon Edition 2 · Track 1: Environment</p>
   <h1>WAHA واحة<br>The farm tells us before it dies.</h1>
-  <p style="margin-top:1.6cqw">Satellite early warning for Liwa's date farms, delivered as a voice note in the worker's own language.</p></div>
+  <p style="margin-top:1.6cqw">Satellite early warning for Liwa's date farms, with shareable voice guidance in the worker's language.</p>
+  <p class="sm" id="coverSnapshot" style="margin-top:1cqw">Historical satellite data</p></div>
   <div><img src="data/img/change.png" alt="Liwa crescent: farmland kept (green), lost (red) and new (blue) since 2017–18" style="background:#1a1f1a;padding:1cqw"><p class="sm" style="margin-top:.8cqw">The Liwa crescent from Sentinel-2. Green: still farmed. Red: green cover lost since 2017–18. Blue: new farmland.</p></div>
 </div><div class="ft"><span>maazkhan-spec.github.io/waha-salinity-early-warning</span><span>1 / 8</span></div></div></section>
 
@@ -71,20 +72,20 @@ body{background:#070b09}
     <div class="box"><b>1 · Watch</b><p>Free Sentinel-2 images of the whole crescent at 20 m, cloud-free mosaic every quarter.</p></div>
     <div class="box"><b>2 · Measure</b><p>Palm vigour, canopy water and salt brightness for every farm block.</p></div>
     <div class="box"><b>3 · Compare</b><p>Against the block's own past and the whole region.</p></div>
-    <div class="box"><b>4 · Tell</b><p>Arabic card to the owner, voice note to the worker.</p></div>
-    <div class="box"><b>5 · Prove</b><p>Next passes show recovery. Everything logged.</p></div>
+    <div class="box"><b>4 · Prepare</b><p>Shareable Arabic owner card and worker voice note.</p></div>
+    <div class="box"><b>5 · Recheck</b><p>Later satellite images can show changes in canopy cover.</p></div>
   </div>
   <p class="sm">The alert rule is a fixed, transparent threshold, set before testing, open for anyone to check.</p>
 </div><div class="ft"><span>WAHA</span><span>3 / 8</span></div></div></section>
 
 <section class="slide"><div class="s dark"><div class="in g2">
-  <div><h2>The new part: the alert reaches the worker, by voice, in their language.</h2>
-  <p style="margin-top:1.6cqw">Urdu, Hindi, Malayalam, Bengali, Pashto, Arabic, English. One safe action set: walk the marked block, check every dripper, look for white salt, send a photo. When the block recovers, the worker hears that too.</p></div>
-  <div class="box" style="font-family:'IBM Plex Sans Arabic',sans-serif;direction:rtl;font-size:1.7cqw;line-height:1.6;white-space:pre-wrap" id="card"></div>
+  <div><h2>Farm alerts workers can hear in their language.</h2>
+  <p style="margin-top:1.6cqw">Urdu, Hindi, Malayalam, Bengali, Pashto, Arabic and English. The sample asks workers to walk the marked block, check drippers and look for white salt. Alert and recovery voice notes are available to share manually; the demo sends neither.</p></div>
+  <div class="box" style="font-family:'IBM Plex Sans Arabic',sans-serif;direction:rtl;font-size:1.7cqw;line-height:1.6;white-space:pre-wrap" id="card" lang="ar"></div>
 </div><div class="ft"><span>Hear them: /alert.html</span><span>4 / 8</span></div></div></section>
 
 <section class="slide"><div class="s"><div class="in g2">
-  <div><h2>Proof: ten years of satellite history, every farm block, rule fixed in advance.</h2>
+  <div><h2>Historical proof: satellite-observed canopy decline, not soil salinity.</h2>
   <p style="margin-top:1.6cqw" id="find">Loading results…</p></div>
   <img src="data/charts/vigour_paths.png" alt="Vigour of collapsed vs healthy blocks 2017–2026">
 </div><div class="ft"><span>Backtest: /proof.html · data: proof/backtest/summary.json</span><span>5 / 8</span></div></div></section>
@@ -95,7 +96,7 @@ body{background:#070b09}
     <div class="g2" id="nums" style="gap:1.4cqw"></div>
     <img src="data/charts/sensitivity.png" alt="Early detection vs false alarms across alert settings">
   </div>
-  <p class="sm">Online test: 3 consented first-language speakers (English, Arabic, Bengali), none of them farm workers. All 3 recalled all 3 intended actions but also picked 2 the note did not ask for. Only 1 finished the audio. We moved the water warning earlier; no retest has been verified. Next, in the pilot: blind soil EC checks on flagged and healthy blocks.</p>
+  <p class="sm">Online test: 3 consented first-language speakers (English, Arabic, Bengali), none of them farm workers. All 3 recalled all 3 intended actions but also picked 2 the note did not ask for. Only 1 finished the audio. We moved the water warning earlier; no retest has been verified. No on-farm soil readings are published. Next: blinded soil EC comparisons.</p>
 </div><div class="ft"><span>WAHA</span><span>6 / 8</span></div></div></section>
 
 <section class="slide"><div class="s"><div class="in">
@@ -103,7 +104,7 @@ body{background:#070b09}
   <table class="tbl"><thead><tr><th>Existing</th><th>Does</th><th>WAHA adds</th></tr></thead><tbody>
     <tr><td>Satellite crop apps (EOS, OneSoil, Farmonaut)</td><td>Vegetation maps for owners and agronomists</td><td>Decline rule tested on Liwa's own farms; voice to the worker</td></tr>
     <tr><td>Soil sensors (CropX)</td><td>In-ground readings</td><td>No hardware; every farm at once</td></tr>
-    <tr><td>ADAFSA extension</td><td>Expert advice on request</td><td>A weekly "visit first" list for officers</td></tr>
+    <tr><td>ADAFSA extension</td><td>Expert advice on request</td><td>A snapshot-based "visit first" list for officers</td></tr>
     <tr><td>EAD groundwater research</td><td>Aquifer science and trials</td><td>Farm-level voice alerts for workers; on-farm action and causal impact are unverified.</td></tr>
   </tbody></table>
 </div><div class="ft"><span>WAHA</span><span>7 / 8</span></div></div></section>
@@ -113,7 +114,7 @@ body{background:#070b09}
   <ul style="margin-top:1.6cqw;padding-inline-start:2.4cqw;display:grid;gap:1cqw">
     <li>Free satellite data, a laptop's worth of compute, a free static website.</li>
     <li>WhatsApp messages: under a dirham per farm per year.</li>
-    <li>Adopters: ADAFSA extension in Al Dhafra, date cooperatives, large farm owners.</li>
+    <li>Potential pilot users: Al Dhafra extension officers, date cooperatives and growers.</li>
     <li>Open source, reproducible with a few commands.</li>
   </ul></div>
   <div><p class="sm">Who gains</p><p class="k" style="font-size:3.4cqw">Farm owners. Farm workers. The Liwa aquifer.</p>
@@ -121,7 +122,7 @@ body{background:#070b09}
 </div><div class="ft"><span>github.com/maazkhan-spec/waha-salinity-early-warning</span><span>8 / 8</span></div></div></section>
 
 </div>
-<div class="nav"><div class="pdf-group"><span class="pdf-note" id="pdfSnapshot">Loading site snapshot date</span><a class="pdf" href="deck.pdf" download title="Fixed deck: ‘today’ in the PDF refers to historical data, not today’s date.">Static PDF</a></div><button type="button" id="up" aria-label="Previous slide">↑</button><button type="button" id="dn" aria-label="Next slide">↓</button></div>
+<div class="nav"><div class="pdf-group"><span class="pdf-note" id="pdfSnapshot">Loading site snapshot date</span><a class="pdf" href="deck.pdf" download title="Static PDF of this pitch’s satellite snapshot and evidence.">Static PDF</a></div><button type="button" id="up" aria-label="Previous slide">↑</button><button type="button" id="dn" aria-label="Next slide">↓</button></div>
 <script src="assets/waha.js"></script>
 <script>
 {
@@ -130,9 +131,10 @@ body{background:#070b09}
   Wh.json("data/summary.json").then(s => {
     const quarter = Wh.snapshotQuarter(s.last);
     $("#lost").textContent = Wh.num(s.area_ha.lost_ha) + " ha";
-    $("#find").innerHTML = `${Wh.num(s.units)} farm blocks, ${s.snapshots} quarterly mosaics from ${s.first.slice(0, 4)}${quarter ? " through " + quarter : " (end date unavailable)"}. At each date WAHA saw only the past. Of ${Wh.num(s.collapsed)} blocks that collapsed, it flagged <b>${Wh.pct(s.share_early_3m)}</b> at least 3 months early${s.median_lead_months != null ? `, median <b>${s.median_lead_months} months</b> ahead` : ""}.${s.collapsed_gradual ? ` Of the ${Wh.num(s.collapsed_gradual)} that declined gradually (not cleared overnight), <b>${Wh.pct(s.share_gradual_early_3m)}</b>.` : ""}`;
+    $("#find").innerHTML = `${Wh.num(s.units)} farm blocks, ${s.snapshots} quarterly mosaics from ${s.first.slice(0, 4)}${quarter ? " through " + quarter : " (end date unavailable)"}. At each date WAHA saw only the past. Of ${Wh.num(s.collapsed)} blocks that reached satellite-defined collapse, WAHA flagged <b>${Wh.num(s.early_3m)} (${Wh.pct(s.share_early_3m)})</b> at least 3 months earlier${s.median_lead_months != null ? `, median <b>${s.median_lead_months} months</b> ahead` : ""}.${s.collapsed_gradual ? ` Of the ${Wh.num(s.collapsed_gradual)} that declined gradually (not cleared overnight), <b>${Wh.pct(s.share_gradual_early_3m)}</b>.` : ""}`;
+    $("#coverSnapshot").textContent = quarter ? quarter + " satellite snapshot" : "Historical satellite snapshot · date unavailable";
     $("#pdfSnapshot").textContent = quarter ? "Site snapshot · " + quarter : "Site snapshot date unavailable";
-    const N = [[Wh.pct(s.share_early_3m), "collapses flagged 3+ months early"], [Wh.pct(s.share_early_6m), "flagged 6+ months early"], [Wh.pct(s.healthy_alert_share), "of healthy blocks ever alerted"], [Wh.num(s.active_alerts_now), quarter ? "blocks on alert · " + quarter + " snapshot" : "blocks on alert in this snapshot"]];
+    const N = [[Wh.pct(s.share_early_3m), "collapses flagged 3+ months early"], [Wh.pct(s.share_early_6m), "flagged 6+ months early"], [Wh.pct(s.healthy_alert_share), Wh.num(s.healthy_ever_alerted) + " of " + Wh.num(s.healthy) + " that ended healthy ever alerted"], [Wh.num(s.active_alerts_now), quarter ? "blocks on alert · " + quarter + " satellite snapshot" : "blocks on alert in this snapshot"]];
     $("#nums").innerHTML = N.map(([k, t]) => `<div class="box"><span class="k" style="font-size:4.6cqw">${k}</span><p>${t}</p></div>`).join("");
   }).catch(() => {
     $("#pdfSnapshot").textContent = "Site snapshot date unavailable";
