@@ -26,8 +26,9 @@
 </head>
 <body>
 <main>
-  <h1>Check the satellite on the ground</h1>
-  <p class="lead">The backtest replayed historical satellite data. A field check compares on-the-ground measurements from flagged and healthy blocks; a difference alone does not show what caused the decline.</p>
+  <h1>Field logging demo</h1>
+  <p class="lead">Try how a consented, measured soil check would be logged. This form can show a block's alert status and does not collect blinded research data. No on-farm readings are published for this release.</p>
+  <p><a href="https://github.com/maazkhan-spec/waha-salinity-early-warning/tree/main/pilot/blind-field">Use the offline protocol for a blinded field pilot</a> · <a href="proof.html#evidence">See what WAHA has tested</a></p>
 
   <div class="steps">
     <div class="card"><b>1 · Get a visit list</b>The list includes flagged and healthy blocks near you. Leave blind mode on to hide WAHA's status in the visit list before you measure.</div>
@@ -49,7 +50,7 @@
 
   <section class="card" style="margin-top:18px">
     <h2>Log a field check</h2>
-    <p class="muted">Before measuring, ask the owner or manager for permission to record the check without their name and share an anonymized copy in the project log. Enter the EC shown by the meter in dS/m, not an estimate. If you did not get permission or a reading, do not save a row.</p>
+    <p class="muted">If using this demo during a real visit, ask the owner or manager for explicit permission before recording a check without their name. Enter the EC shown by the meter in dS/m, not an estimate. If you did not get permission or a reading, do not save a row.</p>
     <form id="f" class="form" autocomplete="off" novalidate>
       <div><label for="fcons">Did the owner or manager agree to record this check?</label><select id="fcons" required>
         <option value="" selected disabled>Choose permission</option><option value="yes">Yes, they agreed</option><option value="no">No, they did not agree</option>
@@ -65,12 +66,12 @@
       <div class="row" style="grid-column:1/-1;margin-top:12px"><button class="btn go" type="submit">Save check</button><button class="btn" type="button" id="copy">Copy all as CSV</button></div>
     </form>
     <p class="small muted" id="msg" role="status" style="margin-top:8px"></p>
-    <p class="small muted">After checking for identifying details, copy consented measurements to <code>proof/ground-truth/field_checks.csv</code>. Older saved rows are kept as entered; do not treat them as verified.</p>
+    <p class="small muted">Copied CSV can contain identifiable details, including block codes and notes. Keep completed rows private; do not upload them to the public repository. Older saved rows are unverified.</p>
   </section>
 
   <section class="card" style="margin-top:18px">
-    <h2>Does the ground agree with the satellite?</h2>
-    <p class="muted small">Descriptive results from saved checks. WAHA's status is shown here after a measurement is recorded.</p>
+    <h2>Checks saved on this device</h2>
+    <p class="muted small">These local rows are not shared evidence or blinded results. WAHA's status is shown here after a measurement is recorded.</p>
     <div class="cmp" id="cmp"></div>
     <div class="scroll" style="margin-top:14px"><table id="tt"></table></div>
   </section>

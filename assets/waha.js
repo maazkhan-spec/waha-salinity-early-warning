@@ -5,7 +5,7 @@
   const STATUS = {
     healthy: { en: "Healthy", ar: "سليمة", col: "var(--palm)", hex: "#2e9e62" },
     declining: { en: "Declining", ar: "تتراجع", col: "var(--amber)", hex: "#e0921c" },
-    alert: { en: "Alert now", ar: "تنبيه الآن", col: "var(--amber)", hex: "#ffb020" },
+    alert: { en: "Alert in snapshot", ar: "تنبيه في آخر رصد", col: "var(--amber)", hex: "#ffb020" },
     collapsed: { en: "Collapsed", ar: "انهارت", col: "var(--red)", hex: "#e2392d" }
   };
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
@@ -14,11 +14,18 @@
   function num(x) { return x == null ? "–" : Number(x).toLocaleString("en-GB"); }
   function mon(iso) { if (!iso) return "–"; const d = new Date(iso + "T12:00:00"); return d.toLocaleDateString("en-GB", { month: "short", year: "numeric" }); }
   function monAr(iso) { if (!iso) return "–"; return new Date(iso + "T12:00:00").toLocaleDateString("ar-AE", { month: "long", year: "numeric" }); }
+  // The series date labels quarterly mosaics, not the date of an individual observation.
+  function snapshotQuarter(iso) {
+    if (typeof iso !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(iso)) return null;
+    const d = new Date(iso + "T00:00:00Z");
+    if (!Number.isFinite(d.getTime()) || d.toISOString().slice(0, 10) !== iso) return null;
+    return "Q" + (Math.floor(d.getUTCMonth() / 3) + 1) + " " + iso.slice(0, 4);
+  }
   function statusOf(p) { return p.active ? "alert" : p.status; }
 
   function shell() {
     const here = location.pathname.split("/").pop() || "index.html";
-    const nav = [["index.html", "Live map"], ["proof.html", "Backtest proof"], ["alert.html", "The alert"], ["method.html", "How it works"], ["field.html", "Field check"], ["pitch.html", "Pitch"]];
+    const nav = [["index.html", "Satellite map"], ["proof.html", "Backtest proof"], ["alert.html", "The alert"], ["method.html", "How it works"], ["field.html", "Field check"], ["pitch.html", "Pitch"]];
     const h = document.createElement("header");
     h.innerHTML = `<div class="top"><a class="brand" href="index.html"><svg viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#1f6b4a"/><path d="M16 27V14" stroke="#efe3c8" stroke-width="2.4" stroke-linecap="round"/><path d="M16 14c-3-4-7-4-10-2 4-.5 7 .5 10 2zm0 0c3-4 7-4 10-2-4-.5-7 .5-10 2zm0 0c-1-4-4-7-8-7 3 1.5 6 4 8 7zm0 0c1-4 4-7 8-7-3 1.5-6 4-8 7z" fill="#efe3c8"/><circle cx="25" cy="7" r="2.5" fill="#f0a63a"/></svg>WAHA <small>واحة · Liwa farm watch</small></a>
       <nav aria-label="Main">${nav.map(([u, t]) => `<a href="${u}"${u === here ? ' aria-current="page"' : ""}>${t}</a>`).join("")}</nav></div>`;
@@ -66,8 +73,8 @@
     const vig = p.recent == null ? "–" : Math.round(p.recent * 100) + "%";
     if (st === "alert" || st === "declining") {
       return {
-        ar: `🌴 واحة · تنبيه مزرعة\nالموقع: ${where} (${p.ha} هكتار)\nقوة النخيل: ${vig} من مستواها في ٢٠١٧–٢٠١٨، وأضعف من المزارع المجاورة.\nالإجراء: تفقّد النقاطات وابحث عن الملح الأبيض في الجزء المحدد. أُرسلت رسالة صوتية للعامل بلغته.\nإن احتجت مساعدة: مركز الإرشاد الزراعي في أبوظبي (أدافسا).`,
-        en: `🌴 WAHA · farm alert\nLocation: ${where} (${p.ha} ha)\nPalm vigour: ${vig} of its 2017–18 level, weaker than neighbouring farms.\nAction: check drippers and look for white salt in the marked block. A voice note went to your worker in their language.\nNeed help: ADAFSA agricultural extension.`
+        ar: `🌴 واحة · تنبيه مزرعة\nالموقع: ${where} (${p.ha} هكتار)\nقوة النخيل: ${vig} من مستواها في ٢٠١٧–٢٠١٨، وأضعف من المزارع المجاورة.\nالإجراء: تفقّد النقاطات وابحث عن الملح الأبيض في الجزء المحدد. تتوفر رسالة صوتية بلغة العامل يمكن مشاركتها معه.\nإن احتجت مساعدة: مركز الإرشاد الزراعي في أبوظبي (أدافسا).`,
+        en: `🌴 WAHA · farm alert\nLocation: ${where} (${p.ha} ha)\nPalm vigour: ${vig} of its 2017–18 level, weaker than neighbouring farms.\nAction: check drippers and look for white salt in the marked block. A voice note in your worker's language is available to share.\nNeed help: ADAFSA agricultural extension.`
       };
     }
     if (st === "collapsed") {
@@ -76,5 +83,5 @@
     return { ar: `🌴 واحة · مزرعتك سليمة. قوة النخيل ${vig} من مستواها في ٢٠١٧–٢٠١٨.`, en: `🌴 WAHA · your farm looks healthy. Palm vigour ${vig} of its 2017–18 level.` };
   }
 
-  window.WAHA = { STATUS, esc, json, pct, num, mon, monAr, statusOf, shell, chart, ownerCard, REPO };
+  window.WAHA = { STATUS, esc, json, pct, num, mon, monAr, snapshotQuarter, statusOf, shell, chart, ownerCard, REPO };
 })();

@@ -12,6 +12,9 @@
 <style>
 section{margin-top:clamp(28px,4vw,48px)}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+#evidence{margin-top:16px}
+#evidence h2{margin:0 0 8px}
+#evidence p{margin:8px 0;overflow-wrap:anywhere}
 figure{margin:0}
 figure img{display:block;width:100%;border-radius:12px;border:1px solid var(--line);background:#fff}
 figcaption{font-size:14px;color:var(--mute);margin-top:6px}
@@ -30,8 +33,14 @@ pre{background:var(--paper);border:1px solid var(--line);border-radius:10px;padd
 <body>
 <main>
   <h1>Would WAHA have warned Liwa's farms in time?</h1>
-  <p class="lead">We ran WAHA's alert rule over ten years of satellite history (2017–2026) for every farm block in the Liwa crescent, using at each date only the images available up to that date. Then we checked which blocks really collapsed, and when.</p>
-  <p class="find" id="find">Loading results…</p>
+  <p class="lead">We replayed WAHA's alert rule on ten years of Sentinel-2 satellite observations in the Liwa crescent (2017–2026). At each date the rule saw only past and current images. We then checked which blocks later met the satellite-defined canopy collapse threshold.</p>
+  <section class="card" id="evidence" aria-labelledby="evidence-title">
+    <h2 id="evidence-title">What WAHA has tested</h2>
+    <p><b>Historical replay:</b> The alert rule was tested against later decline in the satellite record, not against measured soil salinity. Use the flag to prioritize a visit, not to diagnose a cause.</p>
+    <p><b>Online usability:</b> Three online testers tried the voice instructions. That checked understanding, not whether workers acted in the field. <a href="https://github.com/maazkhan-spec/waha-salinity-early-warning/tree/main/proof/user-tests">Read the online test log</a>.</p>
+    <p><b>Field validation:</b> No on-farm soil readings are published for this release. <a href="https://github.com/maazkhan-spec/waha-salinity-early-warning/tree/main/pilot/blind-field">Open the planned blinded field pilot</a>, or <a href="field.html">try the field logging demo</a>. The demo can reveal a block's status and does not replace the blinded pilot.</p>
+  </section>
+  <p class="find" id="find">Loading historical replay results…</p>
   <div class="kpis" id="kpis" style="margin-top:16px"></div>
   <div class="card" style="margin-top:14px"><h3>What happened after an alert</h3><div id="after"></div></div>
 
@@ -56,17 +65,17 @@ pre{background:var(--paper);border:1px solid var(--line);border-radius:10px;padd
 
   <section class="two">
     <div class="card">
-      <h2>What this proves</h2>
+      <h2>What the replay shows</h2>
       <ul>
-        <li>Farm decline in Liwa is visible from free satellite data, block by block, usually years before the farm is lost.</li>
-        <li id="claim2">A simple, transparent rule catches collapses early with a known false-alarm rate.</li>
-        <li>The same rule runs today on every block: the live map shows which blocks are on alert now.</li>
+        <li>In this historical record, many blocks showed canopy decline before reaching the satellite-defined collapse threshold.</li>
+        <li>The rule flagged many of these blocks early, and also flagged some blocks that ended the record healthy.</li>
+        <li>The map and visit-first list show alerts as of the latest satellite snapshot in this release.</li>
       </ul>
     </div>
     <div class="card">
       <h2>What it does not prove (yet)</h2>
       <ul>
-        <li><b>Cause.</b> A satellite sees decline, not its cause. Salinity is a major documented driver in Liwa (EAD reports about 8,000 farms abandoned because of salinity), but some blocks were left for economic or policy reasons. <span id="saltnote">The satellite salt index alone is not enough to tell salt from other causes per farm.</span> That is why the field step measures soil salt (EC) directly, blind, on flagged and healthy blocks (<a href="field.html">field check</a>).</li>
+        <li><b>Cause.</b> A satellite sees decline, not its cause. Salinity is a major documented driver in Liwa (EAD reports about 8,000 farms abandoned because of salinity), but some blocks were left for economic or policy reasons. <span id="saltnote">The satellite salt index alone is not enough to tell salt from other causes per farm.</span> The planned field pilot compares measured soil electrical conductivity (EC) in matched flagged and unflagged blocks while keeping the assessor unaware of the alert labels.</li>
         <li><b>That warning saves the farm.</b> That needs a season of field use. Our next step is farm visits with owners and workers, plus soil salt (EC) readings on flagged and healthy blocks.</li>
         <li><b>Small farms.</b> Blocks smaller than 0.4 ha are skipped at 20 m resolution.</li>
       </ul>
@@ -99,7 +108,7 @@ python pipeline/audit.py      # the random spot-check above</pre>
   const Wh = window.WAHA, $ = s => document.querySelector(s);
   Wh.shell();
   Wh.json("data/summary.json").then(s => {
-    $("#find").innerHTML = `Of <b>${Wh.num(s.collapsed)}</b> farm blocks that collapsed between 2019 and ${s.last.slice(0,4)}, WAHA flagged <b>${Wh.pct(s.share_early_3m)}</b> at least three months before the collapse and <b>${Wh.pct(s.share_early_6m)}</b> at least six months before${s.median_lead_months != null ? `, with a median warning of <b>${s.median_lead_months} months</b>` : ""}. Only <b>${Wh.pct(s.healthy_alert_share)}</b> of blocks that are still healthy ever triggered an alert.${s.collapsed_sudden != null ? ` <span class="muted" style="font-weight:400">Secondary split, reported alongside: ${Wh.num(s.collapsed_sudden)} of those losses were sudden (normal one quarter, gone the next, as when a farm is cleared), which no quarterly system can foresee. Of the ${Wh.num(s.collapsed_gradual)} that declined gradually, WAHA warned <b>${Wh.pct(s.share_gradual_early_3m)}</b> at least three months ahead.</span>` : ""}`;
+    $("#find").innerHTML = `Of <b>${Wh.num(s.collapsed)}</b> blocks that reached the satellite-defined collapse threshold between 2019 and ${s.last.slice(0,4)}, WAHA flagged <b>${Wh.num(s.early_3m)} (${Wh.pct(s.share_early_3m)})</b> at least three months before that threshold and <b>${Wh.pct(s.share_early_6m)}</b> at least six months before${s.median_lead_months != null ? `, with a median warning of <b>${s.median_lead_months} months</b>` : ""}. <b>${Wh.num(s.healthy_ever_alerted)} of ${Wh.num(s.healthy)} (${Wh.pct(s.healthy_alert_share)})</b> blocks that ended the record healthy also triggered an alert at some point.${s.collapsed_sudden != null ? ` <span class="muted" style="font-weight:400">Secondary split, reported alongside: ${Wh.num(s.collapsed_sudden)} of those losses were sudden (normal one quarter, gone the next, as when a farm is cleared), which no quarterly system can foresee. Of the ${Wh.num(s.collapsed_gradual)} that declined gradually, WAHA warned <b>${Wh.pct(s.share_gradual_early_3m)}</b> at least three months ahead.</span>` : ""}`;
     const K = [[Wh.num(s.units), "farm blocks in the test"], [Wh.num(s.area_ha.base_ha) + " ha", "green farmland 2017–18"], [Wh.num(s.area_ha.lost_ha) + " ha", "of it lost by " + s.last.slice(0, 4)], [Wh.num(s.collapsed), "blocks collapsed"], [Wh.num(s.alerted), "blocks alerted at some point"], [Wh.num(s.snapshots), "quarterly satellite mosaics"]];
     $("#kpis").innerHTML = K.map(([b, t]) => `<div class="kpi"><b>${b}</b><span>${t}</span></div>`).join("");
     if (s.alerted_recovered != null) {
@@ -109,11 +118,10 @@ python pipeline/audit.py      # the random spot-check above</pre>
         <p class="small muted" style="margin-top:8px">Of the ${Wh.num(a)} blocks WAHA ever alerted, ${Wh.pct(s.share_alerted_collapsed_or_weak)} were still weak or gone at the end of the record. An alert is a "visit this block first" signal, not a death sentence. Why some alerted blocks recovered is not visible from space; the field visits ask the owners.</p>`;
     }
     if (s.salt_signal && s.salt_signal.collapsed_median != null) $("#saltnote").textContent = `We tested the satellite salt index (bare-soil brightness) too: in the year before collapse it changed by ${s.salt_signal.collapsed_median.toFixed(2)} on collapsed blocks against ${s.salt_signal.healthy_median.toFixed(2)} on healthy ones, too small a gap to name the cause farm by farm.`;
-    $("#claim2").textContent = `A simple, transparent rule warned ${Wh.pct(s.share_early_3m)} of all collapses (${Wh.pct(s.share_gradual_early_3m)} of gradual ones) at least three months early, while alerting on only ${Wh.pct(s.healthy_alert_share)} of blocks that stayed healthy.`;
     $("#lv").textContent = Math.round(s.rule.alert_level * 100) + "%"; $("#ps").textContent = s.rule.persist;
     $("#sens tbody").innerHTML = s.sensitivity.map(r => { const me = r.level === s.rule.alert_level && r.persist === s.rule.persist; return `<tr${me ? ' style="font-weight:700;background:color-mix(in srgb,var(--palm) 10%,transparent)"' : ""}><td>${Math.round(r.level * 100)}%${me ? " (chosen)" : ""}</td><td>${r.persist}</td><td class="n">${Wh.pct(r.share_early_3m)}</td><td class="n">${Wh.pct(r.share_early_6m)}</td><td class="n">${r.median_lead_months == null ? "–" : r.median_lead_months + " mo"}</td><td class="n">${Wh.pct(r.healthy_alert_share)}</td><td class="n">${Wh.pct(r.precision)}</td></tr>`; }).join("");
     $("#gen").textContent = `Generated ${s.generated} from ${s.snapshots} mosaics, ${s.first} to ${s.last}. Area: ${s.aoi.join(", ")} (lon/lat).`;
-  }).catch(() => { $("#find").textContent = "Results not built yet."; });
+  }).catch(() => { $("#find").textContent = "Historical replay results could not load. The evidence notes above are still available."; });
   Wh.json("data/audit.json").then(a => {
     document.querySelectorAll(".y0").forEach(e => e.textContent = a.before_year); document.querySelectorAll(".y1").forEach(e => e.textContent = a.after_year);
     const card = r => `<a href="index.html#b${r.id}"><img src="data/audit/${r.id}.png" alt="Block ${r.id}: green cover ${a.before_year} and ${a.after_year}" loading="lazy"><div style="margin-top:6px"><b>#${r.id}</b> · ${r.ha} ha · NDVI ${r.ndvi_before} → ${r.ndvi_after}${r.collapse ? ` · collapsed ${Wh.mon(r.collapse)}` : ""}</div></a>`;

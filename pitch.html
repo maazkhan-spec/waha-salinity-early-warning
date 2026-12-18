@@ -36,7 +36,9 @@ body{background:#070b09}
 .tbl{width:100%;border-collapse:collapse;font-size:1.6cqw}
 .tbl th,.tbl td{padding:.8cqw 1cqw;border-bottom:1px solid #e1d8c4;text-align:start}
 .tbl td:last-child{font-weight:600;color:#1f6b4a}
-.nav{position:fixed;inset-inline-end:16px;bottom:16px;display:flex;gap:8px;z-index:5}
+.nav{position:fixed;inset-inline-end:16px;bottom:16px;display:flex;align-items:flex-end;gap:8px;z-index:5}
+.nav .pdf-group{display:grid;justify-items:end;gap:3px}
+.nav .pdf-note{padding:2px 8px;border-radius:8px;background:#070b09;color:#eef2e9;font:600 11px/1.4 system-ui,sans-serif}
 .nav .pdf{height:44px;padding:0 16px;border-radius:22px;background:#ffffffd0;color:#111;font:600 15px/44px system-ui,sans-serif;text-decoration:none}
 .nav button{width:44px;height:44px;border-radius:50%;border:0;background:#ffffffd0;font-size:18px;cursor:pointer}
 @media print{@page{size:1600px 900px;margin:0}body{background:#fff}.deck{height:auto;overflow:visible}.slide{padding:0;min-height:0;break-after:page;page-break-after:always}.s{width:1600px;height:900px;aspect-ratio:auto;border-radius:0}.slide{height:900px;overflow:hidden}.nav{display:none}.s.dark{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
@@ -119,17 +121,22 @@ body{background:#070b09}
 </div><div class="ft"><span>github.com/maazkhan-spec/waha-salinity-early-warning</span><span>8 / 8</span></div></div></section>
 
 </div>
-<div class="nav"><a class="pdf" href="deck.pdf" download>PDF</a><button type="button" id="up" aria-label="Previous slide">↑</button><button type="button" id="dn" aria-label="Next slide">↓</button></div>
+<div class="nav"><div class="pdf-group"><span class="pdf-note" id="pdfSnapshot">Loading site snapshot date</span><a class="pdf" href="deck.pdf" download title="Fixed deck: ‘today’ in the PDF refers to historical data, not today’s date.">Static PDF</a></div><button type="button" id="up" aria-label="Previous slide">↑</button><button type="button" id="dn" aria-label="Next slide">↓</button></div>
 <script src="assets/waha.js"></script>
 <script>
 {
   const Wh = window.WAHA, $ = s => document.querySelector(s);
   $("#card").textContent = Wh.ownerCard({ status: "declining", active: true, lat: 23.1182, lon: 53.6544, ha: 3.2, recent: 0.62 }).ar;
   Wh.json("data/summary.json").then(s => {
+    const quarter = Wh.snapshotQuarter(s.last);
     $("#lost").textContent = Wh.num(s.area_ha.lost_ha) + " ha";
-    $("#find").innerHTML = `${Wh.num(s.units)} farm blocks, ${s.snapshots} quarterly mosaics from ${s.first.slice(0, 4)} to ${s.last.slice(0, 4)}. At each date WAHA saw only the past. Of ${Wh.num(s.collapsed)} blocks that collapsed, it flagged <b>${Wh.pct(s.share_early_3m)}</b> at least 3 months early${s.median_lead_months != null ? `, median <b>${s.median_lead_months} months</b> ahead` : ""}.${s.collapsed_gradual ? ` Of the ${Wh.num(s.collapsed_gradual)} that declined gradually (not cleared overnight), <b>${Wh.pct(s.share_gradual_early_3m)}</b>.` : ""}`;
-    const N = [[Wh.pct(s.share_early_3m), "collapses flagged 3+ months early"], [Wh.pct(s.share_early_6m), "flagged 6+ months early"], [Wh.pct(s.healthy_alert_share), "of healthy blocks ever alerted"], [Wh.num(s.active_alerts_now), "blocks on alert today"]];
+    $("#find").innerHTML = `${Wh.num(s.units)} farm blocks, ${s.snapshots} quarterly mosaics from ${s.first.slice(0, 4)}${quarter ? " through " + quarter : " (end date unavailable)"}. At each date WAHA saw only the past. Of ${Wh.num(s.collapsed)} blocks that collapsed, it flagged <b>${Wh.pct(s.share_early_3m)}</b> at least 3 months early${s.median_lead_months != null ? `, median <b>${s.median_lead_months} months</b> ahead` : ""}.${s.collapsed_gradual ? ` Of the ${Wh.num(s.collapsed_gradual)} that declined gradually (not cleared overnight), <b>${Wh.pct(s.share_gradual_early_3m)}</b>.` : ""}`;
+    $("#pdfSnapshot").textContent = quarter ? "Site snapshot · " + quarter : "Site snapshot date unavailable";
+    const N = [[Wh.pct(s.share_early_3m), "collapses flagged 3+ months early"], [Wh.pct(s.share_early_6m), "flagged 6+ months early"], [Wh.pct(s.healthy_alert_share), "of healthy blocks ever alerted"], [Wh.num(s.active_alerts_now), quarter ? "blocks on alert · " + quarter + " snapshot" : "blocks on alert in this snapshot"]];
     $("#nums").innerHTML = N.map(([k, t]) => `<div class="box"><span class="k" style="font-size:4.6cqw">${k}</span><p>${t}</p></div>`).join("");
+  }).catch(() => {
+    $("#pdfSnapshot").textContent = "Site snapshot date unavailable";
+    $("#find").textContent = "Historical replay results could not load.";
   });
   const slides = [...document.querySelectorAll(".slide")];
   const go = d => { const i = Math.round($("#deck").scrollTop / $("#deck").clientHeight) + d; slides[Math.max(0, Math.min(slides.length - 1, i))].scrollIntoView(); };
