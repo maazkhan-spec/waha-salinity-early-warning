@@ -15,6 +15,7 @@ from pathlib import Path
 PAIRS = "pair,flagged_block_code,comparison_block_code".split(",")
 KEY = "pair,arm,block_code,visit_code".split(",")
 OBS = "visit_code,visit_outcome,permission,meter_qc,ec_ds_m,drippers_checked,drippers_blocked".split(",")
+SCHEDULE = ["visit_code"]
 OUTCOMES = {"measured", "declined", "withdrawn", "no_access", "qc_failed", "not_visited"}
 BLANK_OUTCOMES = {"declined", "withdrawn", "no_access", "not_visited"}
 
@@ -74,8 +75,11 @@ def prepare(pair_file, directory):
     (private / "key.sha256").write_text(digest(private / "key.csv")+"\n", encoding="ascii")
     sequence = [dict(visit_code=r["visit_code"]) for r in key]
     secrets.SystemRandom().shuffle(sequence)
+    schedule = blind / "schedule.csv"
+    write_table(schedule, SCHEDULE, sequence)
+    (private / "schedule.sha256").write_text(digest(schedule)+"\n", encoding="ascii")
     write_table(blind / "visits.csv", OBS, sequence)
-    print("Prepared fresh private key and separate assessor-only visits.csv. Do not share the parent folder.")
+    print("Prepared a private key, a read-only neutral schedule and a separate editable assessor sheet. Do not share the parent folder.")
 
 
 def measure(row):
@@ -100,24 +104,44 @@ def measure(row):
     return val
 
 
-def lock(observations, receipt):
-    data = rows(observations, OBS)
-    check(data, "Cannot lock an empty assessor sheet.")
+def neutral_codes(data, label):
     codes = set()
     for row in data:
         code = row["visit_code"]
-        check(re.fullmatch(r"V[A-F0-9]{10}", code) and code not in codes, "Invalid or repeated visit code.")
+        check(re.fullmatch(r"V[A-F0-9]{10}", code) and code not in codes,
+              f"{label} contains an invalid or repeated visit code.")
         codes.add(code)
+    return codes
+
+
+def lock(observations, receipt, schedule, allow_missing=False):
+    expected = neutral_codes(rows(schedule, SCHEDULE), "Neutral schedule")
+    check(expected, "The neutral schedule is empty.")
+    data = rows(observations, OBS)
+    observed = neutral_codes(data, "Assessor sheet")
+    unknown, missing = observed - expected, expected - observed
+    check(not unknown, f"{len(unknown)} code(s) not on the neutral schedule: {', '.join(sorted(unknown)[:5])}.")
+    check(not missing or allow_missing,
+          f"{len(missing)} scheduled row(s) missing: {', '.join(sorted(missing)[:5])}. "
+          "Reconcile the sheet first, or use --allow-missing for confirmed unreturned rows.")
+    for row in data:
         measure(row)
+    audit = dict(version=2, observations_sha256=digest(observations),
+                 schedule_sha256=digest(schedule), unreturned_rows=len(missing))
     with Path(receipt).open("x", encoding="ascii") as f:
-        f.write(digest(observations)+"\n")
-    print("Locked this sheet's bytes. Keep an independent dated copy before unblinding.")
+        f.write(json.dumps(audit, sort_keys=True)+"\n")
+    print(f"Locked against the neutral schedule; {len(missing)} unreturned row(s). Keep an independent dated copy before unblinding.")
 
 
 def report(directory, observations, receipt):
     keypath = Path(directory) / "coordinator-private" / "key.csv"
     check(digest(keypath) == (keypath.parent / "key.sha256").read_text(encoding="ascii").strip(), "Key changed since preparation.")
-    check(digest(observations) == Path(receipt).read_text(encoding="ascii").strip(), "Assessor sheet changed after lock.")
+    audit = json.loads(Path(receipt).read_text(encoding="ascii"))
+    check(isinstance(audit, dict) and audit.get("version") == 2,
+          "Use a schedule-bound receipt from this kit version.")
+    check(digest(observations) == audit.get("observations_sha256"), "Assessor sheet changed after lock.")
+    check(audit.get("schedule_sha256") == (keypath.parent / "schedule.sha256").read_text(encoding="ascii").strip(),
+          "Lock receipt is not bound to this run's original neutral schedule.")
     key, obs = rows(keypath, KEY), rows(observations, OBS)
     groups = defaultdict(dict)
     allowed = {r["visit_code"] for r in key}
@@ -129,6 +153,7 @@ def report(directory, observations, receipt):
         seen[code] = measure(row)
         statuses[row["visit_outcome"]] += 1
     statuses["not_returned"] = len(key) - len(seen)
+    check(statuses["not_returned"] == audit.get("unreturned_rows"), "Unreturned row count does not match the lock receipt.")
     for r in key:
         groups[r["pair"]][r["arm"]] = seen.get(r["visit_code"])
     diffs = [g["flagged"] - g["comparison"] for g in groups.values()
@@ -151,6 +176,8 @@ def main():
     a = sub.add_parser("lock")
     a.add_argument("observations")
     a.add_argument("new_receipt")
+    a.add_argument("--schedule", required=True, help="Original neutral schedule.csv from prepare")
+    a.add_argument("--allow-missing", action="store_true", help="Confirm that absent rows really are unreturned")
     a = sub.add_parser("report")
     a.add_argument("directory")
     a.add_argument("observations")
@@ -161,7 +188,7 @@ def main():
         if args.cmd == "prepare":
             prepare(args.pairs, args.new_directory)
         elif args.cmd == "lock":
-            lock(args.observations, args.new_receipt)
+            lock(args.observations, args.new_receipt, args.schedule, args.allow_missing)
         else:
             report(args.directory, args.observations, args.receipt)
     except (ValueError, OSError, csv.Error) as e:

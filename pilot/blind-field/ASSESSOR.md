@@ -1,6 +1,6 @@
 # Assessor card | coded inspection
 
-Take only this card, **visits.csv**, the private procedure agreed before visits, and minimum directions provided separately. Do not look up the blocks on a public map or open WAHA's alert pages. Use the supplied random visit order when practical. If you learn a block's alert or pair, stop measuring and notify the coordinator privately; never guess missing measurements.
+Take only this card, **schedule.csv** (leave unchanged), **visits.csv** (your editable sheet), the private procedure agreed before visits, and minimum directions provided separately. Do not look up the blocks on a public map or open WAHA's alert pages. Use the supplied random visit order when practical. If you learn a block's alert or pair, stop measuring and notify the coordinator privately; never guess missing measurements.
 
 **Before entering or measuring**, explain the one-time inspection, what will be recorded, who will see it, the planned deletion date, voluntary participation and withdrawal route. Obtain explicit permission from the authorized owner/manager. No permission, no measurements. Do not record names, addresses, phones, coordinates or photos on this sheet.
 
@@ -17,4 +17,4 @@ Take only this card, **visits.csv**, the private procedure agreed before visits,
 | Never attempted | not_visited | not_obtained | blank | blank |
 | Permission obtained but method/QC failed or blindness was broken | qc_failed | yes | fail | blank |
 
-“Blank” means **leave the cell empty**, not the word “blank”. When finished, inspect every line for omissions and mistakes while still blind. Keep the sheet private. Lock it before the coordinator shares any labels: `python pilot.py lock PATH_TO_COMPLETED_CSV NEW_PRIVATE_CHECKSUM_FILE`. Use the exact saved bytes; an edited file needs a new, documented lock. This sheet is not for real-time advice, payment, or communication with producers.
+“Blank” means **leave the cell empty**, not the word “blank”. When finished, inspect every line for omissions and mistakes while still blind. Keep the sheet private. Lock it against the unchanged schedule before the coordinator shares any labels: `python pilot.py lock PATH_TO_COMPLETED_CSV NEW_LOCK_JSON --schedule PATH_TO_SCHEDULE_CSV`. Correct any unknown or missing code while still blind. If an outcome really was lost, explain the missing row privately and add `--allow-missing` to lock; do not guess it. Use the exact saved bytes; an edited file needs a new, documented lock. This sheet is not for real-time advice, payment, or communication with producers.
