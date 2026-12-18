@@ -31,7 +31,22 @@ audio{width:100%;margin-top:6px}
 .hint{font-size:14px;color:var(--mute)}
 #mapStatus:empty{margin:0}
 @media(max-width:980px){.stage{grid-template-columns:minmax(0,1fr)}.intro{grid-template-columns:minmax(0,1fr)}#map{height:58vh;min-height:360px}}
-@media print{.top,footer,.intro,.stage,#csv,#prt{display:none!important}#visit{border:0}body{background:#fff;color:#000}}
+.visit-paper{display:none}
+@media print{
+  :root{color-scheme:light!important}
+  .top,footer,.intro,.stage,#csv,#prt,#vmore,.visit-screen,#visit:not([data-print-ready]) .scroll{display:none!important}
+  #visit{border:0;box-shadow:none;background:#fff;color:#000}
+  #visit .visit-paper{display:block}
+  #vt th.visit-paper,#vt td.visit-paper{display:table-cell}
+  #visit .scroll{overflow:visible}
+  #vt{font-size:9pt}
+  #vt th,#vt td{padding:3px 5px;border-color:#ccc}
+  #vt tr{break-inside:avoid}
+  #vt thead{display:table-header-group}
+  #vt .coords{white-space:nowrap;direction:ltr}
+  #vt .btn{padding:0!important;min-height:0!important;border:0;background:none;color:inherit;font:inherit}
+  body{background:#fff;color:#000}
+}
 </style>
 </head>
 <body>
@@ -80,10 +95,15 @@ audio{width:100%;margin-top:6px}
   <section class="card" id="visit" style="margin-top:22px">
     <div class="row" style="justify-content:space-between;align-items:flex-start">
       <div><h2 style="margin:0">Visit-first list for extension officers</h2>
-      <p class="muted" style="margin:6px 0 0">Blocks flagged in the satellite snapshot, ranked by palm cover at stake (area × how far vigour has fallen).</p></div>
+      <p class="muted visit-screen" style="margin:6px 0 0">Blocks flagged in the satellite snapshot, ranked by palm cover at stake (area × how far vigour has fallen).</p></div>
       <div class="row"><button class="btn" type="button" id="csv">Download all as CSV</button><button class="btn" type="button" id="prt">Print</button></div>
     </div>
-    <div class="scroll" style="margin-top:12px"><table id="vt"><thead><tr><th class="n">#</th><th>Block</th><th class="n">Area</th><th class="n">Vigour in snapshot</th><th>On alert since</th><th class="n">At stake</th><th></th></tr></thead><tbody></tbody></table></div>
+    <div class="visit-paper">
+      <p id="visitPrintDate"><b>Historical satellite snapshot unavailable.</b> No visit ranking printed.</p>
+      <p id="visitPrintCount"></p>
+      <p class="small">Inspection priority is not a salinity diagnosis. Coordinates are rounded public block locations, not access directions. Ask the owner or manager for permission before entering or recording measurements.</p>
+    </div>
+    <div class="scroll" style="margin-top:12px"><table id="vt"><thead><tr><th class="n">#</th><th>Block</th><th class="n">Area</th><th class="n">Vigour in snapshot</th><th>On alert since</th><th class="n">At stake</th><th class="visit-screen"></th><th class="visit-paper">Latitude, longitude</th></tr></thead><tbody></tbody></table></div>
     <p class="small muted" id="vmore" style="margin-top:8px"></p>
   </section>
 </main>
@@ -300,6 +320,33 @@ audio{width:100%;margin-top:6px}
   $("#pickAlert").onclick = e => pick(p => p.active && p.ha >= 1, p => p.active || p.status === "declining", keyboardOrigin(e));
   $("#pickCol").onclick = e => pick(p => p.status === "collapsed" && p.lead != null && p.lead >= 6 && p.ha >= 1, p => p.status === "collapsed", keyboardOrigin(e));
 
+  function visitPrintCaption(total, shown) {
+    const visit = $("#visit"), dateLine = $("#visitPrintDate"), countLine = $("#visitPrintCount");
+    visit.removeAttribute("data-print-ready");
+    countLine.textContent = "";
+    const quarter = Wh.snapshotQuarter(summary?.last);
+    if (!quarter) {
+      dateLine.textContent = "Historical satellite snapshot date unavailable. No visit ranking printed.";
+      return;
+    }
+    dateLine.textContent = quarter + " satellite snapshot · mosaic label " + summary.last + ". Historical data, not a live feed.";
+    if (summary.active_alerts_now !== total) {
+      countLine.textContent = "Published alert count and map rows disagree. No visit ranking printed.";
+      return;
+    }
+    if (!shown) {
+      countLine.textContent = "No flagged blocks in this snapshot.";
+      return;
+    }
+    visit.setAttribute("data-print-ready", "");
+    countLine.textContent = "Showing the top " + Wh.num(shown) + " of " + Wh.num(total) +
+      " flagged blocks, ranked by palm cover at stake (area × how far vigour has fallen).";
+  }
+  function printedPosition(p) {
+    return Number.isFinite(p.lat) && Math.abs(p.lat) <= 90 && Number.isFinite(p.lon) && Math.abs(p.lon) <= 180
+      ? p.lat.toFixed(4) + ", " + p.lon.toFixed(4) : "Unavailable";
+  }
+
   // Visit-first list: active alerts ranked by palm cover at stake
   function visitList() {
     const act = gj.features.map(f => f.properties).filter(p => p.active)
@@ -307,7 +354,9 @@ audio{width:100%;margin-top:6px}
     const top = act.slice(0, 20);
     $("#vt tbody").innerHTML = top.map((p, i) => `<tr><td class="n">${i + 1}</td><td><button class="btn" type="button" data-id="${p.id}" aria-controls="farmDetails" style="min-height:34px;padding:4px 10px">#${p.id}</button></td>
       <td class="n">${p.ha} ha</td><td class="n">${p.recent == null ? "–" : Math.round(p.recent * 100) + "%"}</td><td>${Wh.mon(p.alert)}</td><td class="n">${p.stake.toFixed(1)} ha</td>
-      <td><a href="https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lon}" target="_blank" rel="noopener">Directions</a></td></tr>`).join("");
+      <td class="visit-screen"><a href="https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lon}" target="_blank" rel="noopener">Directions</a></td>
+      <td class="visit-paper coords">${printedPosition(p)}</td></tr>`).join("");
+    visitPrintCaption(act.length, top.length);
     $("#vmore").textContent = `${Wh.num(act.length)} blocks flagged in the snapshot, ${act.reduce((a, p) => a + p.ha, 0).toFixed(0)} ha. The CSV has all of them with coordinates.`;
     document.querySelectorAll("#vt button[data-id]").forEach(b => b.onclick = e => {
       const f = gj.features.find(x => x.properties.id === +b.dataset.id);
@@ -342,6 +391,9 @@ audio{width:100%;margin-top:6px}
     if (m) { const f = gj.features.find(x => x.properties.id === +m[1]); if (f) select(f); }
   }).catch(e => {
     $("#snapshot").textContent = "Historical satellite snapshot unavailable.";
+    $("#visit").removeAttribute("data-print-ready");
+    $("#visitPrintDate").textContent = "Historical satellite snapshot unavailable. No visit ranking printed.";
+    $("#visitPrintCount").textContent = "";
     $("#panel").innerHTML = `<p>Could not load data: ${Wh.esc(e.message)}</p>`;
   });
 }
