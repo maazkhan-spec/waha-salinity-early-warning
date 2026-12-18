@@ -102,17 +102,19 @@ audio{width:100%;margin-top:6px}
   <section class="card" id="visit" style="margin-top:22px">
     <div class="row" style="justify-content:space-between;align-items:flex-start">
       <div><h2 style="margin:0">Visit-first list for extension officers</h2>
-      <p class="muted visit-screen" style="margin:6px 0 0">Blocks flagged in the satellite snapshot, ranked by palm cover at stake (area × how far vigour has fallen).</p></div>
+      <p class="muted visit-screen" style="margin:6px 0 0">Blocks flagged in the shipped snapshot, ranked by area × the median vigour shortfall below baseline.</p></div>
       <div class="row"><button class="btn" type="button" id="csv">Download all as CSV</button><button class="btn" type="button" id="prt">Print</button></div>
     </div>
     <p class="small muted visit-screen" id="visitTiming" style="margin:10px 0 0">Dates mark the first flag in the historical replay, not how long an alert stayed active. The CSV keeps the name <code>alert_since</code> for that same first date.</p>
+    <p class="small muted visit-screen" id="visitVigour" style="margin:6px 0 0">Vigour is the median of available quarterly canopy observations in the 365-day window ending at the shipped satellite snapshot, relative to the 2017–18 baseline. The CSV <code>vigour_now</code> field keeps its name and contains that same ratio.</p>
     <div class="visit-paper">
       <p id="visitPrintDate"><b>Historical satellite snapshot unavailable.</b> No visit ranking printed.</p>
       <p id="visitPrintCount"></p>
+      <p class="small">Vigour is the median of available quarterly canopy observations in the 365-day window ending at this snapshot, relative to the 2017–18 baseline.</p>
       <p class="small">Dates mark the first flag in the historical replay, not how long an alert stayed active.</p>
       <p class="small">Inspection priority is not a salinity diagnosis. Coordinates are rounded public block locations, not access directions. Ask the owner or manager for permission before entering or recording measurements.</p>
     </div>
-    <div class="scroll" style="margin-top:12px"><table id="vt"><thead><tr><th class="n">#</th><th>Block</th><th class="n">Area</th><th class="n">Vigour in snapshot</th><th>First replay alert</th><th class="n">At stake</th><th class="visit-screen"></th><th class="visit-paper">Latitude, longitude</th></tr></thead><tbody></tbody></table></div>
+    <div class="scroll" style="margin-top:12px"><table id="vt"><thead><tr><th class="n">#</th><th>Block</th><th class="n">Area</th><th class="n">12-month median vigour</th><th>First replay alert</th><th class="n">At stake</th><th class="visit-screen"></th><th class="visit-paper">Latitude, longitude</th></tr></thead><tbody></tbody></table></div>
     <p class="small muted" id="vmore" style="margin-top:8px"></p>
   </section>
 </main>
@@ -240,15 +242,17 @@ audio{width:100%;margin-top:6px}
     // Don't steal focus back if the user moved on while the record was loading.
     const focusHeading = origin && document.activeElement === origin;
     details.removeAttribute("aria-busy"); notice.textContent = "";
-    const card = Wh.ownerCard(p);
+    const card = Wh.ownerCard(p, {trailingMedian: true});
     const datedCard = Wh.withOwnerSnapshot(card, summary?.last);
     const timing = Wh.firstAlertTiming(p);
     const langs = [["ur", "اردو", "Urdu"], ["hi", "हिन्दी", "Hindi"], ["ml", "മലയാളം", "Malayalam"], ["bn", "বাংলা", "Bengali"], ["ps", "پښتو", "Pashto"], ["ar", "العربية", "Arabic"], ["en", "English", "English"]];
     const workerNote = st === "alert" || st === "declining";
     details.innerHTML = `
       <h3 id="farmDetailsTitle" tabindex="-1"><span>Farm block #${p.id}</span><span class="small" style="color:${S.hex};font-weight:700">● ${S.en}</span></h3>
-      <div class="small muted">${p.ha} ha · ${p.lat.toFixed(4)}°N ${p.lon.toFixed(4)}°E · snapshot vigour ${p.recent == null ? "–" : Math.round(p.recent * 100) + "%"} of 2017–18</div>
+      <div class="small muted">${p.ha} ha · ${p.lat.toFixed(4)}°N ${p.lon.toFixed(4)}°E</div>
+      <div class="small muted" id="rollingVigour">12-month median canopy vigour: ${p.recent == null ? "–" : Math.round(p.recent * 100) + "%"} of the 2017–18 baseline (available quarterly observations through the shipped snapshot).</div>
       <div class="fig ch" id="ch"></div>
+      <div class="small muted" id="chartCadence">Chart points are individual quarterly observations, not the 12-month median.</div>
       <div class="small muted">${Wh.snapshotQuarter(p.alert) ? `First replay alert: <b>${Wh.mon(p.alert)}</b>. ` : "No alert date is available. "}${Wh.snapshotQuarter(p.collapse) ? `Satellite-defined collapse: <b>${Wh.mon(p.collapse)}</b>.` : ""}</div>
       ${timing ? `<div class="small muted" id="collapseTiming">${Wh.esc(timing.en)}</div><div id="collapseTimingAr" class="small muted" lang="ar" dir="rtl">${Wh.esc(timing.ar)}</div>` : ""}
       <h3 style="margin-top:14px">Message to the owner</h3>
@@ -393,7 +397,7 @@ audio{width:100%;margin-top:6px}
     }
     visit.setAttribute("data-print-ready", "");
     countLine.textContent = "Showing the top " + Wh.num(shown) + " of " + Wh.num(total) +
-      " flagged blocks, ranked by palm cover at stake (area × how far vigour has fallen).";
+      " flagged blocks, ranked by area × the median vigour shortfall below baseline.";
   }
   function printedPosition(p) {
     return Number.isFinite(p.lat) && Math.abs(p.lat) <= 90 && Number.isFinite(p.lon) && Math.abs(p.lon) <= 180

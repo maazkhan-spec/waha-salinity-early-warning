@@ -61,6 +61,10 @@ def check(browser):
         top = RANKED[:20]
         expect(rows).to_have_count(len(top))
         expect(page.get_by_role("columnheader",name="First replay alert")).to_be_visible()
+        expect(page.get_by_role("columnheader",name="12-month median vigour")).to_be_visible()
+        expect(page.locator("#visitVigour")).to_contain_text("available quarterly canopy observations")
+        expect(page.locator("#visitVigour code")).to_have_text("vigour_now")
+        expect(rows.filter(has_text="#1407")).to_contain_text("69%")
         expect(page.locator("#visitTiming")).to_contain_text("not how long an alert stayed active")
         expect(page.locator("#visitTiming code")).to_have_text("alert_since")
         expect(rows.filter(has_text="#650")).to_contain_text("Jul 2021")
@@ -78,6 +82,7 @@ def check(browser):
         parsed = list(csv.DictReader(StringIO(csv_text)))
         assert [int(row["block"]) for row in parsed] == [b["id"] for b in RANKED]
         assert [row["alert_since"] for row in parsed] == [b.get("alert") or "" for b in RANKED]
+        assert [float(row["vigour_now"]) if row["vigour_now"] else None for row in parsed] == [b.get("recent") for b in RANKED]
         assert [float(row["lat"]) for row in parsed] == [b["lat"] for b in RANKED]
         assert [float(row["lon"]) for row in parsed] == [b["lon"] for b in RANKED]
         page.locator("#prt").press("Enter")
@@ -93,6 +98,9 @@ def check(browser):
             assert f"mosaic label {SUMMARY['last']}" in flattened and "not a live feed" in flattened
             assert f"top {len(top)} of {len(RANKED)} flagged blocks" in flattened
             assert "Latitude, longitude" in flattened
+            assert "12-month median vigour" in flattened and "Vigour in snapshot" not in flattened
+            assert "median of available quarterly canopy observations" in flattened
+            assert re.search(r"#1407\b[^\n]*69%",txt)
             assert "First replay alert" in flattened and "On alert since" not in flattened
             assert "not how long an alert stayed active" in flattened
             assert re.search(r"#650\b[^\n]*Jul 2021",txt)

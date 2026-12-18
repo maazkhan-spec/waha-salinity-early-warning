@@ -32,6 +32,8 @@ In the archived narration, “today” refers to the **256 alerts in the Q4 2026
 
 The visit-first list ranks blocks flagged in the shipped satellite snapshot. “First replay alert” shows the first historical flag, not how long the block stayed on alert. The CSV column `alert_since` keeps its existing name and contains that first date.
 
+The list and owner cards use the 12-month median canopy vigour relative to the 2017–18 baseline: the median of available quarterly values in the 365-day window ending at the shipped satellite snapshot. The chart shows individual observations. The legacy CSV column `vigour_now` is that median ratio, not a single-image measurement. The ranking score is area × the median shortfall below baseline (zero if there is no shortfall or no median), not a prediction of hectares lost.
+
 The sudden classification means the last available canopy observation before collapse was at or above the alert threshold. An earlier flag does not identify what caused the loss.
 
 The rule was written into [`pipeline/config.py`](pipeline/config.py) before the test ran; at each date WAHA saw only the past. The [proof page](https://maazkhan-spec.github.io/waha-salinity-early-warning/proof.html) shows all 18 settings tested, the lead-time distribution and what became of every alerted block.

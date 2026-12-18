@@ -39,12 +39,24 @@ for (const status of [
     assert.doesNotMatch(noDate.en, /Q\d \d{4}/); // no invented date
   }
 }
+for (const [recent, percent] of [[.676,68],[.693,69]]) {
+  for (const status of [{status:"declining",active:true},{status:"healthy",active:false}]) {
+    const props={...block,...status,recent};
+    const demo=window.WAHA.ownerCard(props);
+    assert.doesNotMatch(demo.en,/median|quarterly/);
+    const map=window.WAHA.ownerCard(props,{trailingMedian:true});
+    assert.match(map.en,new RegExp("12-month median ending at the snapshot: "+percent+"%"));
+    assert.match(map.ar,/وسيط حيوية غطاء النخيل/);
+    assert.match(map.ar,/أرصاد الأقمار الصناعية الفصلية المتاحة/);
+  }
+}
 assert.equal(calls.length, 0);
 
 const index = read("index.html");
 assert.match(index, /content="[^"]*with shareable voice guidance[^"]*"/);
-assert.ok(index.indexOf("const card = Wh.ownerCard(p);") >= 0);
-assert.ok(index.indexOf("const card = Wh.ownerCard(p);") < index.indexOf('$("#send").href ='));
+const datedMapCall = "const card = Wh.ownerCard(p, {trailingMedian: true});";
+assert.ok(index.indexOf(datedMapCall) >= 0);
+assert.ok(index.indexOf(datedMapCall) < index.indexOf('$("#send").href ='));
 assert.match(index, /Wh\.withOwnerSnapshot\(card, summary\?\.last\)/);
 assert.match(index, /encodeURIComponent\(datedCard\.ar .* datedCard\.en/);
 const preview = read("alert.html");
