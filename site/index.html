@@ -241,7 +241,7 @@ audio{width:100%;margin-top:6px}
       <div class="fig ch" id="ch"></div>
       <div class="small muted">${p.alert ? `First WAHA alert: <b>${Wh.mon(p.alert)}</b>. ` : "No sustained decline detected. "}${p.collapse ? `Collapsed: <b>${Wh.mon(p.collapse)}</b>${p.lead != null ? ` — warned <b>${p.lead} months</b> ${p.lead >= 0 ? "before" : "after"}.` : "."}` : ""}</div>
       <h3 style="margin-top:14px">Message to the owner</h3>
-      <div class="wa" dir="rtl">${Wh.esc(datedCard.ar)}</div>
+      <div class="wa" lang="ar" dir="rtl">${Wh.esc(datedCard.ar)}</div>
       <div class="wa" style="margin-top:6px">${Wh.esc(datedCard.en)}</div>
       ${workerNote ? `<h3 style="margin-top:14px">Voice note for the worker</h3>
       <div class="tabs" id="tabs">${langs.map(([k, n], i) => `<button class="btn" type="button" lang="${k}" data-l="${k}" aria-pressed="${i === 0}">${n}</button>`).join("")}</div>
