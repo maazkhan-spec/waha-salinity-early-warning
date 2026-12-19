@@ -1,0 +1,367 @@
+{
+  "scope": "STAC candidate inventory, not block-pixel availability or warning quality",
+  "generated_utc": "2026-12-19T15:48:06.691657+00:00",
+  "census_source_ref": "22ff01514925bf12bdd443387a5cb63435f7f7e7",
+  "census_blob": "eec94b18a46d3dadb794e56824531b9325152569",
+  "census_sha256": "c636bb6e5d246afce4a2206918617109b3356568324eb929f9370f7163766f8a",
+  "census_roles": {
+    "buffer": 356,
+    "calibration": 660,
+    "test": 547
+  },
+  "total_designed_months": 118,
+  "requested": 10,
+  "completed": 10,
+  "failed": 0,
+  "complete_empty": 0,
+  "months": [
+    {
+      "month": "2017-01",
+      "query_window": [
+        "2017-01-01T00:00:00Z",
+        "2017-01-31T23:59:59.999999Z"
+      ],
+      "status": "complete",
+      "pages": 2,
+      "raw_items": 12,
+      "processing_duplicates": 0,
+      "latest_items": 12,
+      "excluded_latest_items": {
+        "tile_cloud_at_least_20_percent": 3
+      },
+      "bbox_only_possible": {
+        "buffer": {
+          "matched": 356,
+          "total": 356
+        },
+        "calibration": {
+          "matched": 660,
+          "total": 660
+        },
+        "test": {
+          "matched": 547,
+          "total": 547
+        }
+      },
+      "candidate_count": 9,
+      "candidate_tiles": [
+        "39QYF",
+        "39QZF",
+        "40QBL"
+      ]
+    },
+    {
+      "month": "2018-02",
+      "query_window": [
+        "2018-02-01T00:00:00Z",
+        "2018-02-28T23:59:59.999999Z"
+      ],
+      "status": "complete",
+      "pages": 2,
+      "raw_items": 35,
+      "processing_duplicates": 3,
+      "latest_items": 32,
+      "excluded_latest_items": {
+        "tile_cloud_at_least_20_percent": 5
+      },
+      "bbox_only_possible": {
+        "buffer": {
+          "matched": 356,
+          "total": 356
+        },
+        "calibration": {
+          "matched": 660,
+          "total": 660
+        },
+        "test": {
+          "matched": 547,
+          "total": 547
+        }
+      },
+      "candidate_count": 27,
+      "candidate_tiles": [
+        "39QYF",
+        "39QZF",
+        "40QBL"
+      ]
+    },
+    {
+      "month": "2019-03",
+      "query_window": [
+        "2019-03-01T00:00:00Z",
+        "2019-03-31T23:59:59.999999Z"
+      ],
+      "status": "complete",
+      "pages": 2,
+      "raw_items": 48,
+      "processing_duplicates": 12,
+      "latest_items": 36,
+      "excluded_latest_items": {
+        "tile_cloud_at_least_20_percent": 12
+      },
+      "bbox_only_possible": {
+        "buffer": {
+          "matched": 356,
+          "total": 356
+        },
+        "calibration": {
+          "matched": 660,
+          "total": 660
+        },
+        "test": {
+          "matched": 547,
+          "total": 547
+        }
+      },
+      "candidate_count": 24,
+      "candidate_tiles": [
+        "39QYF",
+        "39QZF",
+        "40QBL"
+      ]
+    },
+    {
+      "month": "2020-04",
+      "query_window": [
+        "2020-04-01T00:00:00Z",
+        "2020-04-30T23:59:59.999999Z"
+      ],
+      "status": "complete",
+      "pages": 2,
+      "raw_items": 72,
+      "processing_duplicates": 36,
+      "latest_items": 36,
+      "excluded_latest_items": {
+        "tile_cloud_at_least_20_percent": 12
+      },
+      "bbox_only_possible": {
+        "buffer": {
+          "matched": 356,
+          "total": 356
+        },
+        "calibration": {
+          "matched": 660,
+          "total": 660
+        },
+        "test": {
+          "matched": 547,
+          "total": 547
+        }
+      },
+      "candidate_count": 24,
+      "candidate_tiles": [
+        "39QYF",
+        "39QZF",
+        "40QBL"
+      ]
+    },
+    {
+      "month": "2021-05",
+      "query_window": [
+        "2021-05-01T00:00:00Z",
+        "2021-05-31T23:59:59.999999Z"
+      ],
+      "status": "complete",
+      "pages": 2,
+      "raw_items": 84,
+      "processing_duplicates": 45,
+      "latest_items": 39,
+      "excluded_latest_items": {
+        "tile_cloud_at_least_20_percent": 6
+      },
+      "bbox_only_possible": {
+        "buffer": {
+          "matched": 356,
+          "total": 356
+        },
+        "calibration": {
+          "matched": 660,
+          "total": 660
+        },
+        "test": {
+          "matched": 547,
+          "total": 547
+        }
+      },
+      "candidate_count": 33,
+      "candidate_tiles": [
+        "39QYF",
+        "39QZF",
+        "40QBL"
+      ]
+    },
+    {
+      "month": "2022-06",
+      "query_window": [
+        "2022-06-01T00:00:00Z",
+        "2022-06-30T23:59:59.999999Z"
+      ],
+      "status": "complete",
+      "pages": 2,
+      "raw_items": 36,
+      "processing_duplicates": 0,
+      "latest_items": 36,
+      "excluded_latest_items": {
+        "tile_cloud_at_least_20_percent": 3
+      },
+      "bbox_only_possible": {
+        "buffer": {
+          "matched": 356,
+          "total": 356
+        },
+        "calibration": {
+          "matched": 660,
+          "total": 660
+        },
+        "test": {
+          "matched": 547,
+          "total": 547
+        }
+      },
+      "candidate_count": 33,
+      "candidate_tiles": [
+        "39QYF",
+        "39QZF",
+        "40QBL"
+      ]
+    },
+    {
+      "month": "2023-07",
+      "query_window": [
+        "2023-07-01T00:00:00Z",
+        "2023-07-31T23:59:59.999999Z"
+      ],
+      "status": "complete",
+      "pages": 2,
+      "raw_items": 36,
+      "processing_duplicates": 0,
+      "latest_items": 36,
+      "excluded_latest_items": {
+        "tile_cloud_at_least_20_percent": 14
+      },
+      "bbox_only_possible": {
+        "buffer": {
+          "matched": 356,
+          "total": 356
+        },
+        "calibration": {
+          "matched": 660,
+          "total": 660
+        },
+        "test": {
+          "matched": 547,
+          "total": 547
+        }
+      },
+      "candidate_count": 22,
+      "candidate_tiles": [
+        "39QYF",
+        "39QZF",
+        "40QBL"
+      ]
+    },
+    {
+      "month": "2024-08",
+      "query_window": [
+        "2024-08-01T00:00:00Z",
+        "2024-08-31T23:59:59.999999Z"
+      ],
+      "status": "complete",
+      "pages": 2,
+      "raw_items": 36,
+      "processing_duplicates": 0,
+      "latest_items": 36,
+      "excluded_latest_items": {
+        "tile_cloud_at_least_20_percent": 7
+      },
+      "bbox_only_possible": {
+        "buffer": {
+          "matched": 356,
+          "total": 356
+        },
+        "calibration": {
+          "matched": 660,
+          "total": 660
+        },
+        "test": {
+          "matched": 547,
+          "total": 547
+        }
+      },
+      "candidate_count": 29,
+      "candidate_tiles": [
+        "39QYF",
+        "39QZF",
+        "40QBL"
+      ]
+    },
+    {
+      "month": "2025-09",
+      "query_window": [
+        "2025-09-01T00:00:00Z",
+        "2025-09-30T23:59:59.999999Z"
+      ],
+      "status": "complete",
+      "pages": 2,
+      "raw_items": 42,
+      "processing_duplicates": 0,
+      "latest_items": 42,
+      "excluded_latest_items": {},
+      "bbox_only_possible": {
+        "buffer": {
+          "matched": 356,
+          "total": 356
+        },
+        "calibration": {
+          "matched": 660,
+          "total": 660
+        },
+        "test": {
+          "matched": 547,
+          "total": 547
+        }
+      },
+      "candidate_count": 42,
+      "candidate_tiles": [
+        "39QYF",
+        "39QZF",
+        "40QBL"
+      ]
+    },
+    {
+      "month": "2026-10",
+      "query_window": [
+        "2026-10-01T00:00:00Z",
+        "2026-10-31T23:59:59.999999Z"
+      ],
+      "status": "complete",
+      "pages": 2,
+      "raw_items": 42,
+      "processing_duplicates": 0,
+      "latest_items": 42,
+      "excluded_latest_items": {
+        "tile_cloud_at_least_20_percent": 8
+      },
+      "bbox_only_possible": {
+        "buffer": {
+          "matched": 356,
+          "total": 356
+        },
+        "calibration": {
+          "matched": 660,
+          "total": 660
+        },
+        "test": {
+          "matched": 547,
+          "total": 547
+        }
+      },
+      "candidate_count": 34,
+      "candidate_tiles": [
+        "39QYF",
+        "39QZF",
+        "40QBL"
+      ]
+    }
+  ]
+}

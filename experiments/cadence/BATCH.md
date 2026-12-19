@@ -16,6 +16,15 @@ By default the preflight uses ten calendar windows fixed without inspecting outc
 
 The 1,563-block published census blob is pinned byte-for-byte to source commit `22ff015`; verify its Git blob identity and report its SHA-256. The geographic rule yields 547 test, 660 calibration and 356 buffer blocks from the complete roster. Neither case labels nor calendar outcomes select retrieval jobs. Longitude bands are a deterministic split, not proof of independent farms/owners.
 
+## Measured preflight (2026-12-19 UTC)
+
+The dated result is [summary](preflight-summary.json) and the [full manifest](preflight-manifest.json.gz). **10/10** chosen windows completed, 0 failed and 0 complete-empty. 443 raw STAC items yielded 347 newest processing versions and **277** candidate scene-month records after the tile-cloud and asset metadata gates, across tiles 39QYF, 39QZF and 40QBL. Each window's candidate bounding-box union included the centroid of every holdout block (547/547 per window). That is **not** 100% usable block data: pixels and actionable availability were not checked in this batch.
+
+```sh
+gzip -dc experiments/cadence/preflight-manifest.json.gz | sha256sum
+# 502fe39f2d8d79722f77600be53cf42a07c4b298449ef8bc2d780dd3490c6019
+```
+
 ## What an inventory row means
 
 * One shared public Element 84 Earth Search `sentinel-2-l2a` query per **area and UTC calendar month**, with pagination; no widening into the following month. A complete empty result is separate from a timeout, invalid data, repeated item/page or unexpected pagination link. The known replay mosaic's nominal date does not authenticate any scene.
@@ -25,4 +34,4 @@ The 1,563-block published census blob is pinned byte-for-byte to source commit `
 
 ## Next: one shared block-month extraction per tile, then independent labels
 
-Save and reuse each qualifying scene's raster windows for nearby blocks instead of issuing 1,563 repeated archive searches. Keep 20 m aligned polygon and SCL-valid coverage per block and scene; log at least 60% valid-cell checks and explicit no-data reasons. Select an eligible actually acquired month observation, retaining per-block provenance and dates; both model arms then share the same resulting record. Compute separate frozen seasonal/region references per protocol. Review labels separately before seeing arm results. Historical timing needs older, actionable source versions or demonstrated source publication plus processing availability; otherwise call the signal a retrospective acquisition-date experiment, never a verified operational alert. Do not feed catalogue rows directly into the performance evaluator, and do not claim a changed success rate here.
+Save and reuse each qualifying scene's raster windows for nearby blocks instead of issuing 1,563 repeated archive searches. Keep 20 m aligned polygon and SCL-valid coverage per block and scene; log at least 60% valid-cell checks and explicit no-data reasons. Select an eligible actually acquired month observation, retaining per-block provenance and dates; both model arms then share the same resulting record. Compute separate frozen seasonal/region references per protocol. Review labels separately before seeing arm results. Historical timing needs source versions known at a common decision cutoff, including availability of observations and reference/calibration dependencies and runtime processing completion. Otherwise call the signal a retrospective acquisition-date experiment, never a verified operational alert. Do not feed catalogue rows directly into the performance evaluator, and do not claim a changed success rate here.
