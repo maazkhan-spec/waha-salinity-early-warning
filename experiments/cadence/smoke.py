@@ -1,7 +1,7 @@
 """Read actual public, off-quarter source pixels for the predeclared feasibility example.
 Requires system GDAL Python bindings and numpy. Run from repo root.
 """
-import json, calendar, math, os, sys, urllib.request, urllib.parse
+import json, calendar, math, subprocess, sys, urllib.parse
 from datetime import datetime
 from pathlib import Path
 import numpy as np
@@ -13,12 +13,12 @@ gdal.UseExceptions()
 for k,v in {"GDAL_DISABLE_READDIR_ON_OPEN":"EMPTY_DIR","CPL_VSIL_CURL_ALLOWED_EXTENSIONS":".tif","GDAL_HTTP_TIMEOUT":"20","GDAL_HTTP_MAX_RETRY":"1"}.items():
     gdal.SetConfigOption(k,v)
 
-def items(box,month):
-    q={"collections":"sentinel-2-l2a","bbox":",".join(map(str,box)),"datetime":f"2024-{month:02d}-01T00:00:00Z/2024-{month:02d}-{calendar.monthrange(2024,month)[1]}T23:59:59Z","limit":"100"}
+def items(box,year,month):
+    q={"collections":"sentinel-2-l2a","bbox":",".join(map(str,box)),"datetime":f"{year}-{month:02d}-01T00:00:00Z/{year}-{month:02d}-{calendar.monthrange(year,month)[1]}T23:59:59Z","limit":"100"}
     url=URL+"?"+urllib.parse.urlencode(q)
     seen={}
     while url:
-        with urllib.request.urlopen(url,timeout=30) as res: page=json.load(res)
+        page=json.loads(subprocess.check_output(["curl","-fsSL","--max-time","35","--retry","1",url]))
         for it in page["features"]:
             sat,tile,day,version=it["id"].split("_")[:4]
             key=sat,tile,day
@@ -26,7 +26,7 @@ def items(box,month):
         url=next((x["href"] for x in page["links"] if x["rel"]=="next"),None)
     return sorted((i for i in seen.values() if i["properties"].get("eo:cloud_cover",100)<20),key=lambda i:(i["properties"]["datetime"],i["id"]))
 
-def run(units):
+def run(units,periods=((2024,2),(2024,3))):
     feature=next(f for f in units["features"] if f["properties"]["id"]==50)
     poly=ogr.CreateGeometryFromJson(json.dumps(feature["geometry"]))
     x0,x1,y0,y1=poly.GetEnvelope()
@@ -42,9 +42,9 @@ def run(units):
         p=ogr.Geometry(ogr.wkbPoint);p.AddPoint_2D(a+20*j+10,d-20*i-10);inside[i,j]=poly.Contains(p)
     assert inside.any()
     results=[]
-    for month in (2,3):
-        candidates=items((x0,y0,x1,y1),month)
-        rec={"month":f"2024-{month:02d}","candidate_count":len(candidates),"block_id":50,"eligible_pixels":int(inside.sum()),"selected":None}
+    for year,month in periods:
+        candidates=items((x0,y0,x1,y1),year,month)
+        rec={"month":f"{year}-{month:02d}","candidate_count":len(candidates),"block_id":50,"eligible_pixels":int(inside.sum()),"selected":None}
         for it in candidates:
             prop=it["properties"];bands={}
             for key in ("red","nir","scl"):
@@ -65,4 +65,5 @@ def run(units):
 
 if __name__=="__main__":
     units=Path(sys.argv[1]) if len(sys.argv)>1 else ROOT/"site/data/units.geojson"
-    print(json.dumps(run(json.loads(units.read_text())),indent=2,allow_nan=False))
+    periods=[tuple(map(int,x.split("-"))) for x in sys.argv[2:]] or [(2024,2),(2024,3)]
+    print(json.dumps(run(json.loads(units.read_text()),periods),indent=2,allow_nan=False))

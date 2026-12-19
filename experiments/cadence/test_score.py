@@ -18,6 +18,10 @@ class ScoreTests(unittest.TestCase):
         self.assertEqual(s["paired_healthy_alerts"]["monthly_only"],1)
         self.assertEqual(s["monthly"]["blocks_with_no_usable_period"],2)
         self.assertEqual(s["monthly"]["usable_periods"]["numerator"],5)
+    def test_same_availability_day_is_atomic(self):
+        self.obs=[row("b","2023-01-02"),row("b","2023-02-01",ready="2023-04-01"),
+                  row("b","2023-03-01",v=.9,ready="2023-04-01")]
+        self.assertEqual(self.report()["monthly"]["healthy_ever_alerted"]["numerator"],0)
     def test_late_publication(self):
         self.obs[1]["available_date"]="2023-03-16";self.assertEqual(self.report()["paired_early"]["monthly_only"],0)
     def test_partial_and_interpolated(self):

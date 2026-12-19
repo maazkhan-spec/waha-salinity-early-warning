@@ -3,6 +3,7 @@ See README. Deliberately not a downloader, normalizer or efficacy certificate.
 """
 import argparse, calendar, csv, json, math, statistics
 from collections import Counter, defaultdict
+from itertools import groupby
 from datetime import date
 from decimal import Decimal
 from pathlib import Path
@@ -63,8 +64,8 @@ def evaluate(roster,observations):
             # Process at availability, not observation label. Overlapping late arrivals
             # cannot advance the clock; re-evaluate chronological prefix known that day.
             history=[]
-            for ready,d,v in seq:
-                history.append((d,v))
+            for ready,batch in groupby(seq,key=lambda record:record[0]):
+                history.extend((d,v) for _,d,v in batch)
                 ordered=sorted(history)
                 if len(ordered)>=2 and all(x<.75 for _,x in ordered[-2:]):
                     alert=ready;break
