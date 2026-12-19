@@ -233,7 +233,8 @@ def test_read_only_fallback_without_leaflet(browser, leaflet):
         page.locator('#vt button[data-id="102"]').click()
         expect(heading(page, 102)).not_to_be_focused()
         targets = page.evaluate("window.scrollTargets")
-        assert "panel" in targets and "map" not in targets
+        assert targets == ["farmDetailsTitle"]
+        expect(heading(page, 102)).to_be_in_viewport()
         assert len(requests) == 1
 
         page.goto(BASE + "/index.html?view=change&c=23.05,53.85,12#b103")
