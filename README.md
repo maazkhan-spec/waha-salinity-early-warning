@@ -84,9 +84,14 @@ Satellite crop monitoring, in-soil sensors, and agricultural extension already e
 
 [Related work, sources, and what WAHA has tested](docs/PRIOR_ART.md).
 
-## 6. Impact on Al Dhafra
+## 6. Intended impact and how to test it
 
-Farm owners keep yield and land value. Workers get instructions they understand. The aquifer is spared blind over-irrigation. ADAFSA and EAD get a region-wide early-warning map for almost nothing.
+WAHA is meant to help extension teams decide where to inspect first and give workers guidance in their preferred language before they change irrigation. Those benefits have not been measured on farms.
+
+- **Inspection priority:** The [blinded field pilot](pilot/blind-field/README.md) would compare measured soil electrical conductivity (EC) in consented pairs of similar flagged and unflagged blocks. It would report complete pairs and missing visits. This checks feasibility; it would not establish what caused canopy decline.
+- **Worker comprehension:** The [worker retest guide](proof/user-tests/worker-retest-guide.md) asks workers to explain the revised voice note in their own words, including whether it tells them to add water immediately. No retest of the revised recording with farm workers has been verified.
+
+Whether using WAHA saves water, protects yield or preserves land value would require a separate outcome study. The satellite replay did not measure those effects, and no agency adoption has been verified.
 
 ## 7. Sustainability
 
