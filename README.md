@@ -78,16 +78,11 @@ Actions in the voice note are deliberately safe: walk the marked block, check ev
 
 One reply said the project owner's details were forwarded to the relevant division at Environment Agency – Abu Dhabi (EAD). A separate reply said the WAHA proposal would be assessed and that a detailed study might be requested if the proposal fits the authority's needs. Neither reply confirms a partnership, endorsement or approved pilot. [Read the outreach replies](proof/outreach/README.md).
 
-## 5. Why it is new
+## 5. Where WAHA fits
 
-| Existing | What it does | What WAHA adds |
-|---|---|---|
-| EOS Crop Monitoring, OneSoil, Farmonaut | Satellite vegetation maps in an app | A decline rule tested on Liwa's own farms; voice to the worker |
-| CropX and other soil sensors | In-ground readings | No hardware; every farm at once |
-| ADAFSA extension | Expert advice on request | A weekly "visit first" list |
-| EAD groundwater research | Aquifer science | Farm-level alerts people act on |
+Satellite crop monitoring, in-soil sensors, and agricultural extension already exist. WAHA combines a historical canopy-decline replay for mapped Liwa date-palm blocks, a visit-priority list for the shipped snapshot, and owner text plus worker audio that users can share manually. The replay does not diagnose salinity or establish that alerts were delivered or acted on.
 
-Full comparison: [docs/PRIOR_ART.md](docs/PRIOR_ART.md).
+[Related work, sources, and what WAHA has tested](docs/PRIOR_ART.md).
 
 ## 6. Impact on Al Dhafra
 
