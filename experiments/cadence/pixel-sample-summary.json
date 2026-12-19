@@ -1,0 +1,117 @@
+{
+  "scope": "two extreme holdout bands and two predeclared months; not representative",
+  "raw_sha256": "39ae46865727dcafe6253cd399fa133040665dfbfef78eb78bdfd96d4b025bb7",
+  "gzip_bytes": 11875,
+  "pinned_catalogue": "72c2a8a32ab0ab27eaf6bc6863f90ecfb189a514",
+  "denominator": 246,
+  "jobs": [
+    {
+      "band": 534,
+      "month": "2023-07",
+      "block_months": 89,
+      "usable": 89,
+      "unknown": 0,
+      "unusable": 0,
+      "status": {
+        "usable": 89
+      },
+      "grid_cells": 10905,
+      "joint_valid_cells": 10905,
+      "admitted_scl_counts": {
+        "5": 10905
+      },
+      "raster_reads": 1,
+      "sources": [
+        {
+          "id": "S2A_39QYF_20230705_0_L2A",
+          "acquired_utc": "2023-07-05T07:13:18.302000Z",
+          "record_created_utc": "2023-07-05T17:39:08.103Z",
+          "safe_product_uri": "S2A_MSIL2A_20230705T065631_N0509_R063_T39QYF_20230705T105352.SAFE",
+          "processing_baseline": "05.09",
+          "historical_actionable_utc": null
+        }
+      ]
+    },
+    {
+      "band": 534,
+      "month": "2024-08",
+      "block_months": 89,
+      "usable": 89,
+      "unknown": 0,
+      "unusable": 0,
+      "status": {
+        "usable": 89
+      },
+      "grid_cells": 10905,
+      "joint_valid_cells": 10905,
+      "admitted_scl_counts": {
+        "5": 10905
+      },
+      "raster_reads": 1,
+      "sources": [
+        {
+          "id": "S2A_39QYF_20240808_1_L2A",
+          "acquired_utc": "2024-08-08T07:13:13.810000Z",
+          "record_created_utc": "2024-08-08T15:21:21.794Z",
+          "safe_product_uri": "S2A_MSIL2A_20240808T065621_N0511_R063_T39QYF_20240808T130850.SAFE",
+          "processing_baseline": "05.11",
+          "historical_actionable_utc": null
+        }
+      ]
+    },
+    {
+      "band": 542,
+      "month": "2023-07",
+      "block_months": 34,
+      "usable": 34,
+      "unknown": 0,
+      "unusable": 0,
+      "status": {
+        "usable": 34
+      },
+      "grid_cells": 5200,
+      "joint_valid_cells": 5200,
+      "admitted_scl_counts": {
+        "5": 5200
+      },
+      "raster_reads": 1,
+      "sources": [
+        {
+          "id": "S2A_40QBL_20230705_0_L2A",
+          "acquired_utc": "2023-07-05T07:13:13.059000Z",
+          "record_created_utc": "2023-07-05T17:29:03.750Z",
+          "safe_product_uri": "S2A_MSIL2A_20230705T065631_N0509_R063_T40QBL_20230705T105352.SAFE",
+          "processing_baseline": "05.09",
+          "historical_actionable_utc": null
+        }
+      ]
+    },
+    {
+      "band": 542,
+      "month": "2024-08",
+      "block_months": 34,
+      "usable": 34,
+      "unknown": 0,
+      "unusable": 0,
+      "status": {
+        "usable": 34
+      },
+      "grid_cells": 5200,
+      "joint_valid_cells": 5200,
+      "admitted_scl_counts": {
+        "5": 5200
+      },
+      "raster_reads": 1,
+      "sources": [
+        {
+          "id": "S2A_40QBL_20240805_0_L2A",
+          "acquired_utc": "2024-08-05T07:03:15.614000Z",
+          "record_created_utc": "2024-08-05T15:15:37.842Z",
+          "safe_product_uri": "S2A_MSIL2A_20240805T064631_N0511_R020_T40QBL_20240805T131606.SAFE",
+          "processing_baseline": "05.11",
+          "historical_actionable_utc": null
+        }
+      ]
+    }
+  ]
+}
