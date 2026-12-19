@@ -74,6 +74,10 @@ Actions in the voice note are deliberately safe: walk the marked block, check ev
 
 **Honest limits.** A satellite sees decline, not its cause: salinity is a major documented driver in Liwa, but some farms were left for economic reasons. Blocks under 0.4 ha are skipped. The satellite salt index did not separate collapsed from healthy blocks clearly, so cause per farm has to come from blind soil EC checks on the ground, during the pilot. Whether early warning *saves* a farm needs a season of field use; that is the pilot we propose.
 
+### Outreach status
+
+One reply said the project owner's details were forwarded to the relevant division at Environment Agency – Abu Dhabi (EAD). A separate reply said the WAHA proposal would be assessed and that a detailed study might be requested if the proposal fits the authority's needs. Neither reply confirms a partnership, endorsement or approved pilot. [Read the outreach replies](proof/outreach/README.md).
+
 ## 5. Why it is new
 
 | Existing | What it does | What WAHA adds |
