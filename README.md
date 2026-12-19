@@ -2,8 +2,8 @@
 
 **Tatweer Hackathon Edition 2 · Track 1: Environment**
 
-> Satellites see a Liwa farm weakening years before the palms die.
-> WAHA turns that signal into a voice note, in the language of the person holding the hose.
+> In Liwa’s historical satellite replay, WAHA flagged some blocks years before they met the canopy-collapse threshold. Others were first flagged in the same observation or later.
+> WAHA pairs the map with sample voice guidance people can forward in the worker’s language.
 
 **Satellite map:** https://maazkhan-spec.github.io/waha-salinity-early-warning/ ·
 **Backtest proof:** [proof.html](https://maazkhan-spec.github.io/waha-salinity-early-warning/proof.html) ·
@@ -59,7 +59,7 @@ Sources: [docs/PRIOR_ART.md](docs/PRIOR_ART.md).
 | Step | What happens | How |
 |---|---|---|
 | 1. Watch | Free Sentinel-2 images of the whole Liwa crescent (53.30–54.32°E, 22.92–23.22°N) on one fixed 20 m grid. | `pipeline/fetch.py`: public Earth Search catalogue, no account; cloud-masked mosaics |
-| 2. Measure | For every farm block: palm vigour (NDVI), canopy water (NDMI), salt brightness of bare soil (SI = √(green·red)). | `pipeline/analyze.py` |
+| 2. Measure | From available images for each mapped block: palm vigour (NDVI), canopy water (NDMI), salt brightness of bare soil (SI = √(green·red)). | `pipeline/analyze.py` |
 | 3. Compare | Each block against **its own same-season 2017–18 level**, divided by a **region-wide factor** that removes haze, season and sensor changes. | Robust percentile normalisation |
 | 4. Flag and prepare | The decline rule looks for two successive available quarterly observations below 75% of baseline. Users can open prepared Arabic and English owner text in WhatsApp and separately forward a generic worker voice note in Urdu, Hindi, Malayalam, Bengali, Pashto, Arabic or English. The demo does not send either automatically. | `pipeline/voice.py`, `site/index.html`, `site/alert.html` |
 | 5. Review | Later observations in the replay show whether canopy vigour rebounded or declined further. They do not show whether anyone received a message or acted on it. | Historical map and backtest |
@@ -68,7 +68,7 @@ Actions in the voice note are deliberately safe: walk the marked block, check ev
 
 ## 4. Proof
 
-1. **Backtest on ten years of real data.** Every farm block in the crescent, quarterly, 2017–2026. At each date the rule sees only the past. The alert thresholds were fixed in [`pipeline/config.py`](pipeline/config.py) **before** the test ran. Results, charts and a sensitivity sweep over all 18 settings tested: [proof/backtest/](proof/backtest/) and the [proof page](https://maazkhan-spec.github.io/waha-salinity-early-warning/proof.html).
+1. **Backtest on historical satellite imagery.** The replay covers 1,563 mapped farm blocks in the Liwa crescent from 2017 to 2026, using quarterly snapshots. The mapping excludes units smaller than 10 grid cells (about 0.4 ha). At each date the rule sees only the past. The alert thresholds were fixed in [`pipeline/config.py`](pipeline/config.py) **before** the test ran. Results, charts and a sensitivity sweep over all 18 settings tested: [proof/backtest/](proof/backtest/) and the [proof page](https://maazkhan-spec.github.io/waha-salinity-early-warning/proof.html).
 2. **Real people.** Three people tested the voice note online, each in their first language (English, Arabic, Bengali), with consent and without names, using the [test page](https://maazkhan-spec.github.io/waha-salinity-early-warning/test.html). All three named the three actions it asks for and rated it 5/5 for clarity. All three also thought it said to add water straight away, and two stopped listening before the end, where the "no extra water before you check" line was. We now say that line before the actions as well. Log: [proof/user-tests/](proof/user-tests/).
 3. **Ground truth (not yet measured).** The public [field check page](https://maazkhan-spec.github.io/waha-salinity-early-warning/field.html) demonstrates logging but can reveal block status. For real matched, blinded inspections, use the [offline pilot kit](pilot/blind-field/README.md): keep the coordinator's key separate, collect only consented coded measurements, and lock the assessor sheet before unblinding. No pilot measurements are included; do not put private keys or completed sheets in GitHub.
 
