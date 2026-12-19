@@ -2,9 +2,11 @@
 
 Experimental only. This folder does not change the submitted WAHA model, public dashboard or headline results. See [the locked protocol](PROTOCOL.md). The exposed #50 example is for engineering diagnosis, not holdout evidence; its terminal collapse predates the 2023 holdout (it cannot enter the holdout collapsed denominator).
 
+**Measured results:** [real off-quarter imagery for block #50](RESULTS.md), including two dates before its nominal canopy collapse. No new accuracy estimate.
+
 ## Archive feasibility
 
-From repo root: `/usr/bin/python3 experiments/cadence/smoke.py`. Requires GDAL Python bindings, NumPy, HTTPS access to Earth Search and its public COG assets. Reads the submitted block polygon, queries two predeclared off-quarter months, applies SCL mask and radiometric scaling, samples 20 m cells with centers in the polygon, requires >=60% valid block cells and records source identifiers, pixel counts and raw NDVI. The chosen small, simplified polygon tests retrieval only; align the true block mask and full baseline grid before scoring. This is raw single-scene NDVI, **not** normalized warning signals. STAC record creation timestamp is not proof of original historical availability. Never infer a missing observation from quarterly values.
+From repo root: `/usr/bin/python3 experiments/cadence/smoke.py`. Requires curl, GDAL Python bindings, NumPy, HTTPS access to Earth Search and its public COG assets. Reads the submitted block polygon, queries two predeclared off-quarter months, applies SCL mask and radiometric scaling, samples 20 m cells with centers in the polygon, requires >=60% valid block cells and records source identifiers, pixel counts and raw NDVI. The chosen small, simplified polygon tests retrieval only; align the true block mask and full baseline grid before scoring. This is raw single-scene NDVI, **not** normalized warning signals. STAC record creation timestamp is not proof of original historical availability. Never infer a missing observation from quarterly values.
 
 ## Paired evaluator
 
