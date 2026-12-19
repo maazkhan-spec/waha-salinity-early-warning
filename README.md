@@ -61,8 +61,8 @@ Sources: [docs/PRIOR_ART.md](docs/PRIOR_ART.md).
 | 1. Watch | Free Sentinel-2 images of the whole Liwa crescent (53.30–54.32°E, 22.92–23.22°N) on one fixed 20 m grid. | `pipeline/fetch.py`: public Earth Search catalogue, no account; cloud-masked mosaics |
 | 2. Measure | For every farm block: palm vigour (NDVI), canopy water (NDMI), salt brightness of bare soil (SI = √(green·red)). | `pipeline/analyze.py` |
 | 3. Compare | Each block against **its own same-season 2017–18 level**, divided by a **region-wide factor** that removes haze, season and sensor changes. | Robust percentile normalisation |
-| 4. Tell | Decline Alert when vigour stays under 75% for 2 quarters. Owner: Arabic + English WhatsApp card. Worker: voice note of under a minute in Urdu, Hindi, Malayalam, Bengali, Pashto, Arabic or English. | `pipeline/voice.py`, `site/alert.html` |
-| 5. Prove | Later images show whether the block recovered; the worker hears that too. | Live map + ledger |
+| 4. Flag and prepare | Decline Alert when vigour stays under 75% for 2 quarters. Users can open prepared Arabic and English owner text in WhatsApp and separately forward a generic worker voice note in Urdu, Hindi, Malayalam, Bengali, Pashto, Arabic or English. The demo does not send either automatically. | `pipeline/voice.py`, `site/index.html`, `site/alert.html` |
+| 5. Review | Later observations in the replay show whether canopy vigour rebounded or declined further. They do not show whether anyone received a message or acted on it. | Historical map and backtest |
 
 Actions in the voice note are deliberately safe: walk the marked block, check every dripper, look for white salt, send a photo, do not add water before checking. WAHA does not prescribe agronomy.
 
@@ -95,7 +95,9 @@ Whether using WAHA saves water, protects yield or preserves land value would req
 
 ## 7. Sustainability
 
-Free satellite data, about an hour of laptop compute per quarter, a free static website, and WhatsApp messages at under a dirham per farm per year. Adoption paths: ADAFSA extension in Al Dhafra, date-grower cooperatives, large farm owners. MIT licensed.
+The prototype uses public Sentinel-2 imagery and a static GitHub Pages site. The shipped data are quarterly historical snapshots through Q4 2026, not a live feed. The demo prepares text and sample audio for manual sharing; it does not send messages or verify receipt.
+
+A pilot would require compute to refresh the imagery and staff time for consented field checks, soil EC measurements, and worker tests. The effort depends on the area covered, refresh frequency, and number of visits. Processing time and costs per farm have not been measured. MIT licensed.
 
 ## 8. Run it yourself
 
