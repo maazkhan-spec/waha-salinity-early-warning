@@ -1,6 +1,6 @@
 # Tiled QA: from catalogue candidates to block pixels
 
-**Result:** 246/246 preselected block-months met the joint pixel-quality gate, with zero unresolved. Four shared scene-window reads supplied 123 actual polygons in each of two months. This is coverage for a bounded sample only, **not the complete 547-block retrospective holdout, not performance and not 100% accurate warnings**.
+**First complete run:** 246/246 preselected block-months met the joint pixel-quality gate, with zero unresolved. Four shared scene-window reads supplied 123 actual polygons in each of two months. A later replay encountered public COG connection failures in every job; see [the repeatability check](PIXEL_RETRY.md). This is coverage for a bounded sample only, **not the complete 547-block retrospective holdout, not performance and not 100% accurate warnings**.
 
 | Holdout band | Month | Passed / planned | Unknown or below coverage | Joint valid / total polygon cells | Earliest qualifying tile scene |
 |---|---|---:|---:|---:|---|
