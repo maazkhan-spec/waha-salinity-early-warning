@@ -1,14 +1,14 @@
 # Proof
 
-Everything the committee needs to check our claims. Proof is 30 of 100 points.
+Use this index to check what has been tested, and what is still planned.
 
-| Folder | What goes in it |
+| Folder | Evidence and status |
 |---|---|
-| user-tests/ | One row per test in `test_log.csv`, plus notes. No names: use T01, T02... |
-| ground-truth/ | Soil EC and field observations on blocks WAHA flags and blocks it calls healthy, logged blind with [field.html](https://maazkhan-spec.github.io/waha-salinity-early-warning/field.html). One row per block in `field_checks.csv` |
-| backtest/ | Pre-registered backtest over 2017–2026: `summary.json` and charts, rebuilt by `pipeline/analyze.py` |
-| partnership/ | Letter, email or photos from a local Al Dhafra entity (partnership bonus, up to +10) |
-| photos/ | Field photos. No faces without consent; no names visible |
+| [user-tests/](user-tests/) | Three consented online voice-note tests with people who do not work on farms. The updated note has no verified retest yet. |
+| [ground-truth/](ground-truth/) | Header-only field log; no consented farm soil EC measurements are published. The [field form](https://maazkhan-spec.github.io/waha-salinity-early-warning/field.html) demonstrates logging and can reveal status. For matched, blinded fieldwork, use the [offline pilot kit](../pilot/blind-field/README.md) and keep the key and completed forms private. |
+| [backtest/](backtest/) | Historical 2017–2026 satellite canopy-decline backtest, summary and charts. It does not validate soil salinity or its cause. |
+| [outreach/](outreach/) | Outreach replies documenting a referral and possible review, not a partnership, endorsement, or pilot approval. |
+| [partnership/](partnership/LETTER_TEMPLATE.md) | Unsigned letter template only. |
+| photos/ | Reserved for consented field photos, with no names or identifying faces. |
 
-Rules from the hackathon: collect personal data only with consent, remove names before submitting.
-Consent text: see `consent.md`. Letter template: see `partnership/LETTER_TEMPLATE.md`.
+See [consent guidance](consent.md). Do not publish private keys, completed field forms, or identifying records.

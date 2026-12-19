@@ -120,8 +120,9 @@ waha/
   site/                satellite map, proof page, alert page, field check, method, pitch deck (GitHub Pages)
   proof/backtest/      summary.json, charts
   proof/user-tests/    voice-note comprehension tests (no names)
-  proof/ground-truth/  blind soil checks on flagged and healthy blocks
-  proof/partnership/   letters from Al Dhafra partners
+  proof/ground-truth/  unfilled field log; no measured soil EC results
+  proof/outreach/      referral and prospective review, no partnership or pilot approval
+  proof/partnership/   unsigned letter template only
   docs/                plan, prior art, pitch outline, AI tools, Check-in 2 text
   video/               demo video and how it is built
 ```

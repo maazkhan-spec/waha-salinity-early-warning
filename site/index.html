@@ -19,6 +19,8 @@
 .ctl b{font-variant-numeric:tabular-nums;font-size:20px;min-width:3.2em;text-align:center}
 .side{display:grid;gap:12px}
 .panel h3{display:flex;justify-content:space-between;gap:8px;align-items:center}
+#farmDetails:not(:empty){margin-top:14px}
+#farmDetailsTitle{scroll-margin-top:16px}
 #farmDetailsTitle:focus-visible{outline:3px solid var(--amber);outline-offset:4px}
 #farmStatus:not(:empty){margin-bottom:8px}
 .fig.ch{height:230px}
@@ -81,12 +83,9 @@ audio{width:100%;margin-top:6px}
     </div>
     <div class="side">
       <div class="card panel" id="panel">
-        <div id="farmStatus" class="small muted" role="status"></div>
-        <div id="farmDetails">
-          <h3>Pick a farm</h3>
-          <p class="muted" id="pickHint">Click your farm on the map (WAHA finds the nearest block), or see a block flagged in the satellite snapshot.</p>
-          <div class="row"><button class="btn go" id="pickAlert" type="button" aria-controls="farmDetails">Show a farm on alert</button><button class="btn" id="pickCol" type="button" aria-controls="farmDetails">Show a selected early-warning example</button></div>
-        </div>
+        <h3>Pick a farm</h3>
+        <p class="muted" id="pickHint">Click your farm on the map (WAHA finds the nearest block), or see a block flagged in the satellite snapshot.</p>
+        <div class="row"><button class="btn go" id="pickAlert" type="button" aria-controls="farmDetails">Show a farm on alert</button><button class="btn" id="pickCol" type="button" aria-controls="farmDetails">Show a selected early-warning example</button></div>
         <div id="replayExamples" style="margin-top:14px">
           <p class="small muted">Selected historical replay examples, not a representative sample. These are satellite observations, not delivered alerts or a salinity diagnosis.</p>
           <div class="row">
@@ -94,6 +93,8 @@ audio{width:100%;margin-top:6px}
             <a class="btn" href="#b50">Late alert example (#50)</a>
           </div>
         </div>
+        <div id="farmStatus" class="small muted" role="status"></div>
+        <div id="farmDetails"></div>
       </div>
       <div class="card small muted" id="note">Every number here is computed from Sentinel-2 satellite images of the Liwa crescent, quarterly from 2017 to 2026, by the open-source pipeline in this project. <a href="proof.html">See the backtest</a>.</div>
     </div>
@@ -207,13 +208,16 @@ audio{width:100%;margin-top:6px}
 
   // Native keyboard and assistive-technology button activation have no pointer click count.
   // Remember the focus only for that explicit activation; never for map selection or boot.
-  const keyboardOrigin = e => e.detail === 0 ? document.activeElement : null;
+  const selectionOrigin = e => ({
+    origin: e.detail === 0 ? document.activeElement : null,
+    reveal: e.detail > 0,
+  });
   function clearVoiceDownload(link) {
     link.hidden = true;
     link.removeAttribute("href");
     link.removeAttribute("download");
   }
-  async function select(f, origin = null) {
+  async function select(f, { origin = null, reveal = false } = {}) {
     const request = ++selectionRequest, details = $("#farmDetails"), notice = $("#farmStatus");
     const oldDownload = $("#workerDownload");
     if (oldDownload) clearVoiceDownload(oldDownload);
@@ -315,13 +319,14 @@ audio{width:100%;margin-top:6px}
     const lyr = blocks && blocks.getLayers().find(l => l.feature.properties.id === p.id);
     if (lyr) { lyr.setStyle({ weight: 4, color: "#ffffff" }); map.fitBounds(lyr.getBounds(), { maxZoom: 16, padding: [40, 40] }); }
     if (focusHeading) $("#farmDetailsTitle").focus();
+    else if (reveal) $("#farmDetailsTitle").scrollIntoView({ block: "start" });
   }
-  function pick(pred, fallback, origin) {
+  function pick(pred, fallback, activation) {
     if (!gj) return;
     let c = gj.features.filter(f => pred(f.properties)).sort((a, b) => b.properties.ha - a.properties.ha);
     if (!c.length && fallback) c = gj.features.filter(f => fallback(f.properties)).sort((a, b) => b.properties.ha - a.properties.ha);
     if (!c.length) return false;
-    select(c[Math.floor(Math.random() * Math.min(12, c.length))], origin);
+    select(c[Math.floor(Math.random() * Math.min(12, c.length))], activation);
     return true;
   }
   // "Find my farm": click anywhere (or use your location) and WAHA picks the nearest block within 1 km
@@ -335,17 +340,13 @@ audio{width:100%;margin-top:6px}
     const f = nearest(e.latlng.lat, e.latlng.lng);
     if (f) select(f); else L.popup().setLatLng(e.latlng).setContent("No farm block from 2017–18 within 1 km of here.").openOn(map);
   });
-  const initialDetails = $("#farmDetails").innerHTML;
-  function bindSampleButtons() {
-    $("#pickAlert").onclick = e => pick(p => p.active && p.ha >= 1, p => p.active || p.status === "declining", keyboardOrigin(e));
-    $("#pickCol").onclick = e => {
-      if (!pick(p => p.status === "collapsed" && Number.isSafeInteger(p.lead) && p.lead >= 6 &&
-          p.ha >= 1 && Wh.firstAlertTiming(p), null, keyboardOrigin(e))) {
-        $("#farmStatus").textContent = "No selected early-warning example is available from the loaded data.";
-      }
-    };
-  }
-  bindSampleButtons();
+  $("#pickAlert").onclick = e => pick(p => p.active && p.ha >= 1, p => p.active || p.status === "declining", selectionOrigin(e));
+  $("#pickCol").onclick = e => {
+    if (!pick(p => p.status === "collapsed" && Number.isSafeInteger(p.lead) && p.lead >= 6 &&
+        p.ha >= 1 && Wh.firstAlertTiming(p), null, selectionOrigin(e))) {
+      $("#farmStatus").textContent = "No selected early-warning example is available from the loaded data.";
+    }
+  };
   function blockFromHash(hash) {
     const match = hash.match(/^#b(\d+)$/);
     return match && gj ? gj.features.find(f => f.properties.id === Number(match[1])) : null;
@@ -357,10 +358,7 @@ audio{width:100%;margin-top:6px}
       selectionRequest++;
       const details = $("#farmDetails");
       details.removeAttribute("aria-busy");
-      if (!$("#pickCol")) {
-        details.innerHTML = initialDetails;
-        bindSampleButtons();
-      }
+      details.innerHTML = "";
       $("#farmStatus").textContent = "";
       if (blocks) blocks.setStyle(style);
     }
@@ -373,7 +371,7 @@ audio{width:100%;margin-top:6px}
       if (!f) return;
       e.preventDefault();
       if (location.hash !== hash) history.pushState(null, "", hash);
-      select(f, keyboardOrigin(e));
+      select(f, selectionOrigin(e));
     };
   });
 
@@ -418,8 +416,7 @@ audio{width:100%;margin-top:6px}
     document.querySelectorAll("#vt button[data-id]").forEach(b => b.onclick = e => {
       const f = gj.features.find(x => x.properties.id === +b.dataset.id);
       if (!f) return;
-      select(f, keyboardOrigin(e));
-      if (e.detail !== 0) $(map ? "#map" : "#panel").scrollIntoView({ behavior: "smooth", block: "start" });
+      select(f, selectionOrigin(e));
     });
     $("#csv").onclick = () => {
       const cols = ["rank", "block", "ha", "vigour_now", "alert_since", "at_stake_ha", "lat", "lon"];

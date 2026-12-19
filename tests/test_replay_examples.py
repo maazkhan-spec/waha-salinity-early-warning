@@ -17,7 +17,7 @@ FILES = {
 
 
 def open_case(browser, width, hash_="", late_only=False):
-    page = browser.new_page(viewport={"width":width,"height":844})
+    page = browser.new_page(viewport={"width":width,"height":844}, has_touch=True)
     errors, outbound = [], []
     page.on("pageerror",lambda e:errors.append(str(e)))
     page.on("request",lambda req:outbound.append(req.url) if "wa.me" in req.url else None)
@@ -80,6 +80,25 @@ def check(browser):
         detail(page,50,"First replay alert 3 months after the collapse threshold.","بعد")
         page.reload()
         expect(detail(page,50,"First replay alert 3 months after the collapse threshold.","بعد")).not_to_be_focused()
+        # A judge who starts with replay evidence can still open the worker-audio demo.
+        alert = page.get_by_role("button",name="Show a farm on alert")
+        expect(alert).to_be_visible()
+        alert.press("Enter")
+        expect(page.locator("#farmDetailsTitle")).to_be_focused()
+        expect(page.get_by_role("heading",name="Voice note for the worker")).to_be_visible()
+        expect(alert).to_be_visible()
+        early.press("Enter")
+        expect(detail(page,413,"First replay alert 48 months before the collapse threshold.","قبل")).to_be_focused()
+        assert not page.locator("#au").count()
+        visit_block = page.locator("#vt tbody button").first
+        block = visit_block.inner_text()
+        visit_block.tap()
+        heading = page.locator("#farmDetailsTitle")
+        expect(heading).to_contain_text(block)
+        expect(heading).to_be_in_viewport()
+        assert 0 <= heading.bounding_box()["y"] <= 80
+        expect(heading).not_to_be_focused()
+        expect(alert).to_be_visible()
         assert not errors and not outbound
     finally:
         page.close()
