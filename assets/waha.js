@@ -22,6 +22,26 @@
     return "Q" + (Math.floor(d.getUTCMonth() / 3) + 1) + " " + iso.slice(0, 4);
   }
   function statusOf(p) { return p.active ? "alert" : p.status; }
+  function firstAlertTiming(p) {
+    const {alert, collapse, lead} = p;
+    if (!snapshotQuarter(alert) || !snapshotQuarter(collapse) || !Number.isSafeInteger(lead)) return null;
+    const month = date => Number(date.slice(0, 4)) * 12 + Number(date.slice(5, 7));
+    if (month(collapse) - month(alert) !== lead) return null;
+    if (lead === 0) {
+      return alert === collapse
+        ? {en:"First replay alert and collapse threshold in the same satellite observation.",
+           ar:"ظهر أول تنبيه وبلوغ عتبة انهيار الغطاء النباتي في الرصد نفسه بالأقمار الصناعية."}
+        : {en:"First replay alert and collapse threshold in the same calendar month.",
+           ar:"ظهر أول تنبيه وبلوغ عتبة انهيار الغطاء النباتي في الشهر التقويمي نفسه."};
+    }
+    const n = Math.abs(lead);
+    const arN = String(n).replace(/\d/g, d => "٠١٢٣٤٥٦٧٨٩"[Number(d)]);
+    const arMonths = n === 1 ? "شهر واحد" : n === 2 ? "شهرين" : arN + (n <= 10 ? " أشهر" : " شهرًا");
+    return {
+      en: `First replay alert ${n} ${n === 1 ? "month" : "months"} ${lead > 0 ? "before" : "after"} the collapse threshold.`,
+      ar: `ظهر أول تنبيه ${lead > 0 ? "قبل" : "بعد"} بلوغ عتبة انهيار الغطاء النباتي بـ${arMonths}.`
+    };
+  }
 
   function shell() {
     const here = location.pathname.split("/").pop() || "index.html";
@@ -51,7 +71,7 @@
       const yt = W < 520 ? years.filter(y => y % 2 === 0) : years;
       const mk = (iso, col, lab, up) => { if (!iso) return ""; const x = X(iso), right = x > W - m.r - 70;
         return `<line x1="${x}" x2="${x}" y1="${m.t}" y2="${H - m.b}" stroke="${col}" stroke-width="2" stroke-dasharray="4 3"/><text x="${right ? x - 4 : x + 4}" y="${up ? m.t + 12 : m.t + 28}" text-anchor="${right ? "end" : "start"}" style="fill:${col}">${lab}</text>`; };
-      el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Farm vigour 2017 to 2026">
+      el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Farm canopy vigour at individual satellite observations, 2017 to 2026">
         <rect x="${m.l}" y="${Y(0.5)}" width="${W - m.l - m.r}" height="${Y(0) - Y(0.5)}" fill="var(--red)" opacity=".07"/>
         ${[0, 0.5, 1].map(v => `<line x1="${m.l}" x2="${W - m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${m.l - 6}" y="${Y(v) + 4}" text-anchor="end">${Math.round(v * 100)}%</text>`).join("")}
         <line x1="${m.l}" x2="${W - m.r}" y1="${Y(0.75)}" y2="${Y(0.75)}" stroke="var(--amber)" stroke-dasharray="5 4"/>
@@ -67,21 +87,40 @@
   }
 
   /* The owner's WhatsApp card, in Arabic and English. */
-  function ownerCard(p) {
+  function ownerCard(p, {trailingMedian = false} = {}) {
     const st = statusOf(p);
     const where = `${p.lat.toFixed(4)}, ${p.lon.toFixed(4)}`;
     const vig = p.recent == null ? "–" : Math.round(p.recent * 100) + "%";
+    const enMedian = `Canopy vigour, 12-month median ending at the snapshot: ${vig} of its 2017–18 baseline (available quarterly satellite observations).`;
+    const arMedian = `وسيط حيوية غطاء النخيل خلال الاثني عشر شهرًا المنتهية عند اللقطة: ${vig} من المستوى المرجعي ٢٠١٧–٢٠١٨ (أرصاد الأقمار الصناعية الفصلية المتاحة).`;
     if (st === "alert" || st === "declining") {
       return {
-        ar: `🌴 واحة · تنبيه مزرعة\nالموقع: ${where} (${p.ha} هكتار)\nقوة النخيل: ${vig} من مستواها في ٢٠١٧–٢٠١٨، وأضعف من المزارع المجاورة.\nالإجراء: تفقّد النقاطات وابحث عن الملح الأبيض في الجزء المحدد. تتوفر رسالة صوتية بلغة العامل يمكن مشاركتها معه.\nإن احتجت مساعدة: مركز الإرشاد الزراعي في أبوظبي (أدافسا).`,
-        en: `🌴 WAHA · farm alert\nLocation: ${where} (${p.ha} ha)\nPalm vigour: ${vig} of its 2017–18 level, weaker than neighbouring farms.\nAction: check drippers and look for white salt in the marked block. A voice note in your worker's language is available to share.\nNeed help: ADAFSA agricultural extension.`
+        ar: `🌴 واحة · تنبيه مزرعة\nالموقع: ${where} (${p.ha} هكتار)\n${trailingMedian ? arMedian : `قوة النخيل: ${vig} من مستواها في ٢٠١٧–٢٠١٨، وأضعف من المزارع المجاورة.`}\nالإجراء: تفقّد النقاطات وابحث عن الملح الأبيض في الجزء المحدد. تتوفر رسالة صوتية بلغة العامل يمكن مشاركتها معه.\nإن احتجت مساعدة: مركز الإرشاد الزراعي في أبوظبي (أدافسا).`,
+        en: `🌴 WAHA · farm alert\nLocation: ${where} (${p.ha} ha)\n${trailingMedian ? enMedian : `Palm vigour: ${vig} of its 2017–18 level, weaker than neighbouring farms.`}\nAction: check drippers and look for white salt in the marked block. A voice note in your worker's language is available to share.\nNeed help: ADAFSA agricultural extension.`
       };
     }
     if (st === "collapsed") {
       return { ar: `واحة · هذه الكتلة فقدت معظم غطائها الأخضر منذ ${monAr(p.collapse)}.`, en: `WAHA · this block lost most of its green cover from ${mon(p.collapse)}.` };
     }
-    return { ar: `🌴 واحة · مزرعتك سليمة. قوة النخيل ${vig} من مستواها في ٢٠١٧–٢٠١٨.`, en: `🌴 WAHA · your farm looks healthy. Palm vigour ${vig} of its 2017–18 level.` };
+    return {
+      ar: `🌴 واحة · مزرعتك سليمة. ${trailingMedian ? arMedian : `قوة النخيل ${vig} من مستواها في ٢٠١٧–٢٠١٨.`}`,
+      en: `🌴 WAHA · your farm looks healthy. ${trailingMedian ? enMedian : `Palm vigour ${vig} of its 2017–18 level.`}`
+    };
   }
 
-  window.WAHA = { STATUS, esc, json, pct, num, mon, monAr, snapshotQuarter, statusOf, shell, chart, ownerCard, REPO };
+  // Map cards can leave the dashboard. Keep their date context in the actual shareable text.
+  function withOwnerSnapshot(card, date) {
+    const quarter = snapshotQuarter(date);
+    let en = "Historical satellite record; snapshot date unavailable. Not a live alert.";
+    let ar = "سجل تاريخي من الأقمار الصناعية؛ تاريخ اللقطة غير متاح. ليس تنبيهًا مباشرًا.";
+    if (quarter) {
+      const arQuarters = ["الأول", "الثاني", "الثالث", "الرابع"];
+      const year = quarter.slice(3).replace(/\d/g, d => "٠١٢٣٤٥٦٧٨٩"[Number(d)]);
+      en = `Historical satellite snapshot: ${quarter}. Not a live alert.`;
+      ar = `لقطة تاريخية من الأقمار الصناعية: الربع ${arQuarters[Number(quarter[1]) - 1]} ${year}. ليست تنبيهًا مباشرًا.`;
+    }
+    return {ar: ar + "\n\n" + card.ar, en: en + "\n\n" + card.en};
+  }
+
+  window.WAHA = { STATUS, esc, json, pct, num, mon, monAr, snapshotQuarter, statusOf, firstAlertTiming, shell, chart, ownerCard, withOwnerSnapshot, REPO };
 })();

@@ -107,8 +107,21 @@ python pipeline/audit.py      # the random spot-check above</pre>
 {
   const Wh = window.WAHA, $ = s => document.querySelector(s);
   Wh.shell();
+  function collapseSplit(s) {
+    const {collapsed, early_3m, collapsed_gradual: gradual, collapsed_sudden: sudden, gradual_early_3m: earlyGradual} = s;
+    const counts = [collapsed, early_3m, gradual, sudden, earlyGradual];
+    if (!counts.every(n => Number.isSafeInteger(n) && n >= 0) ||
+        !collapsed || gradual + sudden !== collapsed || early_3m > collapsed || earlyGradual > gradual) return "";
+    const earlySudden = early_3m - earlyGradual;
+    if (earlySudden < 0 || earlySudden > sudden) return "";
+    const groups = [];
+    if (gradual) groups.push(`<b>${Wh.num(earlyGradual)} of ${Wh.num(gradual)}</b> classified as gradual (${Wh.pct(earlyGradual / gradual)})`);
+    if (sudden) groups.push(`<b>${Wh.num(earlySudden)} of ${Wh.num(sudden)}</b> classified as sudden`);
+    const definition = sudden ? " The sudden label means the last available canopy reading before collapse was at or above the alert threshold. An earlier flag does not identify the cause." : "";
+    return ` <span class="muted" style="font-weight:400">Secondary split: WAHA had flagged ${groups.join(" and ")} at least three months before collapse.${definition}</span>`;
+  }
   Wh.json("data/summary.json").then(s => {
-    $("#find").innerHTML = `Of <b>${Wh.num(s.collapsed)}</b> blocks that reached the satellite-defined collapse threshold between 2019 and ${s.last.slice(0,4)}, WAHA flagged <b>${Wh.num(s.early_3m)} (${Wh.pct(s.share_early_3m)})</b> at least three months before that threshold and <b>${Wh.pct(s.share_early_6m)}</b> at least six months before${s.median_lead_months != null ? `, with a median warning of <b>${s.median_lead_months} months</b>` : ""}. <b>${Wh.num(s.healthy_ever_alerted)} of ${Wh.num(s.healthy)} (${Wh.pct(s.healthy_alert_share)})</b> blocks that ended the record healthy also triggered an alert at some point.${s.collapsed_sudden != null ? ` <span class="muted" style="font-weight:400">Secondary split, reported alongside: ${Wh.num(s.collapsed_sudden)} of those losses were sudden (normal one quarter, gone the next, as when a farm is cleared), which no quarterly system can foresee. Of the ${Wh.num(s.collapsed_gradual)} that declined gradually, WAHA warned <b>${Wh.pct(s.share_gradual_early_3m)}</b> at least three months ahead.</span>` : ""}`;
+    $("#find").innerHTML = `Of <b>${Wh.num(s.collapsed)}</b> blocks that reached the satellite-defined collapse threshold between 2019 and ${s.last.slice(0,4)}, WAHA flagged <b>${Wh.num(s.early_3m)} (${Wh.pct(s.share_early_3m)})</b> at least three months before that threshold and <b>${Wh.pct(s.share_early_6m)}</b> at least six months before${s.median_lead_months != null ? `, with a median warning of <b>${s.median_lead_months} months</b>` : ""}. <b>${Wh.num(s.healthy_ever_alerted)} of ${Wh.num(s.healthy)} (${Wh.pct(s.healthy_alert_share)})</b> blocks that ended the record healthy also triggered an alert at some point.${collapseSplit(s)}`;
     const K = [[Wh.num(s.units), "farm blocks in the test"], [Wh.num(s.area_ha.base_ha) + " ha", "green farmland 2017–18"], [Wh.num(s.area_ha.lost_ha) + " ha", "of it lost by " + s.last.slice(0, 4)], [Wh.num(s.collapsed), "blocks collapsed"], [Wh.num(s.alerted), "blocks alerted at some point"], [Wh.num(s.snapshots), "quarterly satellite mosaics"]];
     $("#kpis").innerHTML = K.map(([b, t]) => `<div class="kpi"><b>${b}</b><span>${t}</span></div>`).join("");
     if (s.alerted_recovered != null) {

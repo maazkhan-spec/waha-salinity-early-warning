@@ -31,7 +31,22 @@ audio{width:100%;margin-top:6px}
 .hint{font-size:14px;color:var(--mute)}
 #mapStatus:empty{margin:0}
 @media(max-width:980px){.stage{grid-template-columns:minmax(0,1fr)}.intro{grid-template-columns:minmax(0,1fr)}#map{height:58vh;min-height:360px}}
-@media print{.top,footer,.intro,.stage,#csv,#prt{display:none!important}#visit{border:0}body{background:#fff;color:#000}}
+.visit-paper{display:none}
+@media print{
+  :root{color-scheme:light!important}
+  .top,footer,.intro,.stage,#csv,#prt,#vmore,.visit-screen,#visit:not([data-print-ready]) .scroll{display:none!important}
+  #visit{border:0;box-shadow:none;background:#fff;color:#000}
+  #visit .visit-paper{display:block}
+  #vt th.visit-paper,#vt td.visit-paper{display:table-cell}
+  #visit .scroll{overflow:visible}
+  #vt{font-size:9pt}
+  #vt th,#vt td{padding:3px 5px;border-color:#ccc}
+  #vt tr{break-inside:avoid}
+  #vt thead{display:table-header-group}
+  #vt .coords{white-space:nowrap;direction:ltr}
+  #vt .btn{padding:0!important;min-height:0!important;border:0;background:none;color:inherit;font:inherit}
+  body{background:#fff;color:#000}
+}
 </style>
 </head>
 <body>
@@ -70,7 +85,14 @@ audio{width:100%;margin-top:6px}
         <div id="farmDetails">
           <h3>Pick a farm</h3>
           <p class="muted" id="pickHint">Click your farm on the map (WAHA finds the nearest block), or see a block flagged in the satellite snapshot.</p>
-          <div class="row"><button class="btn go" id="pickAlert" type="button" aria-controls="farmDetails">Show a farm on alert</button><button class="btn" id="pickCol" type="button" aria-controls="farmDetails">Show a farm that died</button></div>
+          <div class="row"><button class="btn go" id="pickAlert" type="button" aria-controls="farmDetails">Show a farm on alert</button><button class="btn" id="pickCol" type="button" aria-controls="farmDetails">Show a selected early-warning example</button></div>
+        </div>
+        <div id="replayExamples" style="margin-top:14px">
+          <p class="small muted">Selected historical replay examples, not a representative sample. These are satellite observations, not delivered alerts or a salinity diagnosis.</p>
+          <div class="row">
+            <a class="btn" href="#b413">Early alert example (#413)</a>
+            <a class="btn" href="#b50">Late alert example (#50)</a>
+          </div>
         </div>
       </div>
       <div class="card small muted" id="note">Every number here is computed from Sentinel-2 satellite images of the Liwa crescent, quarterly from 2017 to 2026, by the open-source pipeline in this project. <a href="proof.html">See the backtest</a>.</div>
@@ -80,10 +102,19 @@ audio{width:100%;margin-top:6px}
   <section class="card" id="visit" style="margin-top:22px">
     <div class="row" style="justify-content:space-between;align-items:flex-start">
       <div><h2 style="margin:0">Visit-first list for extension officers</h2>
-      <p class="muted" style="margin:6px 0 0">Blocks flagged in the satellite snapshot, ranked by palm cover at stake (area × how far vigour has fallen).</p></div>
+      <p class="muted visit-screen" style="margin:6px 0 0">Blocks flagged in the shipped snapshot, ranked by area × the median vigour shortfall below baseline.</p></div>
       <div class="row"><button class="btn" type="button" id="csv">Download all as CSV</button><button class="btn" type="button" id="prt">Print</button></div>
     </div>
-    <div class="scroll" style="margin-top:12px"><table id="vt"><thead><tr><th class="n">#</th><th>Block</th><th class="n">Area</th><th class="n">Vigour in snapshot</th><th>On alert since</th><th class="n">At stake</th><th></th></tr></thead><tbody></tbody></table></div>
+    <p class="small muted visit-screen" id="visitTiming" style="margin:10px 0 0">Dates mark the first flag in the historical replay, not how long an alert stayed active. The CSV keeps the name <code>alert_since</code> for that same first date.</p>
+    <p class="small muted visit-screen" id="visitVigour" style="margin:6px 0 0">Vigour is the median of available quarterly canopy observations in the 365-day window ending at the shipped satellite snapshot, relative to the 2017–18 baseline. The CSV <code>vigour_now</code> field keeps its name and contains that same ratio.</p>
+    <div class="visit-paper">
+      <p id="visitPrintDate"><b>Historical satellite snapshot unavailable.</b> No visit ranking printed.</p>
+      <p id="visitPrintCount"></p>
+      <p class="small">Vigour is the median of available quarterly canopy observations in the 365-day window ending at this snapshot, relative to the 2017–18 baseline.</p>
+      <p class="small">Dates mark the first flag in the historical replay, not how long an alert stayed active.</p>
+      <p class="small">Inspection priority is not a salinity diagnosis. Coordinates are rounded public block locations, not access directions. Ask the owner or manager for permission before entering or recording measurements.</p>
+    </div>
+    <div class="scroll" style="margin-top:12px"><table id="vt"><thead><tr><th class="n">#</th><th>Block</th><th class="n">Area</th><th class="n">12-month median vigour</th><th>First replay alert</th><th class="n">At stake</th><th class="visit-screen"></th><th class="visit-paper">Latitude, longitude</th></tr></thead><tbody></tbody></table></div>
     <p class="small muted" id="vmore" style="margin-top:8px"></p>
   </section>
 </main>
@@ -211,17 +242,22 @@ audio{width:100%;margin-top:6px}
     // Don't steal focus back if the user moved on while the record was loading.
     const focusHeading = origin && document.activeElement === origin;
     details.removeAttribute("aria-busy"); notice.textContent = "";
-    const card = Wh.ownerCard(p);
+    const card = Wh.ownerCard(p, {trailingMedian: true});
+    const datedCard = Wh.withOwnerSnapshot(card, summary?.last);
+    const timing = Wh.firstAlertTiming(p);
     const langs = [["ur", "اردو", "Urdu"], ["hi", "हिन्दी", "Hindi"], ["ml", "മലയാളം", "Malayalam"], ["bn", "বাংলা", "Bengali"], ["ps", "پښتو", "Pashto"], ["ar", "العربية", "Arabic"], ["en", "English", "English"]];
     const workerNote = st === "alert" || st === "declining";
     details.innerHTML = `
       <h3 id="farmDetailsTitle" tabindex="-1"><span>Farm block #${p.id}</span><span class="small" style="color:${S.hex};font-weight:700">● ${S.en}</span></h3>
-      <div class="small muted">${p.ha} ha · ${p.lat.toFixed(4)}°N ${p.lon.toFixed(4)}°E · snapshot vigour ${p.recent == null ? "–" : Math.round(p.recent * 100) + "%"} of 2017–18</div>
+      <div class="small muted">${p.ha} ha · ${p.lat.toFixed(4)}°N ${p.lon.toFixed(4)}°E</div>
+      <div class="small muted" id="rollingVigour">12-month median canopy vigour: ${p.recent == null ? "–" : Math.round(p.recent * 100) + "%"} of the 2017–18 baseline (available quarterly observations through the shipped snapshot).</div>
       <div class="fig ch" id="ch"></div>
-      <div class="small muted">${p.alert ? `First WAHA alert: <b>${Wh.mon(p.alert)}</b>. ` : "No sustained decline detected. "}${p.collapse ? `Collapsed: <b>${Wh.mon(p.collapse)}</b>${p.lead != null ? ` — warned <b>${p.lead} months</b> ${p.lead >= 0 ? "before" : "after"}.` : "."}` : ""}</div>
+      <div class="small muted" id="chartCadence">Chart points are individual quarterly observations, not the 12-month median.</div>
+      <div class="small muted">${Wh.snapshotQuarter(p.alert) ? `First replay alert: <b>${Wh.mon(p.alert)}</b>. ` : "No alert date is available. "}${Wh.snapshotQuarter(p.collapse) ? `Satellite-defined collapse: <b>${Wh.mon(p.collapse)}</b>.` : ""}</div>
+      ${timing ? `<div class="small muted" id="collapseTiming">${Wh.esc(timing.en)}</div><div id="collapseTimingAr" class="small muted" lang="ar" dir="rtl">${Wh.esc(timing.ar)}</div>` : ""}
       <h3 style="margin-top:14px">Message to the owner</h3>
-      <div class="wa" dir="rtl">${Wh.esc(card.ar)}</div>
-      <div class="wa" style="margin-top:6px">${Wh.esc(card.en)}</div>
+      <div class="wa" lang="ar" dir="rtl">${Wh.esc(datedCard.ar)}</div>
+      <div class="wa" style="margin-top:6px">${Wh.esc(datedCard.en)}</div>
       ${workerNote ? `<h3 style="margin-top:14px">Voice note for the worker</h3>
       <div class="tabs" id="tabs">${langs.map(([k, n], i) => `<button class="btn" type="button" lang="${k}" data-l="${k}" aria-pressed="${i === 0}">${n}</button>`).join("")}</div>
       <audio id="au" controls preload="metadata" aria-labelledby="workerAudioLang"></audio>
@@ -273,7 +309,7 @@ audio{width:100%;margin-top:6px}
       tabs.forEach(b => b.onclick = () => chooseVoice(b.dataset.l, true));
       chooseVoice("ur", false);
     }
-    $("#send").href = "https://wa.me/?text=" + encodeURIComponent(card.ar + "\n\n" + card.en + "\n\n" + location.href.split("#")[0] + "#b" + p.id);
+    $("#send").href = "https://wa.me/?text=" + encodeURIComponent(datedCard.ar + "\n\n" + datedCard.en + "\n\n" + location.href.split("#")[0] + "#b" + p.id);
     history.replaceState(null, "", "#b" + p.id);
     if (blocks) blocks.setStyle(style);
     const lyr = blocks && blocks.getLayers().find(l => l.feature.properties.id === p.id);
@@ -284,7 +320,9 @@ audio{width:100%;margin-top:6px}
     if (!gj) return;
     let c = gj.features.filter(f => pred(f.properties)).sort((a, b) => b.properties.ha - a.properties.ha);
     if (!c.length && fallback) c = gj.features.filter(f => fallback(f.properties)).sort((a, b) => b.properties.ha - a.properties.ha);
-    if (c.length) select(c[Math.floor(Math.random() * Math.min(12, c.length))], origin);
+    if (!c.length) return false;
+    select(c[Math.floor(Math.random() * Math.min(12, c.length))], origin);
+    return true;
   }
   // "Find my farm": click anywhere (or use your location) and WAHA picks the nearest block within 1 km
   function nearest(lat, lon) {
@@ -297,8 +335,74 @@ audio{width:100%;margin-top:6px}
     const f = nearest(e.latlng.lat, e.latlng.lng);
     if (f) select(f); else L.popup().setLatLng(e.latlng).setContent("No farm block from 2017–18 within 1 km of here.").openOn(map);
   });
-  $("#pickAlert").onclick = e => pick(p => p.active && p.ha >= 1, p => p.active || p.status === "declining", keyboardOrigin(e));
-  $("#pickCol").onclick = e => pick(p => p.status === "collapsed" && p.lead != null && p.lead >= 6 && p.ha >= 1, p => p.status === "collapsed", keyboardOrigin(e));
+  const initialDetails = $("#farmDetails").innerHTML;
+  function bindSampleButtons() {
+    $("#pickAlert").onclick = e => pick(p => p.active && p.ha >= 1, p => p.active || p.status === "declining", keyboardOrigin(e));
+    $("#pickCol").onclick = e => {
+      if (!pick(p => p.status === "collapsed" && Number.isSafeInteger(p.lead) && p.lead >= 6 &&
+          p.ha >= 1 && Wh.firstAlertTiming(p), null, keyboardOrigin(e))) {
+        $("#farmStatus").textContent = "No selected early-warning example is available from the loaded data.";
+      }
+    };
+  }
+  bindSampleButtons();
+  function blockFromHash(hash) {
+    const match = hash.match(/^#b(\d+)$/);
+    return match && gj ? gj.features.find(f => f.properties.id === Number(match[1])) : null;
+  }
+  function selectHashBlock() {
+    const f = blockFromHash(location.hash);
+    if (f) select(f);
+    else if (!location.hash) {
+      selectionRequest++;
+      const details = $("#farmDetails");
+      details.removeAttribute("aria-busy");
+      if (!$("#pickCol")) {
+        details.innerHTML = initialDetails;
+        bindSampleButtons();
+      }
+      $("#farmStatus").textContent = "";
+      if (blocks) blocks.setStyle(style);
+    }
+  }
+  window.addEventListener?.("hashchange", selectHashBlock);
+  document.querySelectorAll("#replayExamples a").forEach(link => {
+    link.onclick = e => {
+      if (e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || !gj) return;
+      const hash = link.hash, f = blockFromHash(hash);
+      if (!f) return;
+      e.preventDefault();
+      if (location.hash !== hash) history.pushState(null, "", hash);
+      select(f, keyboardOrigin(e));
+    };
+  });
+
+  function visitPrintCaption(total, shown) {
+    const visit = $("#visit"), dateLine = $("#visitPrintDate"), countLine = $("#visitPrintCount");
+    visit.removeAttribute("data-print-ready");
+    countLine.textContent = "";
+    const quarter = Wh.snapshotQuarter(summary?.last);
+    if (!quarter) {
+      dateLine.textContent = "Historical satellite snapshot date unavailable. No visit ranking printed.";
+      return;
+    }
+    dateLine.textContent = quarter + " satellite snapshot · mosaic label " + summary.last + ". Historical data, not a live feed.";
+    if (summary.active_alerts_now !== total) {
+      countLine.textContent = "Published alert count and map rows disagree. No visit ranking printed.";
+      return;
+    }
+    if (!shown) {
+      countLine.textContent = "No flagged blocks in this snapshot.";
+      return;
+    }
+    visit.setAttribute("data-print-ready", "");
+    countLine.textContent = "Showing the top " + Wh.num(shown) + " of " + Wh.num(total) +
+      " flagged blocks, ranked by area × the median vigour shortfall below baseline.";
+  }
+  function printedPosition(p) {
+    return Number.isFinite(p.lat) && Math.abs(p.lat) <= 90 && Number.isFinite(p.lon) && Math.abs(p.lon) <= 180
+      ? p.lat.toFixed(4) + ", " + p.lon.toFixed(4) : "Unavailable";
+  }
 
   // Visit-first list: active alerts ranked by palm cover at stake
   function visitList() {
@@ -307,7 +411,9 @@ audio{width:100%;margin-top:6px}
     const top = act.slice(0, 20);
     $("#vt tbody").innerHTML = top.map((p, i) => `<tr><td class="n">${i + 1}</td><td><button class="btn" type="button" data-id="${p.id}" aria-controls="farmDetails" style="min-height:34px;padding:4px 10px">#${p.id}</button></td>
       <td class="n">${p.ha} ha</td><td class="n">${p.recent == null ? "–" : Math.round(p.recent * 100) + "%"}</td><td>${Wh.mon(p.alert)}</td><td class="n">${p.stake.toFixed(1)} ha</td>
-      <td><a href="https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lon}" target="_blank" rel="noopener">Directions</a></td></tr>`).join("");
+      <td class="visit-screen"><a href="https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lon}" target="_blank" rel="noopener">Directions</a></td>
+      <td class="visit-paper coords">${printedPosition(p)}</td></tr>`).join("");
+    visitPrintCaption(act.length, top.length);
     $("#vmore").textContent = `${Wh.num(act.length)} blocks flagged in the snapshot, ${act.reduce((a, p) => a + p.ha, 0).toFixed(0)} ha. The CSV has all of them with coordinates.`;
     document.querySelectorAll("#vt button[data-id]").forEach(b => b.onclick = e => {
       const f = gj.features.find(x => x.properties.id === +b.dataset.id);
@@ -338,10 +444,12 @@ audio{width:100%;margin-top:6px}
     const q = new URLSearchParams(location.search), v = q.get("view"), c = (q.get("c") || "").split(",").map(Number);
     if (v === "change" || v === "veg") toggle(v);
     if (map && c.length === 3 && c.every(Number.isFinite)) map.setView([c[0], c[1]], c[2]);
-    const m = location.hash.match(/^#b(\d+)$/);
-    if (m) { const f = gj.features.find(x => x.properties.id === +m[1]); if (f) select(f); }
+    selectHashBlock();
   }).catch(e => {
     $("#snapshot").textContent = "Historical satellite snapshot unavailable.";
+    $("#visit").removeAttribute("data-print-ready");
+    $("#visitPrintDate").textContent = "Historical satellite snapshot unavailable. No visit ranking printed.";
+    $("#visitPrintCount").textContent = "";
     $("#panel").innerHTML = `<p>Could not load data: ${Wh.esc(e.message)}</p>`;
   });
 }
